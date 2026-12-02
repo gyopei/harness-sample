@@ -13,10 +13,11 @@ fmt:
     pnpm exec prettier --write . --log-level warn
     pnpm exec eslint --fix .
 
-# 静的検査（書き換えない）: 整形、lint、型
+# 静的検査（書き換えない）: 整形、lint、Markdown のリンク、型
 lint:
     pnpm exec prettier --check . --log-level warn
     pnpm exec eslint .
+    pnpm exec remark . --quiet --frail --no-stdout
     pnpm -r --if-present typecheck
 
 # テスト（引数で絞り込み可: just test openapi）
