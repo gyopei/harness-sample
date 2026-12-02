@@ -1,0 +1,21 @@
+# harness-sample
+
+ハーネスエンジニアリングのサンプルPJです。
+ハーネスエンジニアリングや AI 駆動の開発で踏まえておくとよい点を、設計書と実際のコードの両方で示します。
+
+ハーネスエンジニアリングの資料は、方針の解説やスターターキットが多く、動くシステムに組み込んだ例は多くありません。また、ハーネスが整った OSS は、設計書を持たないことがよくあります。一方で実際の現場には、コードを読まない関係者もいます。このリポジトリは、そういう現場で設計書、仕様、テスト、コードを1つのリポジトリでどう管理するかの例を目指しています（[ADR-0013](docs/adr/0013-harness-and-docs-in-one-repo.md)）。
+
+題材は [RealWorld（Conduit）](https://github.com/realworld-apps/realworld)。Medium風のブログSNSで、構成は SPA＋API＋DB＋AWS です。
+
+## リポジトリの構成
+
+| 場所 | 中身 | 入口 |
+|---|---|---|
+| `docs/` | 設計書と ADR | [設計書の README](docs/README.md)。最初に読むのは [概要](docs/overview.md) |
+| `packages/api-contract/` | API契約の正本（OpenAPI） | [openapi.yml](packages/api-contract/openapi.yml) |
+| `spec/realworld/` | RealWorld から取り込んだもののうち、まだ移していないもの（テスト、画面の素材、参考資料） | [取り込み元の記録](spec/realworld/UPSTREAM.md) |
+| `CONTRIBUTING.md` | 作業の約束（コミット、PR） | [CONTRIBUTING.md](CONTRIBUTING.md) |
+
+## 状態
+
+2026-12-02 時点: 基本設計（ドラフト）。実装はまだない。ADRの状態は [ADR の索引](docs/adr/README.md) を参照。

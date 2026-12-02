@@ -1,0 +1,61 @@
+# ADR（Architecture Decision Records）
+
+設計判断を1件1ファイルで記録する。
+
+## ADR の役割
+
+- ADR は、判断の記録である。判断したときの背景、決めたこと、選ばなかった案、その判断の影響を残す。
+- ADR は、現行の仕様やルールの正本ではない。現行の内容は、それぞれの置き場所（[設計書](../README.md)、OpenAPI、テスト、[作業の約束](../../CONTRIBUTING.md)）に書く。ADR を読み合わせないと現行の内容が分からない状態にしない。
+- 設計書からは、理由の説明として ADR にリンクする。
+- まだ実装していない決定事項も、ADR に積まない。設計書の「実装までの決定事項」の節に書く（[書き方の約束](../README.md#書き方の約束)）。
+
+## 書き方の約束
+
+- 書式は Michael Nygard 形式（状態、背景、決定、結果）に「検討した案」を足したもの。「結果」の見出しは「影響」とする。
+- 「影響」には、この決定の結果が、リポジトリのどこに記録されたか、またはこれから記録されるかを書き、その場所へリンクする。記録先は、設計書、リスクと負債、仕組み（lint、CI、インフラのコード）など。同じPRで直せるところは直す。派生したルールの中身は、記録先に書く。
+- リポジトリのどこにも記録されないものは、「影響」に書かない。例えば「コードが読みやすくなる」「1つのPRで検証できる」のような感想や期待、記録先のない予測。判断の根拠（費用の見積もり、確かめた事実）は「決定」か「背景」に書く。
+- 構造や品質目標に関わる判断だけを書く。小さな判断までは書かない。
+- Accepted の ADR の本文は書き換えない。判断を変えるときは、新しい ADR を書く。
+  - 丸ごと変えるとき: 古い ADR の状態を `Superseded by ADR-XXXX` にする。
+  - 一部を変えるとき: 新しい ADR の冒頭に「ADR-XXXX の『…』を変える」、古い ADR の冒頭に「一部を ADR-YYYY で変更: …」と書く。索引の状態の欄も「Accepted（一部を ADR-YYYY で変更）」にする。
+  - どちらも、同じPRで、現行の内容を書いた設計書を直す。
+- 古い ADR で書き換えてよいのは、冒頭の状態とつながりの行だけ。その記録が今どういう位置づけかを示し、新しい ADR へたどれるようにするため。
+
+## 状態
+
+- `Proposed`: 提案中。PJオーナーの確認待ち
+- `Accepted`: 採用
+- `Superseded by ADR-XXXX`: 別のADRで置き換えられた
+
+## 索引
+
+| ADR | 題目 | 状態 | 関連する品質特性 |
+|---|---|---|---|
+| [0001](0001-record-architecture-decisions.md) | 設計判断をADRで記録する | Accepted | 保守性 |
+| [0002](0002-vendor-upstream-spec.md) | RealWorldの仕様を出発点として取り込み、自分たちの仕様として持つ | Accepted | 機能適合性、保守性 |
+| [0003](0003-monorepo.md) | pnpm workspaces のモノレポにする | Accepted | 保守性 |
+| [0004](0004-api-framework.md) | Hono の上でAPIをどう組み立てるか | Accepted（一部を ADR-0017、ADR-0018 で変更） | 保守性、機能適合性 |
+| [0005](0005-orm-and-migration.md) | DBアクセスに Drizzle ORM を使う | Accepted | 保守性、性能効率性 |
+| [0006](0006-authentication.md) | 認証はサーバー側セッションにし、セッションIDを HttpOnly Cookie で渡す | Superseded by ADR-0014 | セキュリティ |
+| [0007](0007-aws-hosting.md) | AWSでは CloudFront＋S3 と Lambda＋Aurora Serverless v2 で構成する | Accepted（一部を ADR-0015、ADR-0020、ADR-0021 で変更） | 運用性、セキュリティ |
+| [0008](0008-iac.md) | IaC に AWS CDK（TypeScript）を使う | Accepted | 運用性、保守性 |
+| [0009](0009-local-environment.md) | ローカルとCIの環境を Docker Compose で揃える | Accepted | 保守性 |
+| [0010](0010-spa-stack.md) | SPAは React＋Vite＋TanStack Router＋TanStack Query で作る | Accepted | 保守性、機能適合性 |
+| [0011](0011-api-test-with-vitest.md) | APIのテストは Vitest で書き、取り込んだHurlテストは移植してから削除する | Accepted | 機能適合性、保守性 |
+| [0012](0012-no-external-resources.md) | ブラウザに外部のリソースを読み込ませない（プロフィール画像は持たない） | Accepted | セキュリティ、保守性 |
+| [0013](0013-harness-and-docs-in-one-repo.md) | 設計書とコードを1つのリポジトリで持ち、ハーネスで正しさを確かめながら開発する | Accepted | 保守性 |
+| [0014](0014-authentication-with-cognito.md) | 認証は Cognito（OIDC）に任せ、API がサーバー側セッションを HttpOnly Cookie で発行する | Accepted（一部を変更） | セキュリティ |
+| [0015](0015-lambda-ipv6-egress.md) | VPC の中の Lambda は、IPv6 で Cognito に接続する | Accepted | 運用性 |
+| [0016](0016-docs-structure-by-concern.md) | 設計書は arc42 の章立てではなく、関心事ごとの木構造で持つ | Accepted | 保守性 |
+| [0017](0017-transaction-script-with-pure-domain.md) | 業務ロジックはトランザクションスクリプトで書き、業務のルールは純粋なドメイン関数に集める | Accepted | 保守性 |
+| [0018](0018-contract-first-openapi.md) | API 契約は OpenAPI を先に書き、検証のスキーマはそこから生成する | Accepted | 機能適合性、保守性 |
+| [0019](0019-generated-types-and-hand-written-client.md) | OpenAPI からは型と Zod のスキーマだけを生成し、web の API の呼び出しは手で書く | Accepted | 保守性、機能適合性 |
+| [0020](0020-function-url-oac.md) | Lambda の関数 URL は、CloudFront の OAC からだけ呼べるようにする | Accepted | セキュリティ、運用性 |
+| [0021](0021-rollback-by-redeploy.md) | stg の切り戻しは、最後に合格したコミットをデプロイし直して行う | Accepted | 運用性 |
+
+## 新しいADRの作り方
+
+1. 連番で `NNNN-kebab-case-title.md` を作る。
+2. 「状態」「背景」「決定」「検討した案」「影響」の見出しを入れる。
+3. この README の索引に1行足す。
+4. 現行の内容が変わるなら、その置き場所の設計書を同じPRで直す。
