@@ -33,14 +33,14 @@ paths:
       description: OpenID Connect の認可コードフロー（PKCE 付き）を始める。ブラウザは fetch ではなく画面の遷移でここに来る。API は state、nonce、code_verifier を保存し、短命のログイン用の Cookie を設定して、IdP（AWS では Amazon Cognito、ローカルでは模擬の OIDC サーバー）へリダイレクトする。新規登録も IdP の画面で行う。
       operationId: StartLogin
       responses:
-        '302':
+        "302":
           description: IdP の認可エンドポイントへのリダイレクト。
           headers:
             Location:
               schema:
                 type: string
             Set-Cookie:
-              $ref: '#/components/headers/SetLoginCookie'
+              $ref: "#/components/headers/SetLoginCookie"
   /auth/callback:
     get:
       tags:
@@ -66,14 +66,14 @@ paths:
             type: string
           description: ログインが失敗したか取り消されたときに、IdP が付ける。
       responses:
-        '302':
+        "302":
           description: 成功したら、セッションの Cookie を付けて `/` へリダイレクトする。失敗したら（IdP からのエラー、ログイン用の Cookie がないか期限切れ、state の不一致、不正な ID トークン）、セッションを作らずに `/login?error=login_failed` へリダイレクトする。
           headers:
             Location:
               schema:
                 type: string
             Set-Cookie:
-              $ref: '#/components/headers/SetSessionCookie'
+              $ref: "#/components/headers/SetSessionCookie"
   /auth/logout:
     post:
       tags:
@@ -82,11 +82,11 @@ paths:
       description: 今のセッションを削除し、セッションの Cookie を失効させる。IdP のログアウトの URL を返す。SPA はその URL へ移り、IdP 側のログインの状態も終わらせる。
       operationId: Logout
       responses:
-        '200':
+        "200":
           description: ログアウトした。応答でセッションの Cookie を消す。
           headers:
             Set-Cookie:
-              $ref: '#/components/headers/ClearSessionCookie'
+              $ref: "#/components/headers/ClearSessionCookie"
           content:
             application/json:
               schema:
@@ -97,12 +97,12 @@ paths:
                   logoutUrl:
                     type: string
                     format: uri
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
       security:
-        - Session: [ ]
+        - Session: []
   /user:
     get:
       tags:
@@ -111,14 +111,14 @@ paths:
       description: ログインしているユーザーの情報を取得する。
       operationId: GetCurrentUser
       responses:
-        '200':
-          $ref: '#/components/responses/UserResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '422':
-          $ref: '#/components/responses/GenericError'
+        "200":
+          $ref: "#/components/responses/UserResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/GenericError"
       security:
-        - Session: [ ]
+        - Session: []
     put:
       tags:
         - User and Authentication
@@ -126,20 +126,20 @@ paths:
       description: ログインしているユーザーの情報を更新する。
       operationId: UpdateCurrentUser
       requestBody:
-        $ref: '#/components/requestBodies/UpdateUserRequest'
+        $ref: "#/components/requestBodies/UpdateUserRequest"
       responses:
-        '200':
-          $ref: '#/components/responses/UserResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '409':
-          $ref: '#/components/responses/ConflictError'
-        '422':
-          $ref: '#/components/responses/GenericError'
-        '403':
-          $ref: '#/components/responses/Forbidden'
+        "200":
+          $ref: "#/components/responses/UserResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "409":
+          $ref: "#/components/responses/ConflictError"
+        "422":
+          $ref: "#/components/responses/GenericError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
       security:
-        - Session: [ ]
+        - Session: []
       x-codegen-request-body-name: body
   /profiles/{username}:
     get:
@@ -156,14 +156,14 @@ paths:
           schema:
             type: string
       responses:
-        '200':
-          $ref: '#/components/responses/ProfileResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '422':
-          $ref: '#/components/responses/GenericError'
+        "200":
+          $ref: "#/components/responses/ProfileResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/GenericError"
   /profiles/{username}/follow:
     post:
       tags:
@@ -179,18 +179,18 @@ paths:
           schema:
             type: string
       responses:
-        '200':
-          $ref: '#/components/responses/ProfileResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '422':
-          $ref: '#/components/responses/GenericError'
-        '403':
-          $ref: '#/components/responses/Forbidden'
+        "200":
+          $ref: "#/components/responses/ProfileResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/GenericError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
       security:
-        - Session: [ ]
+        - Session: []
     delete:
       tags:
         - Profile
@@ -205,18 +205,18 @@ paths:
           schema:
             type: string
       responses:
-        '200':
-          $ref: '#/components/responses/ProfileResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '422':
-          $ref: '#/components/responses/GenericError'
-        '403':
-          $ref: '#/components/responses/Forbidden'
+        "200":
+          $ref: "#/components/responses/ProfileResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/GenericError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
       security:
-        - Session: [ ]
+        - Session: []
   /articles/feed:
     get:
       tags:
@@ -225,17 +225,17 @@ paths:
       description: フォローしているユーザーの記事を、新しい順に取得する。件数はクエリパラメーターで絞る。認証は必須。
       operationId: GetArticlesFeed
       parameters:
-        - $ref: '#/components/parameters/offsetParam'
-        - $ref: '#/components/parameters/limitParam'
+        - $ref: "#/components/parameters/offsetParam"
+        - $ref: "#/components/parameters/limitParam"
       responses:
-        '200':
-          $ref: '#/components/responses/MultipleArticlesResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '422':
-          $ref: '#/components/responses/GenericError'
+        "200":
+          $ref: "#/components/responses/MultipleArticlesResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/GenericError"
       security:
-        - Session: [ ]
+        - Session: []
   /articles:
     get:
       tags:
@@ -259,15 +259,15 @@ paths:
           description: そのユーザー（ユーザー名）がお気に入りにした記事で絞り込む
           schema:
             type: string
-        - $ref: '#/components/parameters/offsetParam'
-        - $ref: '#/components/parameters/limitParam'
+        - $ref: "#/components/parameters/offsetParam"
+        - $ref: "#/components/parameters/limitParam"
       responses:
-        '200':
-          $ref: '#/components/responses/MultipleArticlesResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '422':
-          $ref: '#/components/responses/GenericError'
+        "200":
+          $ref: "#/components/responses/MultipleArticlesResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/GenericError"
     post:
       tags:
         - Articles
@@ -275,18 +275,18 @@ paths:
       description: 記事を作成する。認証は必須。
       operationId: CreateArticle
       requestBody:
-        $ref: '#/components/requestBodies/NewArticleRequest'
+        $ref: "#/components/requestBodies/NewArticleRequest"
       responses:
-        '201':
-          $ref: '#/components/responses/SingleArticleResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '422':
-          $ref: '#/components/responses/GenericError'
-        '403':
-          $ref: '#/components/responses/Forbidden'
+        "201":
+          $ref: "#/components/responses/SingleArticleResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/GenericError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
       security:
-        - Session: [ ]
+        - Session: []
       x-codegen-request-body-name: article
   /articles/{slug}:
     get:
@@ -303,14 +303,14 @@ paths:
           schema:
             type: string
       responses:
-        '200':
-          $ref: '#/components/responses/SingleArticleResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '422':
-          $ref: '#/components/responses/GenericError'
+        "200":
+          $ref: "#/components/responses/SingleArticleResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/GenericError"
     put:
       tags:
         - Articles
@@ -325,20 +325,20 @@ paths:
           schema:
             type: string
       requestBody:
-        $ref: '#/components/requestBodies/UpdateArticleRequest'
+        $ref: "#/components/requestBodies/UpdateArticleRequest"
       responses:
-        '200':
-          $ref: '#/components/responses/SingleArticleResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '422':
-          $ref: '#/components/responses/GenericError'
+        "200":
+          $ref: "#/components/responses/SingleArticleResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/GenericError"
       security:
-        - Session: [ ]
+        - Session: []
       x-codegen-request-body-name: article
     delete:
       tags:
@@ -354,18 +354,18 @@ paths:
           schema:
             type: string
       responses:
-        '204':
-          $ref: '#/components/responses/EmptyOkResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '422':
-          $ref: '#/components/responses/GenericError'
+        "204":
+          $ref: "#/components/responses/EmptyOkResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/GenericError"
       security:
-        - Session: [ ]
+        - Session: []
   /articles/{slug}/comments:
     get:
       tags:
@@ -381,14 +381,14 @@ paths:
           schema:
             type: string
       responses:
-        '200':
-          $ref: '#/components/responses/MultipleCommentsResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '422':
-          $ref: '#/components/responses/GenericError'
+        "200":
+          $ref: "#/components/responses/MultipleCommentsResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/GenericError"
     post:
       tags:
         - Comments
@@ -403,20 +403,20 @@ paths:
           schema:
             type: string
       requestBody:
-        $ref: '#/components/requestBodies/NewCommentRequest'
+        $ref: "#/components/requestBodies/NewCommentRequest"
       responses:
-        '201':
-          $ref: '#/components/responses/SingleCommentResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '422':
-          $ref: '#/components/responses/GenericError'
-        '403':
-          $ref: '#/components/responses/Forbidden'
+        "201":
+          $ref: "#/components/responses/SingleCommentResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/GenericError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
       security:
-        - Session: [ ]
+        - Session: []
       x-codegen-request-body-name: comment
   /articles/{slug}/comments/{id}:
     delete:
@@ -439,18 +439,18 @@ paths:
           schema:
             type: integer
       responses:
-        '204':
-          $ref: '#/components/responses/EmptyOkResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '422':
-          $ref: '#/components/responses/GenericError'
+        "204":
+          $ref: "#/components/responses/EmptyOkResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/GenericError"
       security:
-        - Session: [ ]
+        - Session: []
   /articles/{slug}/favorite:
     post:
       tags:
@@ -466,18 +466,18 @@ paths:
           schema:
             type: string
       responses:
-        '200':
-          $ref: '#/components/responses/SingleArticleResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '422':
-          $ref: '#/components/responses/GenericError'
-        '403':
-          $ref: '#/components/responses/Forbidden'
+        "200":
+          $ref: "#/components/responses/SingleArticleResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/GenericError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
       security:
-        - Session: [ ]
+        - Session: []
     delete:
       tags:
         - Favorites
@@ -492,18 +492,18 @@ paths:
           schema:
             type: string
       responses:
-        '200':
-          $ref: '#/components/responses/SingleArticleResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '404':
-          $ref: '#/components/responses/NotFound'
-        '422':
-          $ref: '#/components/responses/GenericError'
-        '403':
-          $ref: '#/components/responses/Forbidden'
+        "200":
+          $ref: "#/components/responses/SingleArticleResponse"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/GenericError"
+        "403":
+          $ref: "#/components/responses/Forbidden"
       security:
-        - Session: [ ]
+        - Session: []
   /tags:
     get:
       tags:
@@ -512,10 +512,10 @@ paths:
       description: タグ一覧を取得する。認証は不要。1件以上の記事で使われているタグをすべて、使われている記事の数が多い順に返す。件数は絞らない。絞ると、作ったばかりのタグが一覧に出ないことがあるため。画面に出す件数は SPA の側で絞る。
       operationId: GetTags
       responses:
-        '200':
-          $ref: '#/components/responses/TagsResponse'
-        '422':
-          $ref: '#/components/responses/GenericError'
+        "200":
+          $ref: "#/components/responses/TagsResponse"
+        "422":
+          $ref: "#/components/responses/GenericError"
 components:
   schemas:
     User:
@@ -535,7 +535,7 @@ components:
         bio:
           type:
             - string
-            - 'null'
+            - "null"
     UpdateUser:
       description: メールアドレスとパスワードは IdP で管理するので、ここでは変えられない。User の `email` は、ログインのたびに ID トークンから写す。
       type: object
@@ -546,7 +546,7 @@ components:
         bio:
           type:
             - string
-            - 'null'
+            - "null"
           maxLength: 1000
     Profile:
       required:
@@ -560,7 +560,7 @@ components:
         bio:
           type:
             - string
-            - 'null'
+            - "null"
         following:
           type: boolean
     Article:
@@ -602,7 +602,7 @@ components:
         favoritesCount:
           type: integer
         author:
-          $ref: '#/components/schemas/Profile'
+          $ref: "#/components/schemas/Profile"
     NewArticle:
       required:
         - body
@@ -664,7 +664,7 @@ components:
         body:
           type: string
         author:
-          $ref: '#/components/schemas/Profile'
+          $ref: "#/components/schemas/Profile"
     NewComment:
       required:
         - body
@@ -708,7 +708,7 @@ components:
             type: object
             properties:
               comment:
-                $ref: '#/components/schemas/Comment'
+                $ref: "#/components/schemas/Comment"
     MultipleCommentsResponse:
       description: コメントの一覧
       content:
@@ -721,7 +721,7 @@ components:
               comments:
                 type: array
                 items:
-                  $ref: '#/components/schemas/Comment'
+                  $ref: "#/components/schemas/Comment"
     SingleArticleResponse:
       description: 記事1件
       content:
@@ -732,7 +732,7 @@ components:
             type: object
             properties:
               article:
-                $ref: '#/components/schemas/Article'
+                $ref: "#/components/schemas/Article"
     MultipleArticlesResponse:
       description: 記事の一覧
       content:
@@ -779,7 +779,7 @@ components:
                     favoritesCount:
                       type: integer
                     author:
-                      $ref: '#/components/schemas/Profile'
+                      $ref: "#/components/schemas/Profile"
               articlesCount:
                 type: integer
     ProfileResponse:
@@ -792,7 +792,7 @@ components:
             type: object
             properties:
               profile:
-                $ref: '#/components/schemas/Profile'
+                $ref: "#/components/schemas/Profile"
     UserResponse:
       description: ユーザー
       content:
@@ -803,19 +803,19 @@ components:
             type: object
             properties:
               user:
-                $ref: '#/components/schemas/User'
+                $ref: "#/components/schemas/User"
     EmptyOkResponse:
       description: 本文なし
-      content: { }
+      content: {}
     Unauthorized:
       description: 認証されていない（セッションがないか、無効）。セッションが無効だったときは、セッションの Cookie を失効させる。
       headers:
         Set-Cookie:
-          $ref: '#/components/headers/ClearSessionCookie'
+          $ref: "#/components/headers/ClearSessionCookie"
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/GenericErrorModel'
+            $ref: "#/components/schemas/GenericErrorModel"
           example:
             errors:
               session:
@@ -825,7 +825,7 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/GenericErrorModel'
+            $ref: "#/components/schemas/GenericErrorModel"
           example:
             errors:
               username:
@@ -835,7 +835,7 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/GenericErrorModel'
+            $ref: "#/components/schemas/GenericErrorModel"
           example:
             errors:
               article:
@@ -845,7 +845,7 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/GenericErrorModel'
+            $ref: "#/components/schemas/GenericErrorModel"
           example:
             errors:
               article:
@@ -855,7 +855,7 @@ components:
       content:
         application/json:
           schema:
-            $ref: '#/components/schemas/GenericErrorModel'
+            $ref: "#/components/schemas/GenericErrorModel"
           example:
             errors:
               title:
@@ -872,7 +872,7 @@ components:
             type: object
             properties:
               user:
-                $ref: '#/components/schemas/UpdateUser'
+                $ref: "#/components/schemas/UpdateUser"
     NewArticleRequest:
       required: true
       description: 作成する記事
@@ -884,7 +884,7 @@ components:
             type: object
             properties:
               article:
-                $ref: '#/components/schemas/NewArticle'
+                $ref: "#/components/schemas/NewArticle"
     UpdateArticleRequest:
       required: true
       description: 更新する記事
@@ -896,7 +896,7 @@ components:
             type: object
             properties:
               article:
-                $ref: '#/components/schemas/UpdateArticle'
+                $ref: "#/components/schemas/UpdateArticle"
     NewCommentRequest:
       required: true
       description: 投稿するコメント
@@ -908,7 +908,7 @@ components:
             type: object
             properties:
               comment:
-                $ref: '#/components/schemas/NewComment'
+                $ref: "#/components/schemas/NewComment"
   parameters:
     offsetParam:
       in: query
