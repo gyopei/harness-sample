@@ -33,7 +33,7 @@
 |---|---|---|---|
 | [0001](0001-record-architecture-decisions.md) | 設計判断をADRで記録する | Accepted | 保守性 |
 | [0002](0002-vendor-upstream-spec.md) | RealWorldの仕様を出発点として取り込み、自分たちの仕様として持つ | Accepted | 機能適合性、保守性 |
-| [0003](0003-monorepo.md) | pnpm workspaces のモノレポにする | Accepted | 保守性 |
+| [0003](0003-monorepo.md) | pnpm workspaces のモノレポにする | Accepted（一部を ADR-0022 で変更） | 保守性 |
 | [0004](0004-api-framework.md) | Hono の上でAPIをどう組み立てるか | Accepted（一部を ADR-0017、ADR-0018 で変更） | 保守性、機能適合性 |
 | [0005](0005-orm-and-migration.md) | DBアクセスに Drizzle ORM を使う | Accepted | 保守性、性能効率性 |
 | [0006](0006-authentication.md) | 認証はサーバー側セッションにし、セッションIDを HttpOnly Cookie で渡す | Superseded by ADR-0014 | セキュリティ |
@@ -52,6 +52,7 @@
 | [0019](0019-generated-types-and-hand-written-client.md) | OpenAPI からは型と Zod のスキーマだけを生成し、web の API の呼び出しは手で書く | Accepted | 保守性、機能適合性 |
 | [0020](0020-function-url-oac.md) | Lambda の関数 URL は、CloudFront の OAC からだけ呼べるようにする | Accepted | セキュリティ、運用性 |
 | [0021](0021-rollback-by-redeploy.md) | stg の切り戻しは、最後に合格したコミットをデプロイし直して行う | Accepted | 運用性 |
+| [0022](0022-just-as-single-entrypoint.md) | コマンドの入口を just にし、完了条件を `just check` にそろえる | Accepted | 保守性 |
 
 ## 新しいADRの作り方
 

@@ -2,6 +2,7 @@
 
 - 状態: Accepted
 - 日付: 2026-12-01
+- 一部を [ADR-0022](0022-just-as-single-entrypoint.md) で変更: 「タスクの実行は pnpm のスクリプトで行う」
 
 ## 背景
 

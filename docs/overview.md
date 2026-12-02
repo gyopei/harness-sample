@@ -164,7 +164,10 @@ packages/api-contract/   API契約（OpenAPI）と、そこから生成した型
 infra/                   CDK
 spec/realworld/          RealWorld から取り込んだもののうち、まだ移していないもの
 docs/                    設計書、ADR
+docs/plans/              改修ごとの計画
+justfile                 コマンドの入口（just check が完了条件）
+AGENTS.md                AI エージェントの入口（地図）
 compose.yaml             ローカル環境
 ```
 
-pnpm workspaces のモノレポにする。タスクの実行は pnpm のスクリプトで行い、Turborepo などは必要になるまで入れない。
+pnpm workspaces のモノレポにする。Turborepo などは必要になるまで入れない。コマンドはすべて `justfile` から実行し、完了条件は `just check` とする（[ADR-0022](adr/0022-just-as-single-entrypoint.md)）。
