@@ -1,0 +1,11 @@
+{
+  "name": "@conduit/api-contract",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "yaml": "^2.9.1"
+  }
+}

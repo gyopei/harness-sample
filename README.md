@@ -15,7 +15,9 @@
 | `packages/api-contract/` | API契約の正本（OpenAPI） | [openapi.yml](packages/api-contract/openapi.yml) |
 | `spec/realworld/` | RealWorld から取り込んだもののうち、まだ移していないもの（テスト、画面の素材、参考資料） | [取り込み元の記録](spec/realworld/UPSTREAM.md) |
 | `CONTRIBUTING.md` | 作業の約束（コミット、PR） | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| `AGENTS.md` | AI エージェントの入口（地図） | [AGENTS.md](AGENTS.md) |
+| `justfile` | コマンドの入口。`just check` が完了条件 | `just --list` |
 
 ## 状態
 
-2026-12-02 時点: 基本設計（ドラフト）。実装はまだない。ADRの状態は [ADR の索引](docs/adr/README.md) を参照。
+2026-12-02 時点: 基本設計（ドラフト）。最小のハーネス（`just check`: 整形、lint、型、OpenAPI を読み込めるかのテスト）だけがある。アプリの実装はまだない。ADRの状態は [ADR の索引](docs/adr/README.md) を参照。

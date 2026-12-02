@@ -1,0 +1,27 @@
+set shell := ["bash", "-cu"]
+
+# 一覧を表示
+default:
+    @just --list
+
+# 依存を入れる（lockfile は書き換えない）
+install:
+    pnpm install --frozen-lockfile
+
+# 整形する（ファイルを書き換える）
+fmt:
+    pnpm exec prettier --write . --log-level warn
+    pnpm exec eslint --fix .
+
+# 静的検査（書き換えない）: 整形、lint、型
+lint:
+    pnpm exec prettier --check . --log-level warn
+    pnpm exec eslint .
+    pnpm -r --if-present typecheck
+
+# テスト（引数で絞り込み可: just test openapi）
+test *args:
+    pnpm exec vitest run {{args}}
+
+# 完了条件。これが通れば終わり
+check: lint test
