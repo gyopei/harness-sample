@@ -87,3 +87,41 @@ API の契約テストと結合テストは、実際の PostgreSQL で流す（[
 - /home/amag/work/sandbox/harness-sample/docs/concepts/testing.md、/home/amag/work/sandbox/harness-sample/docs/architecture/deployment.md（「local / ci」と「実装までの決定事項」）、/home/amag/work/sandbox/harness-sample/docs/adr/0009-local-environment.md
 - apps/api/test/support/db.ts はまだないので読んでいません（チェックポイントでは import が解決できずに落ちる状態です）。ADR-0011 と docs/risks.md は読んでいません。
 ```
+
+### 2026-12-03T09:41:51.895Z
+
+- エージェント: a07106ab6eec72cb4
+- セッション: 6c33717d-11cf-4119-be0d-b4a8c343f2d5
+- 生の記録: `~/.claude/projects/-home-amag-work-sandbox-harness-sample/6c33717d-11cf-4119-be0d-b4a8c343f2d5/subagents/agent-a07106ab6eec72cb4.jsonl`
+
+```markdown
+モード: implementation
+チケット: T-0002
+
+### 指摘
+
+指摘なし
+
+（チェックポイント b04b0ca からのテストの差分は `apps/api/test/integration/db.test.ts` への 2 件の追加だけでした。既存のテストを消したところも、アサーションを緩めたところもありません。チェックポイントのレビューの指摘 1、2 には追加のテスト（db.test.ts:44-61、63-74）が当たっています。指摘 3 は、テストは足していませんが、実装が `randomUUID` で名前を作っているので（apps/api/test/support/db.ts:44）、挙げた失敗シナリオは起きません。SQL に埋め込む名前は UUID の 16 進だけなので、注入にはなりません（db.ts:44、47、59）。Compose の公開ポートは 127.0.0.1 に限っています（compose.yaml:15、28）。）
+
+### 質問
+
+- 完了条件 2 つ目（CI でも `just check` が通る）について、このブランチの CI の実際の結果はありますか。ネットワークにつながないので、こちらでは確かめていません。
+- いま動いている Compose のコンテナ（conduit-postgres-1、conduit-mock-oauth2-server-1）は、ラベル `com.docker.compose.project.config_files` によると、`compose.yaml` にリポジトリの外のファイル（`/tmp/claude-1000/.../scratchpad/compose.hostnet.yaml`）を重ねて起動されています。ネットワークモードは `host` で、公開ポートはありません。ローカルで `just check` が通ったことを確かめたのがこの構成なら、リポジトリにある `just up`（`docker compose up -d --wait` と、ポートの公開 `127.0.0.1:5432:5432`）の経路は、ローカルでは確かめていないことになります。確かめたのは CI だけでしょうか。
+- ホストで別の PostgreSQL が 5432 番を待ち受けている状態で Compose を止めていると、接続は拒否されず認証で失敗するので（`password authentication failed for user "conduit"`）、`just up` を促すメッセージは出ません（db.ts:17 で拒否のときだけ言い換えるため）。これは、チェックポイントの指摘 2 に対応したことで受け入れたトレードオフという理解でよいでしょうか。
+- テストのプロセスが途中で止まると（Ctrl-C、ワーカーのクラッシュ）、`drop()` が呼ばれず、`test_*` のデータベースが名前付きボリューム `postgres` に残り続けます（compose.yaml:20、38-39、`just down` はボリュームを残す）。今はこれで受け入れる、で合っていますか。
+
+### 適合の食い違い（人が判断する）
+
+- README.md の「## 状態」:「最小のハーネス（`just check`: 整形、lint、型、OpenAPI を読み込めるかのテスト）だけがある。」/ justfile:35-36 の `# 完了条件。これが通れば終わり（DB を使うテストがあるので、先に just up で起動しておく）` と apps/api/test/integration/db.test.ts。`just check` に DB を使うテストが入り、Compose の起動が前提になりましたが、README の「状態」の説明は前のままです（同じ README の 32-34 行の「ローカルでの動かし方」は新しい内容に直っています）。
+- 参考（食い違いではありません）: docs/architecture/deployment.md の「実装までの決定事項」>「local / ci」から、compose.yaml の項目は消してあります。mock-oauth2-server の `sub` の項目（118 行）、`full` プロファイル、シードは T-0002 の範囲外なので残っており、チケットの「やらないこと」と合っています。ADR-0005（Drizzle ORM）が「生の SQL（pg）」を退けていますが、`pg` を使っているのはテストの補助で、管理用の接続を張るためだけなので、食い違いとは見ていません。
+
+### 読んだ範囲
+
+- /home/amag/work/sandbox/harness-sample/tickets/T-0002-compose-and-db-tests.md（チェックポイントのレビューの記録を含む）
+- ブランチの差分の全体（`git diff $(git merge-base main HEAD)`）と、チェックポイントからのテストの差分（`git diff b04b0ca -- apps/api/test/integration/db.test.ts`）
+- /home/amag/work/sandbox/harness-sample/apps/api/test/integration/db.test.ts、/home/amag/work/sandbox/harness-sample/apps/api/test/support/db.ts、/home/amag/work/sandbox/harness-sample/compose.yaml、/home/amag/work/sandbox/harness-sample/justfile、/home/amag/work/sandbox/harness-sample/.github/workflows/check.yml、/home/amag/work/sandbox/harness-sample/vitest.config.ts、/home/amag/work/sandbox/harness-sample/apps/api/package.json、/home/amag/work/sandbox/harness-sample/README.md
+- /home/amag/work/sandbox/harness-sample/docs/concepts/testing.md、/home/amag/work/sandbox/harness-sample/docs/architecture/deployment.md（「local / ci」から「実装までの決定事項」まで）、/home/amag/work/sandbox/harness-sample/docs/adr/0009-local-environment.md、/home/amag/work/sandbox/harness-sample/docs/adr/0005-orm-and-migration.md、/home/amag/work/sandbox/harness-sample/docs/risks.md（grep で拾った行だけ）
+- `docker compose ps`、`docker compose config`、`docker inspect` で、動いているコンテナの状態（healthy）と構成を確かめました。scratchpad の compose.hostnet.yaml はリポジトリの外なので読んでいません。テストは流していません。
+- 読んでいないもの: pnpm-lock.yaml の差分の中身、ADR-0011、ADR-0014、docs/concepts/auth.md・xss.md・errors.md（この差分は認証、認可、画面、入力の境界に触れていないため）
+```
