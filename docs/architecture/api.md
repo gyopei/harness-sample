@@ -77,4 +77,3 @@ middleware は requestId、logger、csrf、session、error handler。shared に�
 - DI コンテナは使わない。リポジトリは関数の引数で渡す。
 - テストでは `app.request()` でアプリを直接呼ぶ（[テストと品質ゲート](../concepts/testing.md)）。
 - マイグレーションは、api とは別の Lambda のエントリーにする（[デプロイと切り戻し](deployment.md#デプロイと切り戻し)）。
-- 依存の向きは eslint-plugin-boundaries で守る。ファイルを層に分類し、既定ですべての依存を禁止にして、図の矢印だけを許す。ドメイン層からは外部のパッケージへの依存も禁止する。ドメイン層のディレクトリでは、`no-restricted-globals` と `no-restricted-syntax` で `Date` と `Math.random` を禁じる。使う版が ESLint の flat config に対応しているかは、実装のときに確かめる。

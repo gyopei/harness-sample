@@ -168,6 +168,29 @@ describe("外部のパッケージへの依存", () => {
 
     expect(messages).toEqual([]);
   });
+
+  it.each(["drizzle-orm", "drizzle-orm/pg-core"])(
+    "HTTP層から %s への import で落ちる（DB に直接アクセスしない）",
+    async (source) => {
+      for (const from of ["http", "module-http"] as const) {
+        const messages = await lint(
+          `${fixtureSrc}/${layerFiles[from]}`,
+          `import "${source}";\n`,
+        );
+
+        expect(ruleIds(messages)).toEqual(["boundaries/dependencies"]);
+      }
+    },
+  );
+
+  it("リポジトリ層から drizzle-orm への import は通る", async () => {
+    const messages = await lint(
+      `${fixtureSrc}/${layerFiles.repository}`,
+      `import "drizzle-orm";\n`,
+    );
+
+    expect(messages).toEqual([]);
+  });
 });
 
 describe("ドメイン層の時刻と乱数", () => {
@@ -179,6 +202,7 @@ describe("ドメイン層の時刻と乱数", () => {
       name: "crypto.randomUUID()",
       code: "export const f = () => crypto.randomUUID();\n",
     },
+    { name: "fetch()", code: "export const f = () => fetch('/');\n" },
   ];
 
   it.each(forbidden)("ドメイン層で $name を使うと落ちる", async ({ code }) => {
