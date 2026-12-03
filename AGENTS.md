@@ -13,14 +13,20 @@ RealWorld（Conduit）を題材にした、ハーネスエンジニアリング�
 - 必ず `just` から実行する。一覧は `just --list`。
 - prettier、eslint、tsc、vitest を直接叩かない。足りないコマンドは justfile に足す。
 
+## チケット
+
+- 作業はチケットから取る。チケットは `tickets/` にある（本来は外部のタスク管理ツール）。書式と状態の約束は [tickets/README.md](tickets/README.md)。
+- `doing` のチケットは常に1つだけ。
+
 ## 作業の流れ
 
-1. 方針と変更箇所を `docs/plans/<YYYY-MM-DD>-<名前>.md` に書く（小さな修正は省略可）
-2. 失敗するテストを先に書く
+1. チケットを1つ `doing` にする
+2. 完了条件を確かめるテストを先に書き、落ちることを確かめる
 3. 実装して `just check` を通す
-4. Plan に結果と残課題を追記する
+4. 完了条件の「（検査）」をすべて満たしたら `review` にする。`done` にするのは人
 
-仕様（OpenAPI）、テスト、設計書は同じ変更で直す。コミットの書き方などは [作業の約束](CONTRIBUTING.md)。
+- チケットにない作業を見つけたら、手を付けずに `proposed` のチケットとして起こす。
+- 完了の定義とコミットの書き方は [作業の約束](CONTRIBUTING.md)。
 
 ## 地図
 
@@ -28,10 +34,10 @@ RealWorld（Conduit）を題材にした、ハーネスエンジニアリング�
 - 設計判断の理由: [docs/adr/](docs/adr/README.md)
 - API 契約の正本: [packages/api-contract/openapi.yml](packages/api-contract/openapi.yml)
 - 取り込んだテストと資料（まだ移していないもの）: [spec/realworld/](spec/realworld/UPSTREAM.md)
-- 進行中の計画: [docs/plans/](docs/plans/)
 
 ## 禁止
 
 - テストの削除や skip で `just check` を通すこと
 - `just check` を通さずに完了報告すること
-- Plan なしで `spec/realworld/` を書き換えること
+- チケットの完了条件を書き換えること
+- チケットなしで `spec/realworld/` を書き換えること

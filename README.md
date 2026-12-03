@@ -16,6 +16,7 @@
 | `spec/realworld/` | RealWorld から取り込んだもののうち、まだ移していないもの（テスト、画面の素材、参考資料） | [取り込み元の記録](spec/realworld/UPSTREAM.md) |
 | `CONTRIBUTING.md` | 作業の約束（コミット、PR） | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | `AGENTS.md` | AI エージェントの入口（地図） | [AGENTS.md](AGENTS.md) |
+| `tickets/` | チケット。本来は外部のタスク管理ツールで管理するもので、サンプルとして見せるために置いている | [チケットの README](tickets/README.md) |
 | `justfile` | コマンドの入口。`just check` が完了条件 | `just --list` |
 
 ## 状態

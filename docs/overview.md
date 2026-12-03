@@ -164,7 +164,7 @@ packages/api-contract/   API契約（OpenAPI）と、そこから生成した型
 infra/                   CDK
 spec/realworld/          RealWorld から取り込んだもののうち、まだ移していないもの
 docs/                    設計書、ADR
-docs/plans/              改修ごとの計画
+tickets/                 チケット（本来は外部のタスク管理ツール。ADR-0023）
 justfile                 コマンドの入口（just check が完了条件）
 AGENTS.md                AI エージェントの入口（地図）
 compose.yaml             ローカル環境
