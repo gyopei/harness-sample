@@ -1,0 +1,313 @@
+// api の層の依存の向き（docs/architecture/api.md#層）を、リポジトリの ESLint の設定が守るかを確かめる。
+// fixtures/layers/src は apps/api/src と同じ構成で、層ごとに1つずつファイルを置いている。
+import { fileURLToPath } from "node:url";
+import { ESLint, type Linter } from "eslint";
+import { describe, expect, it } from "vitest";
+
+const repoRoot = fileURLToPath(new URL("../../../../", import.meta.url));
+// fixtures は just lint からは除いているので、ignore を切って読む
+const eslint = new ESLint({ cwd: repoRoot, ignore: false });
+
+const fixtureSrc = "apps/api/test/fixtures/layers/src";
+
+// 層ごとの代表のファイル（src からの相対）
+const layerFiles = {
+  adapter: "adapters/node.ts",
+  http: "http/app.ts",
+  "module-http": "modules/sample/http/routes.ts",
+  "transaction-script": "modules/sample/transaction-scripts/script.ts",
+  domain: "modules/sample/domain/rule.ts",
+  repository: "modules/sample/repositories/repository.ts",
+  shared: "shared/config.ts",
+} as const;
+type Layer = keyof typeof layerFiles;
+
+const layerOf: Record<Layer, string> = {
+  adapter: "adapter",
+  http: "http",
+  "module-http": "http",
+  "transaction-script": "transaction-script",
+  domain: "domain",
+  repository: "repository",
+  shared: "shared",
+};
+
+// 図の矢印（と、アダプターから組み立てへの依存）。同じ層の中の依存は許す
+const arrows: Record<string, string[]> = {
+  adapter: ["http", "shared"],
+  http: ["transaction-script", "shared"],
+  "transaction-script": ["domain", "repository", "shared"],
+  domain: [],
+  repository: [],
+  shared: [],
+};
+
+const layers = Object.keys(layerFiles) as Layer[];
+
+async function lint(file: string, code: string): Promise<Linter.LintMessage[]> {
+  const [result] = await eslint.lintText(code, {
+    filePath: `${repoRoot}${file}`,
+  });
+  return result?.messages ?? [];
+}
+
+function relativeImport(from: Layer, to: Layer): string {
+  const fromDir = layerFiles[from].split("/").slice(0, -1);
+  return `${"../".repeat(fromDir.length) || "./"}${layerFiles[to]}`;
+}
+
+function ruleIds(messages: Linter.LintMessage[]): (string | null)[] {
+  return messages.map((m) => m.ruleId);
+}
+
+describe("層の依存の向き", () => {
+  const cases = layers.flatMap((from) => layers.map((to) => ({ from, to })));
+
+  it.each(cases)("$from から $to への import", async ({ from, to }) => {
+    const code = `export {};\nimport "${relativeImport(from, to)}";\n`;
+    const messages = await lint(`${fixtureSrc}/${layerFiles[from]}`, code);
+
+    const fromLayer = layerOf[from];
+    const toLayer = layerOf[to];
+    const allowed =
+      fromLayer === toLayer || arrows[fromLayer]!.includes(toLayer);
+
+    if (allowed) {
+      expect(messages).toEqual([]);
+    } else {
+      // 違反の場所（import の行）を示して落ちる
+      expect(messages).toEqual([
+        expect.objectContaining({
+          ruleId: "boundaries/dependencies",
+          line: 2,
+          severity: 2,
+        }),
+      ]);
+    }
+  });
+
+  it("apps/api/src の中でも、ドメイン層から HTTP 層への import で落ちる", async () => {
+    const messages = await lint(
+      "apps/api/src/modules/sample/domain/rule.ts",
+      `import "../../../http/app.ts";\n`,
+    );
+
+    expect(messages).toEqual([
+      expect.objectContaining({
+        ruleId: "boundaries/dependencies",
+        line: 1,
+        severity: 2,
+      }),
+    ]);
+  });
+
+  it("just lint は apps/api/src を検査の対象から除かない", async () => {
+    // 上のテストは ignore を切っているので、ignore の設定で src が除かれても通ってしまう
+    const linted = new ESLint({ cwd: repoRoot });
+
+    expect(
+      await linted.isPathIgnored(`${repoRoot}apps/api/src/http/app.ts`),
+    ).toBe(false);
+    expect(
+      await linted.isPathIgnored(
+        `${repoRoot}apps/api/src/modules/sample/domain/rule.ts`,
+      ),
+    ).toBe(false);
+  });
+
+  it.each(["apps/api/src/misc.ts", "apps/api/src/modules/sample/util.ts"])(
+    "apps/api/src の中で、どの層にも入らないファイル（%s）は落ちる",
+    async (file) => {
+      const messages = await lint(file, `export {};\n`);
+
+      expect(ruleIds(messages)).toEqual(["boundaries/no-unknown-files"]);
+    },
+  );
+
+  it.each([
+    {
+      name: "型だけの import",
+      code: `import type { createApp } from "../../../http/app.ts";\nexport type X = typeof createApp;\n`,
+    },
+    { name: "再エクスポート", code: `export * from "../../../http/app.ts";\n` },
+    {
+      name: "動的 import",
+      code: `export const f = () => import("../../../http/app.ts");\n`,
+    },
+  ])("ドメイン層から HTTP層への$nameで落ちる", async ({ code }) => {
+    const messages = await lint(`${fixtureSrc}/${layerFiles.domain}`, code);
+
+    expect(messages).toEqual([
+      expect.objectContaining({ ruleId: "boundaries/dependencies", line: 1 }),
+    ]);
+  });
+
+  it("存在しないファイルへの import は落ちる（層を判定できない依存を見逃さない）", async () => {
+    const messages = await lint(
+      `${fixtureSrc}/${layerFiles.http}`,
+      `import "./missing.ts";\n`,
+    );
+
+    expect(ruleIds(messages)).toEqual(["boundaries/no-unknown-dependencies"]);
+  });
+});
+
+describe("外部のパッケージへの依存", () => {
+  // 既定で拒否していることを、拒否リストに載りそうにないものでも確かめる
+  it.each(["hono", "node:crypto", "crypto", "zod", "@conduit/api-contract"])(
+    "ドメイン層から %s への import で落ちる",
+    async (source) => {
+      const messages = await lint(
+        `${fixtureSrc}/${layerFiles.domain}`,
+        `import "${source}";\n`,
+      );
+
+      expect(messages).toEqual([
+        expect.objectContaining({
+          ruleId: "boundaries/dependencies",
+          line: 1,
+          severity: 2,
+        }),
+      ]);
+    },
+  );
+
+  it.each(["hono", "hono/http-exception"])(
+    "トランザクションスクリプト層から %s への import で落ちる",
+    async (source) => {
+      const messages = await lint(
+        `${fixtureSrc}/${layerFiles["transaction-script"]}`,
+        `import "${source}";\n`,
+      );
+
+      expect(ruleIds(messages)).toEqual(["boundaries/dependencies"]);
+    },
+  );
+
+  it.each(["adapter", "http", "module-http", "repository", "shared"] as const)(
+    "%s から外部のパッケージと Node.js の組み込みへの import は通る",
+    async (from) => {
+      const messages = await lint(
+        `${fixtureSrc}/${layerFiles[from]}`,
+        `import "hono";\nimport "node:crypto";\n`,
+      );
+
+      expect(messages).toEqual([]);
+    },
+  );
+
+  it("トランザクションスクリプト層から Hono 以外の外部のパッケージと Node.js の組み込みへの import は通る", async () => {
+    const messages = await lint(
+      `${fixtureSrc}/${layerFiles["transaction-script"]}`,
+      `import "node:crypto";\nimport "zod";\nimport "drizzle-orm";\n`,
+    );
+
+    expect(messages).toEqual([]);
+  });
+
+  it.each(["drizzle-orm", "drizzle-orm/pg-core"])(
+    "HTTP層から %s への import で落ちる（DB に直接アクセスしない）",
+    async (source) => {
+      for (const from of ["http", "module-http"] as const) {
+        const messages = await lint(
+          `${fixtureSrc}/${layerFiles[from]}`,
+          `import "${source}";\n`,
+        );
+
+        expect(ruleIds(messages)).toEqual(["boundaries/dependencies"]);
+      }
+    },
+  );
+
+  it("リポジトリ層から drizzle-orm への import は通る", async () => {
+    const messages = await lint(
+      `${fixtureSrc}/${layerFiles.repository}`,
+      `import "drizzle-orm";\n`,
+    );
+
+    expect(messages).toEqual([]);
+  });
+});
+
+describe("ドメイン層の時刻と乱数", () => {
+  const forbidden = [
+    { name: "new Date()", code: "export const f = () => new Date();\n" },
+    { name: "Date.now()", code: "export const f = () => Date.now();\n" },
+    { name: "Math.random()", code: "export const f = () => Math.random();\n" },
+    {
+      name: "crypto.randomUUID()",
+      code: "export const f = () => crypto.randomUUID();\n",
+    },
+    { name: "fetch()", code: "export const f = () => fetch('/');\n" },
+    {
+      name: "crypto.getRandomValues()",
+      code: "export const f = () => crypto.getRandomValues(new Uint8Array(1));\n",
+    },
+    { name: "Math.random の参照", code: "export const f = Math.random;\n" },
+    {
+      name: 'Math["random"]()',
+      code: 'export const f = () => Math["random"]();\n',
+    },
+    {
+      name: "Math からの random の分割代入",
+      code: "export const { random } = Math;\n",
+    },
+    {
+      name: "globalThis.Date.now()",
+      code: "export const f = () => globalThis.Date.now();\n",
+    },
+    {
+      name: "global.Date.now()",
+      code: "export const f = () => global.Date.now();\n",
+    },
+    {
+      name: "performance.now()",
+      code: "export const f = () => performance.now();\n",
+    },
+    {
+      name: "process.hrtime()",
+      code: "export const f = () => process.hrtime();\n",
+    },
+  ];
+
+  it.each(forbidden)("ドメイン層で $name を使うと落ちる", async ({ code }) => {
+    const messages = await lint(`${fixtureSrc}/${layerFiles.domain}`, code);
+
+    expect(messages).toEqual([
+      expect.objectContaining({ line: 1, severity: 2 }),
+    ]);
+    expect(["no-restricted-globals", "no-restricted-syntax"]).toContain(
+      messages[0]?.ruleId,
+    );
+  });
+
+  it("apps/api/src のドメイン層でも、Date を使うと落ちる", async () => {
+    const messages = await lint(
+      "apps/api/src/modules/sample/domain/rule.ts",
+      "export const f = () => new Date();\n",
+    );
+
+    expect(ruleIds(messages)).toEqual(["no-restricted-globals"]);
+  });
+
+  it("ドメイン層で、引数の型として Date を書くのは通る", async () => {
+    const messages = await lint(
+      `${fixtureSrc}/${layerFiles.domain}`,
+      "export const f = (now: Date): number => now.getTime();\n",
+    );
+
+    expect(messages).toEqual([]);
+  });
+
+  it.each(forbidden)(
+    "トランザクションスクリプト層で $name を使うのは通る",
+    async ({ code }) => {
+      const messages = await lint(
+        `${fixtureSrc}/${layerFiles["transaction-script"]}`,
+        code,
+      );
+
+      expect(messages).toEqual([]);
+    },
+  );
+});
