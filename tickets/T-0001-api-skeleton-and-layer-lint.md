@@ -89,3 +89,47 @@ api の層の依存の向きを、最初のコードが入る前から機械で�
 - チェックポイント 082726a の差分（apps/api/test/lint/layers.test.ts、fixtures の7ファイル、apps/api/package.json、apps/api/tsconfig.json、package.json、pnpm-workspace.yaml、vitest.config.ts）
 - 読んでいないもの: 作業ツリーの未コミットの実装（eslint.config.js の変更、apps/api/src/ の中身）。checkpoint のモードなので対象外にした。docs/README.md の書き方の約束、docs/concepts/testing.md、ADR-0004、pnpm-lock.yaml の中身。テストは実行していない。
 ```
+
+### 2026-12-03T09:01:35.939Z
+
+- エージェント: ac405c498e68354f0
+- セッション: b284f98f-03b7-4d72-bf90-bb32b57d1abd
+- 生の記録: `~/.claude/projects/-home-amag-work-sandbox-harness-sample/b284f98f-03b7-4d72-bf90-bb32b57d1abd/subagents/agent-ac405c498e68354f0.jsonl`
+
+```markdown
+モード: implementation
+チケット: T-0001
+
+### 指摘
+
+1. [テストの質] ドメイン層の時刻と乱数の禁止は、グローバルのオブジェクトを経由する道を `globalThis` でしか塞いでいない。Node.js の `global` を経由する道と、テンプレートリテラルで `Math` のプロパティを読む道は通る。設定のコメント（eslint.config.js:130）が塞ぐつもりだと書いている経路の一部が、開いたままになっている。テストは `globalThis.Date.now()` と `Math["random"]()` しか確かめていない。
+   - 根拠: /home/amag/work/sandbox/harness-sample/eslint.config.js:130-131（`globalThis` だけを禁じている）、:140（セレクターは `property.name` と `property.value` だけを見ていて、TemplateLiteral を見ていない）。/home/amag/work/sandbox/harness-sample/apps/api/test/lint/layers.test.ts:247-258。ルートの package.json に `@types/node` があるので、`global` は型の検査も通る。docs/architecture/api.md「層」の表（ドメイン層「DB、HTTP、時刻、乱数に触れる」の守り方は「lint とレビュー」）。
+   - 失敗シナリオ: `apps/api/src/modules/sample/domain/rule.ts` に `export const f = () => global.Date.now();` か `export const f = () => Math[\`random\`]();` を書く → 違反は0件で、`just lint` は通る（ESLint の `lintText` に作業ツリーの設定を当てて確かめた）。ほかに `const M = Math; M.random()`、`Reflect.get(Math, "random")()`、`performance.now()`、`process.hrtime()` も通る。lint で塞ぐかレビューに任せるかの線は、チケットのメモに書いておくとよい。
+
+2. [テストの質] HTTP 層から DB への直接のアクセスは、`drizzle-orm` という名前を並べた拒否リストで止めている。そのため、DB のドライバーを直接 import しても通る。checkpoint の指摘2（拒否リストでは名前を挙げていないものが通る）と同じ形の穴が、HTTP 層の側に残っている。
+   - 根拠: /home/amag/work/sandbox/harness-sample/eslint.config.js:99-105。/home/amag/work/sandbox/harness-sample/apps/api/test/lint/layers.test.ts:208-220（`drizzle-orm` と `drizzle-orm/pg-core` だけ）。docs/architecture/api.md「層」の表（HTTP層「DB に直接アクセスする」の守り方は「lint」）。
+   - 失敗シナリオ: `apps/api/test/fixtures/layers/src/http/app.ts`（`apps/api/src/http/` でも同じ）に `import "pg";` か `import "postgres";` を書く → 違反は出ない。確かめたところ、`drizzle-orm/node-postgres` だけが落ちた。この形は、Drizzle と組み合わせるドライバーを決めた時点で起きる。チケットの完了条件そのものの外なので、範囲外として仕分けてもよい。
+
+チェックポイントからのテストの差分は、足したものだけだった。既存のテストの削除や、アサーションの緩みはない。`apps/api/src/misc.ts` のテストは `it.each` に移して残っている。checkpoint の指摘1〜3と、「通ってしまう誤った実装」に挙げた型だけの import、再エクスポート、動的 import、`modules/*/` 直下のファイルは、どれもテストが足されている。セキュリティの観点（認可、CSRF、XSS、入力検証、秘密情報）に当たるコードは、この差分にはなかった。
+
+### 質問
+
+- トランザクションスクリプト層から、外部のパッケージ（`drizzle-orm`、`zod` など）への import は通る（作業ツリーで確かめた）。一方で、eslint.config.js:76-89 の「外部のパッケージと Node.js の組み込みは許す」の policy の `types` には、`transaction-script` が入っていない。どの policy で許されているのか、それが意図した経路なのかを確かめたいです。テストは `node:crypto` が通ることだけを確かめていて（layers.test.ts:199-206）、外部のパッケージが通ることは確かめていません。設定の書き方が変わったときに、黙って禁止に変わることも、その逆もありえます。
+- checkpoint の質問（モジュールをまたぐ依存、たとえば `modules/a/domain` から `modules/b/domain`、`modules/a/transaction-scripts` から `modules/b/repositories` を許すか）は、まだ解けていないように見えます。要素のパターンにモジュール名の捕捉がないので、今の設定では、同じ層なら別のモジュールへの依存も許されます。fixture のモジュールは `sample` の1つだけなので、テストはこれを確かめていません。
+
+### 適合の食い違い（人が判断する）
+
+- docs/architecture/api.md「層」の図と本文（「依存の向きは図の矢印の向きだけにする」。図にアダプターの層はない。「組み立て方」の節には「動かす場所ごとの違いはアダプターに閉じ込め」とある） / /home/amag/work/sandbox/harness-sample/eslint.config.js:10（`{ type: "adapter", pattern: "src/adapters" }`）、:29（`adapter: ["http", "shared"]`）。図にない層と矢印を、lint で許している。
+- docs/architecture/api.md「層」の図（リポジトリ層から shared への矢印はない） / /home/amag/work/sandbox/harness-sample/eslint.config.js:33（`repository: []`）。図のとおりだが、そのためにリポジトリ層は shared の config や errors を使えない。docs/architecture/api.md「実装までの決定事項」には「shared には config、session-id、oidc、errors を置く」とある。
+- docs/architecture/api.md の「層」の表で、ドメイン層の時刻と乱数の守り方は「lint とレビュー」。チケットの「やること」で lint で禁じるのは `Date` と `Math.random` / /home/amag/work/sandbox/harness-sample/eslint.config.js:118-135 は、ほかに `crypto`、`fetch`、`globalThis` も禁じている。表の「HTTP に触れる」「乱数に触れる」に沿った拡張に見えるが、チケットの「やること」よりも広い。
+
+### 読んだ範囲
+
+- /home/amag/work/sandbox/harness-sample/tickets/T-0001-api-skeleton-and-layer-lint.md（前回の checkpoint の記録を含む）
+- /home/amag/work/sandbox/harness-sample/docs/architecture/api.md、/home/amag/work/sandbox/harness-sample/docs/README.md の「書き方の約束」
+- `git diff $(git merge-base main HEAD)` の stat と、`git diff 082726a` の全体（apps/api/src/adapters/node.ts、apps/api/src/http/app.ts、apps/api/test/lint/layers.test.ts、eslint.config.js、docs/architecture/api.md、チケット）。`git show --stat 082726a`
+- /home/amag/work/sandbox/harness-sample/apps/api/test/lint/layers.test.ts の全体、fixtures の7ファイル、/home/amag/work/sandbox/harness-sample/justfile、/home/amag/work/sandbox/harness-sample/package.json、/home/amag/work/sandbox/harness-sample/apps/api/package.json、/home/amag/work/sandbox/harness-sample/apps/api/tsconfig.json
+- docs の中の Drizzle と DB のドライバーへの言及（grep）
+- ESLint の `lintText` を、ファイルに書かずに作業ツリーの設定で呼び、上に挙げた経路を確かめた。`just check` とテスト全体は実行していない。
+- 読んでいないもの: ADR-0017、ADR-0004、ADR-0005 の本文、docs/concepts/testing.md、docs/concepts/auth.md、xss.md、errors.md、docs/risks.md（この差分にはセキュリティに当たるコードがないと判断した）、pnpm-lock.yaml の中身、eslint-plugin-boundaries の実装（policy の評価の順序は、実際に動かした結果で判断した）
+```
