@@ -35,4 +35,4 @@ just down      # 止める
 
 ## 状態
 
-2026-12-02 時点: 基本設計（ドラフト）。最小のハーネス（`just check`: 整形、lint、型、OpenAPI を読み込めるかのテスト）だけがある。アプリの実装はまだない。ADRの状態は [ADR の索引](docs/adr/README.md) を参照。
+2026-12-03 時点: 基本設計（ドラフト）。ハーネス（`just check`: 整形、lint（api の層の依存の向きを含む）、型、OpenAPI を読み込めるかのテスト、DB を使うテスト）と、api の骨組みがある。`just check` の前に `just up` で Compose を起動しておく。アプリの機能の実装はまだない。ADRの状態は [ADR の索引](docs/adr/README.md) を参照。
