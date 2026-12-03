@@ -2,7 +2,7 @@
 id: T-0001
 title: apps/api の骨組みを作り、層の依存の向きを lint で検査する
 type: harness
-status: review
+status: done
 refs: [QS-02]
 ---
 
