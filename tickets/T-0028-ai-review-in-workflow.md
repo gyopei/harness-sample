@@ -2,7 +2,7 @@
 id: T-0028
 title: 作業の流れに、人のレビューの前の AI レビューを組み込む
 type: docs
-status: review
+status: done
 refs: []
 ---
 
