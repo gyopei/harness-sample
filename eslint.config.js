@@ -126,12 +126,24 @@ export default tseslint.config(
           name: "fetch",
           message: "ドメイン層では HTTP に触れない",
         },
+        {
+          // globalThis.Date のように、グローバルのオブジェクトを経由して上の禁止を抜けられるため
+          name: "globalThis",
+          message: "ドメイン層ではグローバルのオブジェクトに触れない",
+        },
       ],
       "no-restricted-syntax": [
         "error",
         {
+          // Math.random と Math["random"]
           selector:
-            "MemberExpression[object.name='Math'][property.name='random']",
+            "MemberExpression[object.name='Math']:matches([property.name='random'], [property.value='random'])",
+          message: "ドメイン層では乱数に触れない。引数で受け取る",
+        },
+        {
+          // const { random } = Math
+          selector:
+            "VariableDeclarator[init.name='Math'] > ObjectPattern > Property[key.name='random']",
           message: "ドメイン層では乱数に触れない。引数で受け取る",
         },
       ],

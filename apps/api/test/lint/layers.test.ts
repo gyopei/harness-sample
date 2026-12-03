@@ -101,10 +101,45 @@ describe("層の依存の向き", () => {
     ]);
   });
 
-  it("apps/api/src の中で、どの層にも入らないファイルは落ちる", async () => {
-    const messages = await lint("apps/api/src/misc.ts", `export {};\n`);
+  it("just lint は apps/api/src を検査の対象から除かない", async () => {
+    // 上のテストは ignore を切っているので、ignore の設定で src が除かれても通ってしまう
+    const linted = new ESLint({ cwd: repoRoot });
 
-    expect(ruleIds(messages)).toEqual(["boundaries/no-unknown-files"]);
+    expect(
+      await linted.isPathIgnored(`${repoRoot}apps/api/src/http/app.ts`),
+    ).toBe(false);
+    expect(
+      await linted.isPathIgnored(
+        `${repoRoot}apps/api/src/modules/sample/domain/rule.ts`,
+      ),
+    ).toBe(false);
+  });
+
+  it.each(["apps/api/src/misc.ts", "apps/api/src/modules/sample/util.ts"])(
+    "apps/api/src の中で、どの層にも入らないファイル（%s）は落ちる",
+    async (file) => {
+      const messages = await lint(file, `export {};\n`);
+
+      expect(ruleIds(messages)).toEqual(["boundaries/no-unknown-files"]);
+    },
+  );
+
+  it.each([
+    {
+      name: "型だけの import",
+      code: `import type { createApp } from "../../../http/app.ts";\nexport type X = typeof createApp;\n`,
+    },
+    { name: "再エクスポート", code: `export * from "../../../http/app.ts";\n` },
+    {
+      name: "動的 import",
+      code: `export const f = () => import("../../../http/app.ts");\n`,
+    },
+  ])("ドメイン層から HTTP層への$nameで落ちる", async ({ code }) => {
+    const messages = await lint(`${fixtureSrc}/${layerFiles.domain}`, code);
+
+    expect(messages).toEqual([
+      expect.objectContaining({ ruleId: "boundaries/dependencies", line: 1 }),
+    ]);
   });
 
   it("存在しないファイルへの import は落ちる（層を判定できない依存を見逃さない）", async () => {
@@ -118,7 +153,8 @@ describe("層の依存の向き", () => {
 });
 
 describe("外部のパッケージへの依存", () => {
-  it.each(["hono", "node:crypto"])(
+  // 既定で拒否していることを、拒否リストに載りそうにないものでも確かめる
+  it.each(["hono", "node:crypto", "crypto", "zod", "@conduit/api-contract"])(
     "ドメイン層から %s への import で落ちる",
     async (source) => {
       const messages = await lint(
@@ -203,6 +239,23 @@ describe("ドメイン層の時刻と乱数", () => {
       code: "export const f = () => crypto.randomUUID();\n",
     },
     { name: "fetch()", code: "export const f = () => fetch('/');\n" },
+    {
+      name: "crypto.getRandomValues()",
+      code: "export const f = () => crypto.getRandomValues(new Uint8Array(1));\n",
+    },
+    { name: "Math.random の参照", code: "export const f = Math.random;\n" },
+    {
+      name: 'Math["random"]()',
+      code: 'export const f = () => Math["random"]();\n',
+    },
+    {
+      name: "Math からの random の分割代入",
+      code: "export const { random } = Math;\n",
+    },
+    {
+      name: "globalThis.Date.now()",
+      code: "export const f = () => globalThis.Date.now();\n",
+    },
   ];
 
   it.each(forbidden)("ドメイン層で $name を使うと落ちる", async ({ code }) => {
