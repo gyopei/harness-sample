@@ -8,6 +8,14 @@ default:
 install:
     pnpm install --frozen-lockfile
 
+# ローカル環境（PostgreSQL と模擬の IdP）を起動し、使えるようになるまで待つ
+up:
+    docker compose up -d --wait
+
+# ローカル環境を止める（データは残す）
+down:
+    docker compose down
+
 # 整形する（ファイルを書き換える）
 fmt:
     pnpm exec prettier --write . --log-level warn
@@ -24,5 +32,5 @@ lint:
 test *args:
     pnpm exec vitest run {{args}}
 
-# 完了条件。これが通れば終わり
+# 完了条件。これが通れば終わり（DB を使うテストがあるので、先に just up で起動しておく）
 check: lint test

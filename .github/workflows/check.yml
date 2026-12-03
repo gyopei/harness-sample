@@ -20,4 +20,5 @@ jobs:
           cache: pnpm
       - uses: extractions/setup-just@v4
       - run: just install
+      - run: just up
       - run: just check

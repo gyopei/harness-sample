@@ -1,7 +1,8 @@
 // DB を使うテストの土台を確かめる仮のテスト。スキーマができたら（マイグレーション）、実際の結合テストに置き換える。
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   connect,
+  databaseUrl,
   createTestDatabase,
   type TestDatabase,
 } from "../support/db.ts";
@@ -38,6 +39,38 @@ describe("DB への接続", () => {
     const url = "postgres://conduit:conduit@127.0.0.1:1/conduit";
 
     await expect(connect(url)).rejects.toThrow(/just up/);
+  });
+
+  it("既定の接続先に接続できないときも、接続とデータベースの作成が同じメッセージで落ちる", async () => {
+    // Compose を止めたときと同じく、既定の接続先が待ち受けていない状態にする
+    // localhost は IPv4 と IPv6 の両方を試すので、失敗がまとめて返る経路も通る
+    vi.stubEnv(
+      "DATABASE_URL",
+      "postgres://conduit:conduit@localhost:1/conduit",
+    );
+    vi.resetModules();
+    try {
+      const db = await import("../support/db.ts");
+
+      await expect(db.connect()).rejects.toThrow(/just up/);
+      await expect(db.createTestDatabase()).rejects.toThrow(/just up/);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
+  });
+
+  it("接続を拒否された以外の失敗では、Compose の起動を促さず、元の原因で落ちる", async () => {
+    const url = new URL(databaseUrl);
+    url.pathname = "/no_such_database";
+
+    const error = await connect(url.toString()).catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(Error);
+    expect((error as Error).message).not.toMatch(/just up/);
+    expect((error as Error).message).toMatch(
+      /database "no_such_database" does not exist/,
+    );
   });
 });
 
