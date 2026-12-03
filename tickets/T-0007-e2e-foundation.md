@@ -1,0 +1,37 @@
+---
+id: T-0007
+title: E2E の土台を作り、web と api と DB を通した health の E2E を通す
+type: harness
+status: todo
+refs: []
+---
+
+# T-0007 E2E の土台を作り、web と api と DB を通した health の E2E を通す
+
+## なぜやるか
+
+画面のチケット（`feature`）の完了条件は E2E なので、その仕組みを先に作る。web、api、DB をコンテナで通す経路を早く作っておくと、アプリが動かす場所に依存しないことも確かめられる。構成は [local / ci](../docs/architecture/deployment.md#local--ci)。
+
+## やること
+
+- Playwright を入れ、E2E を流すコマンドを `just` に足し、`just check` に入れる
+- Compose の `full` プロファイルで、api のコンテナと、ビルド済みの web を配信するコンテナを起動する
+- E2E の置き場所を決め、`spec/realworld/e2e/` から `playwright.base.ts` と、必要な `helpers/` を移す
+- `health.spec.ts` のうち、アプリの表示と API への到達を確かめるテストを移す
+- CI で E2E を流す
+- 実装に移した「実装までの決定事項」は、設計書から消す（[書き方の約束](../docs/README.md#書き方の約束)）。
+
+## やらないこと
+
+- 模擬 IdP でのログインのセットアップ（T-0019）
+- ログイン画面と新規登録画面に移るテスト（T-0019。新規登録画面はない）
+- ほかの spec の移植
+
+## 完了条件
+
+- [ ] （検査）アプリの表示と API への到達を確かめる E2E が `just check` で流れる。api のコンテナを止めると落ちる
+- [ ] （検査）CI で `just check` が通り、E2E が流れている
+
+## メモ
+
+前提: T-0004, T-0006
