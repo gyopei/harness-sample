@@ -34,6 +34,75 @@ api の層の依存の向きを、最初のコードが入る前から機械で�
 
 ## メモ
 
+### 完了条件の確かめ方
+
+- 検査の2つは `apps/api/test/lint/layers.test.ts` で確かめる。ESLint の API に、リポジトリの設定をそのまま当てている。層ごとに1つずつファイルを置いた fixtures（`apps/api/test/fixtures/layers/src`。`apps/api/src` と同じ構成）で、層の組み合わせ（7×7）をすべて試す。矢印のある組み合わせは違反が0件、ない組み合わせは import の行を指して `boundaries/dependencies` で落ちることを確かめる。fixtures は `just lint` の対象から除き、テストでは ignore を切って読む
+- `just lint` そのものでも、手で確かめた。`apps/api/src/modules/tmpcheck/domain/rule.ts` に HTTP層への import、`new Date()`、`Math.random()` を書くと、3か所の行と列を示して落ち、消すと通った
+- レビューの条件（ディレクトリと層の対応）は、`eslint.config.js` の `apiLayers` に、層ごとのコメントで並べた
+
+### 判断したこと
+
+- ディレクトリは、モジュールの下に層を置く形（`src/modules/<モジュール>/{http,transaction-scripts,domain,repositories}`）にした。設計書の「実装までの決定事項」にある、機能単位のモジュールに分ける方針に合わせるため。アプリの組み立てと middleware は `src/http`、shared は `src/shared`、動かす場所ごとのエントリーは `src/adapters`
+- アダプターを層の1つ（`adapter`）として分類し、HTTP層（組み立て）と shared への依存だけを許した。図にはないが、分類しないと `no-unknown-files` で落ちるため（下の「適合の食い違い」）
+- 同じ層の中の依存は、モジュールをまたいでも許している。モジュールの間の依存の約束は、設計書にまだないため
+- どの層にも入らないファイル（`no-unknown-files`）と、層を判定できない依存（`no-unknown-dependencies`）も落とす。ディレクトリを外れたファイルが、検査をすり抜けないようにするため
+- import は `.ts` の拡張子で書く（`allowImportingTsExtensions`、`erasableSyntaxOnly`）。Node.js の型の除去でそのまま動かせ、ESLint の依存の解決にも追加の resolver が要らないため。apps/api は型の検査だけで、出力しない（`noEmit`）
+- Node.js のアダプターのポートは、`PORT` の環境変数から読む（既定は 3000）。設定の部品（shared/config）は、まだ作っていない
+- 設計書の「実装までの決定事項」から、eslint-plugin-boundaries の項目を消した。Node.js と Lambda のアダプターの項目は、Lambda がまだなので残した
+- eslint-plugin-boundaries 7.4.5 は flat config に対応している（`createConfig` を持ち、`plugins: { boundaries }` でも動く）。外部のパッケージへの依存を検査するには、`checkAllOrigins: true` が要る。既定では、ローカルのファイルへの依存しか見ない
+
+### 実装中に足した観点
+
+- 設計書の「層」の表で守り方が lint になっているものを、チケットの「やること」より広く入れた: トランザクションスクリプト層から Hono への依存、HTTP層から `drizzle-orm` への依存を禁じた
+- ドメイン層では、`Date` と `Math.random` に加えて、`crypto`、`fetch`、`performance`、`process`、`globalThis`、`global` を禁じた。表の「DB、HTTP、時刻、乱数に触れる」に当たるもの
+- 線の引き方: グローバルの名前を直接使うことは lint で止める。別名を経由するもの（`const M = Math; M.random()`、`Reflect.get(Math, "random")`、``Math[`random`]``）は lint では止めず、表のとおりレビューに任せる
+- ドメイン層の外部への依存が、拒否リストではなく既定で拒否であることを、`zod`、`crypto`、`@conduit/api-contract` でも確かめた。型だけの import、再エクスポート、動的 import も落ちることを確かめた
+
+### 気づいたが手を付けなかったこと
+
+- HTTP層から DB のドライバー（`pg`、`postgres`）への import は通る。ドライバーが決まっていないので、T-0030（`proposed`）にした
+- テストは fixtures のモジュールが `sample` の1つだけなので、モジュールをまたぐ依存の扱いは確かめていない（下の「人に判断してほしいこと」）
+- `pnpm add` のときに、`glob@10.5.0` が非推奨だという警告が出た（推移的な依存）。手を付けていない
+
+### AI レビュー
+
+- チェックポイントのコミット: 082726a
+- 再レビュー: していない。実装のレビューの指摘への修正が、禁止する名前とテストを足すことだけだったため
+
+#### チェックポイントのレビュー（記録の 2026-12-03T08:59:00.580Z）への対応
+
+- 指摘 1（`just lint` が `apps/api/src` を検査しているかを確かめていない）: 直した。ignore を既定のままにした ESLint で、`apps/api/src` のファイルが除かれていないことを確かめるテストを足した。実装は変えていない
+- 指摘 2（外部への依存を `hono` と `node:crypto` でしか確かめていない）: 直した。`zod`、`crypto`、`@conduit/api-contract` のテストを足した。実装はもともと既定で拒否で、テストは初めから通った
+- 指摘 3（`Math.random` と `Date` を迂回する書き方）: 直した。再現するテストを先に書き、`Math["random"]()`、Math からの分割代入、`globalThis.Date.now()` の3つが落ちることを確かめてから、設定を直した。`Math.random` の参照（呼ばない形）と `crypto.getRandomValues()` は、初めから止まっていた
+- 「通ってしまう誤った実装」の型だけの import、再エクスポート、動的 import、`modules/*/` の直下のファイル: テストを足した。どれも初めから通った
+- 質問（モジュールをまたぐ依存）: 決まっていない。下の「人に判断してほしいこと」
+- 質問（`performance.now()`、`process.hrtime()`）: 実装のレビューの指摘 1 で禁じた
+
+#### 実装のレビュー（記録の 2026-12-03T09:01:35.939Z）への対応
+
+- 指摘 1（`global`、テンプレートリテラル、別名の経由）: 一部を直した。再現するテストを先に書き、`global.Date.now()`、`performance.now()`、`process.hrtime()` が落ちることを確かめてから、それぞれの名前を禁じた。テンプレートリテラル、別名、`Reflect.get` は却下した。根拠は [api の構造](../docs/architecture/api.md#層) の表で、ドメイン層の時刻と乱数の守り方は「lint とレビュー」になっていること。名前を直接使うことは lint で、迂回はレビューで止める（上の「線の引き方」）
+- 指摘 2（HTTP層から DB のドライバー）: 範囲外。T-0030 を `proposed` で起こした
+- 質問（トランザクションスクリプト層の外部への依存を許す policy）: 「外部のパッケージと Node.js の組み込みは、ドメイン層のほかは許す」の policy の `types` に `transaction-script` が入っている（`eslint.config.js` の `boundaries/dependencies` の2つ目の policy）。指摘の前提は誤り。ただし、外部のパッケージが通ることを確かめるテストはなかったので、`zod` と `drizzle-orm` が通るテストを足した
+- 質問（モジュールをまたぐ依存）: 下の「人に判断してほしいこと」
+
+#### 適合の食い違い（判断していない）
+
+両方のレビューで挙がったもの。
+
+- 図にアダプターの層がない（[api の構造](../docs/architecture/api.md#層)「依存の向きは図の矢印の向きだけにする」） / `eslint.config.js` の `apiLayers` の `adapter` と、`apiArrows` の `adapter: ["http", "shared"]`
+- 図にリポジトリ層から shared への矢印がない / `apiArrows` の `repository: []`。図のとおりだが、リポジトリ層は shared の config や errors を使えない。「実装までの決定事項」には「shared には config、session-id、oidc、errors を置く」とある
+- 表のドメイン層の守り方は「lint とレビュー」で、チケットの「やること」が lint で禁じるのは `Date` と `Math.random` / 設定は `crypto`、`fetch`、`performance`、`process`、`globalThis`、`global` も禁じている
+
+#### 見ていない範囲
+
+- レビュー役は、ADR-0004、ADR-0005、ADR-0017 の本文、`docs/concepts/` のセキュリティの文書、`pnpm-lock.yaml` を読んでいない。この差分には、セキュリティに当たるコードがない
+- Node.js のアダプターを実際に起動して確かめていない。ルートがまだないため（T-0004 で `/healthz` を足す）
+
+#### 人に判断してほしいこと
+
+- モジュールをまたぐ依存（例: `modules/articles/transaction-scripts` から `modules/profiles/repositories`）を許すか。今は、層の矢印に沿っていれば許している
+- 上の「適合の食い違い」の3つ。図にアダプターと、リポジトリ層から shared への矢印を足すか
+
 ## AI レビューの記録
 
 ### 2026-12-03T08:59:00.580Z
