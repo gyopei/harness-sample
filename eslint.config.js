@@ -131,6 +131,18 @@ export default tseslint.config(
           name: "globalThis",
           message: "ドメイン層ではグローバルのオブジェクトに触れない",
         },
+        {
+          name: "global",
+          message: "ドメイン層ではグローバルのオブジェクトに触れない",
+        },
+        {
+          name: "performance",
+          message: "ドメイン層では時刻に触れない。引数で受け取る",
+        },
+        {
+          name: "process",
+          message: "ドメイン層では実行環境に触れない。引数で受け取る",
+        },
       ],
       "no-restricted-syntax": [
         "error",

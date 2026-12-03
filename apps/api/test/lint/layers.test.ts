@@ -196,10 +196,10 @@ describe("外部のパッケージへの依存", () => {
     },
   );
 
-  it("トランザクションスクリプト層から Node.js の組み込みへの import は通る", async () => {
+  it("トランザクションスクリプト層から Hono 以外の外部のパッケージと Node.js の組み込みへの import は通る", async () => {
     const messages = await lint(
       `${fixtureSrc}/${layerFiles["transaction-script"]}`,
-      `import "node:crypto";\n`,
+      `import "node:crypto";\nimport "zod";\nimport "drizzle-orm";\n`,
     );
 
     expect(messages).toEqual([]);
@@ -255,6 +255,18 @@ describe("ドメイン層の時刻と乱数", () => {
     {
       name: "globalThis.Date.now()",
       code: "export const f = () => globalThis.Date.now();\n",
+    },
+    {
+      name: "global.Date.now()",
+      code: "export const f = () => global.Date.now();\n",
+    },
+    {
+      name: "performance.now()",
+      code: "export const f = () => performance.now();\n",
+    },
+    {
+      name: "process.hrtime()",
+      code: "export const f = () => process.hrtime();\n",
     },
   ];
 
