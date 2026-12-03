@@ -53,7 +53,8 @@
 | [0020](0020-function-url-oac.md) | Lambda の関数 URL は、CloudFront の OAC からだけ呼べるようにする | Accepted | セキュリティ、運用性 |
 | [0021](0021-rollback-by-redeploy.md) | stg の切り戻しは、最後に合格したコミットをデプロイし直して行う | Accepted | 運用性 |
 | [0022](0022-just-as-single-entrypoint.md) | コマンドの入口を just にし、完了条件を `just check` にそろえる | Accepted | 保守性 |
-| [0023](0023-tickets-as-stand-in-for-external-tracker.md) | チケットは外部のタスク管理ツールの代わりとして tickets/ に置き、差し替えられるようにする | Accepted | 保守性 |
+| [0023](0023-tickets-as-stand-in-for-external-tracker.md) | チケットは外部のタスク管理ツールの代わりとして tickets/ に置き、差し替えられるようにする | Accepted（一部を ADR-0024 で変更） | 保守性 |
+| [0024](0024-local-ai-review-before-human-review.md) | 人のレビューの前に、ローカルで AI レビューを通し、報告の原文をチケットに残す | Accepted | 保守性、セキュリティ |
 
 ## 新しいADRの作り方
 

@@ -2,6 +2,7 @@
 
 - 状態: Accepted
 - 日付: 2026-12-02
+- 一部を [ADR-0024](0024-local-ai-review-before-human-review.md) で変更: 「`tickets/` の場所を書くのは、エージェントの入口（AGENTS.md）と、リポジトリの地図（README、概要の配置の図）だけにする」。AI レビューの報告を記録する hook も、場所を知る
 
 ## 背景
 
