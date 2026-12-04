@@ -18,6 +18,7 @@ refs: []
 - マイグレーションを流すコマンドを `just` に足す。マイグレーションのエントリーは api とは別にする（[api の構造](../docs/architecture/api.md#組み立て方-1)）
 - 設定を環境変数から読み、Zod で起動時に検証する（[ログ、設定、シークレット](../docs/concepts/operations.md)）
 - `GET /healthz` を作る。DB に接続できれば 200
+- api の開発サーバー（Node.js のアダプター）を `just` から起動できるようにし、README のローカルでの動かし方に足す。設計書の `pnpm dev` の記述（[デプロイ](../docs/architecture/deployment.md)）を、just のコマンドに合わせる（[ADR-0022](../docs/adr/0022-just-as-single-entrypoint.md)）
 - 実装に移した「実装までの決定事項」は、設計書から消す（[書き方の約束](../docs/README.md#書き方の約束)）。
 
 ## やらないこと

@@ -17,6 +17,7 @@ web のブロックの依存の向きと XSS の入り口の禁止を、最初�
 - `apps/web` を作る（Vite、React、TanStack Router（ルートはコードで定義）、TanStack Query、QueryClient）
 - 取り込んだ `styles.css`、npm から取り込むフォントとアイコン、`default-avatar.svg` を自前で配信する（[ADR-0012](../docs/adr/0012-no-external-resources.md)）
 - Vite の proxy で `/api` を api に転送する
+- web の開発サーバーを `just` から起動できるようにし、README のローカルでの動かし方に足す。設計書の `pnpm dev` の記述（[デプロイ](../docs/architecture/deployment.md)）を、just のコマンドに合わせる（[ADR-0022](../docs/adr/0022-just-as-single-entrypoint.md)）
 - eslint-plugin-boundaries でブロックの依存を図の矢印だけにし、`dangerouslySetInnerHTML` を禁じる
 - 実装に移した「実装までの決定事項」は、設計書から消す（[書き方の約束](../docs/README.md#書き方の約束)）。
 
