@@ -82,3 +82,39 @@ API の型と入力検証のスキーマは OpenAPI から生成し、手で書�
 - docs/concepts/errors.md の「実装までの決定事項」、docs/adr/0019-generated-types-and-hand-written-client.md
 - 読んでいないもの: ADR-0018、docs/README.md の「書き方の約束」、docs/overview.md の「全体構成」。scripts/generate.ts はまだ存在しない（checkpoint の時点のため）
 ```
+
+### 2026-12-04T05:08:53.526Z
+
+- エージェント: a2954ebbbeefab167
+- セッション: 6c33717d-11cf-4119-be0d-b4a8c343f2d5
+- 生の記録: `~/.claude/projects/-home-amag-work-sandbox-harness-sample/6c33717d-11cf-4119-be0d-b4a8c343f2d5/subagents/agent-a2954ebbbeefab167.jsonl`
+
+```markdown
+モード: implementation
+チケット: T-0003
+
+### 指摘
+
+1. [セキュリティ] 生成した Zod のスキーマが、OpenAPI にないキーを検証のあとの値に残す（`.catchall(z.unknown())`）。OpenAPI の既定（ほかのキーを許す）に合わせるだけなら、Zod の `z.object` の既定（ほかのキーを捨てる）でも足ります。今の設定では、検証を通した値をそのまま更新に使うと、OpenAPI にないフィールドまで書き換えられる余地が生まれます（マスアサインメント）。使う側はこのチケットの範囲外ですが、この性質は生成の設定（ADR-0025 の決定）で決まります。
+   - 根拠: packages/api-contract/src/generated/openapi.ts:11（`UpdateUser = z.object({...}).partial().catchall(z.unknown())`）、:87（`PUT /user` の body）、:23 と :175（`UpdateArticle`）。packages/api-contract/scripts/generate.ts:38（`--openapi-additional-properties-default`）。docs/adr/0025-typed-openapi-for-generation.md:22。docs/concepts/errors.md「入力検証」
+   - 失敗シナリオ: api が `EndpointByMethod.put["/user"].parameters.body.parse(req.body)` の結果の `user` を、そのまま ORM の `update().set(...)` に渡す。`PUT /api/user` に `{"user":{"username":"x","email":"attacker@example.com","id":1}}` を送る。検証は通り、`email` と `id` も値に残るので、IdP から写すはずの `email`（UpdateUser の説明では変えられない）が書き換わる。`z.object` の既定なら、`email` と `id` は検証の段で捨てられる
+
+### 質問
+
+- 生成されたパラメーターのスキーマは、query、path ともに `z.strictObject` で、OpenAPI にないクエリのキーを拒みます（openapi.ts:54 の `/auth/callback`、:131 と :142 の記事一覧）。ADR-0025 の22行目では「ほかのキーを許す」としていますが、これは object のスキーマだけの話で、パラメーターには当てはまらない、という理解でよいですか。使う側のチケットでこのスキーマをそのまま使うと、たとえば IdP がコールバックに `iss`（RFC 9207）や `session_state` を付けたときにログインが失敗します。また `/api/articles?_=123` のような、キャッシュを避けるためのクエリでも検証が落ちます。そうした振る舞いを意図していますか
+- 生成物の型のファイルは `openapi.types.d.ts` で、tsconfig.base.json の `skipLibCheck: true` によって型の検査から外れます。`openapi.ts` も先頭が `// @ts-nocheck` です。生成の道具の版を上げて、型のファイルに解決できない名前が出ても、`just check` で拾えるのは test/generated.test.ts の `expectTypeOf` で確かめている `PUT /articles/{slug}` と `PUT` のキーだけです。ほかのエンドポイントは、気づかないまま `any` になります。版を上げるときに契約テストで確かめる（ADR-0019）ので足りる、という判断でよいですか
+
+### 適合の食い違い（人が判断する）
+
+- チケット「やること」の「`packages/api-contract` に、`paths` の型と Zod のスキーマを生成する」、docs/adr/0019-generated-types-and-hand-written-client.md「決定」の「OpenAPI の `paths` の型から、パスとメソッドに対する引数と応答の型を決める」、docs/architecture/web.md:57 の「OpenAPI の `paths` の型から、パスとメソッドに対して決める」 / 生成物には `paths` という型がなく、代わりに `EndpointByMethod` を出す（docs/adr/0025-typed-openapi-for-generation.md:21、packages/api-contract/test/generated.test.ts の `EndpointByMethod["put"]["/articles/{slug}"]`）。web.md:57 は書き換えられていない
+
+テストの質について（指摘なし）: チェックポイント（3789d7a）からのテストの差分を確かめました。2番目のテストは、`maxLength` の変更からパス名の変更に変わり、生成物のどのファイルも変わることを求める形になったので、強くなっています。3番目の、文字列が含まれるかだけを見ていたテストは、パッケージの名前で import して `safeParse` で振る舞いを見るテストと、`expectTypeOf` で型を見るテストに置き換わりました。`expectTypeOf` は、tsconfig の include に test が入っているので、`pnpm -r typecheck` で検査されます。消したテストや、緩めたアサーションはありません。チェックポイントで質問した、生成物を整形と lint の対象から外すかどうかは、.prettierignore と eslint.config.js で外す形で解決しています。
+
+### 読んだ範囲
+
+- tickets/T-0003-generate-types-and-zod-from-openapi.md（チェックポイントのレビューの記録を含む）、`git diff $(git merge-base main HEAD)`（生成物と pnpm-lock.yaml 以外の全体）、`git diff 3789d7a -- packages/api-contract/test`、`git status`
+- packages/api-contract/scripts/generate.ts、test/generated.test.ts、package.json、tsconfig.json、src/generated/openapi.ts（先頭の60行、`max(`、`parameters:`、`strictObject` の箇所）、src/generated/openapi.types.d.ts（先頭の30行）、openapi.yml（`/auth/callback`、670-700行）
+- justfile、tsconfig.base.json、package.json（ルート）、vitest.config.ts、pnpm-workspace.yaml、.prettierignore、eslint.config.js の差分
+- docs/adr/0025、docs/adr/0019、docs/adr/README.md の差分、docs/concepts/errors.md、docs/overview.md（関係する行）、docs/architecture/api.md:76、docs/architecture/web.md の「実装までの決定事項」。ADR-0018 は grep で関係する行だけ見た
+- 読んでいないもの: pnpm-lock.yaml の差分の中身、openapi.types.d.ts の全体、typed-openapi 本体、docs/concepts/auth.md と xss.md の全体、docs/risks.md の全体（grep だけ）。テストと `just check` は実行していない
+```
