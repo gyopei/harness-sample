@@ -3,3 +3,5 @@ spec/
 # Markdown は表の桁揃えで、日本語の文書の差分が膨らむため対象外
 *.md
 pnpm-lock.yaml
+# OpenAPI から生成したもの。生成し直したときの差分を、生成の道具の出力のままにするため
+packages/api-contract/src/generated/

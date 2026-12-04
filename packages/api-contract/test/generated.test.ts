@@ -4,7 +4,8 @@ import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterEach, describe, expect, it } from "vitest";
+import { EndpointByMethod, NewArticle } from "@conduit/api-contract";
+import { afterEach, describe, expect, expectTypeOf, it } from "vitest";
 import { generate, generatedDir } from "../scripts/generate.ts";
 
 const specPath = fileURLToPath(new URL("../openapi.yml", import.meta.url));
@@ -42,25 +43,62 @@ describe("生成物", () => {
     expect(await readAll(generatedDir)).toEqual(expected);
   });
 
-  it("openapi.yml を変えると、生成物が変わる（ずれを見逃さない）", async () => {
+  it("openapi.yml を変えると、生成物のどのファイルも変わる（ずれを見逃さない）", async () => {
     const dir = await tempDir();
     const changedSpec = join(dir, "openapi.yml");
     const original = await readFile(specPath, "utf8");
-    // スキーマの項目の最大長を変える
-    const changed = original.replace(/maxLength: 200\b/, "maxLength: 201");
+    // パスの名前を変える。型と Zod のスキーマの両方に出る
+    const changed = original.replace(/^ {2}\/tags:$/m, "  /labels:");
     expect(changed).not.toBe(original);
     await writeFile(changedSpec, changed);
     const out = join(dir, "generated");
 
     await generate({ input: changedSpec, outDir: out });
 
-    expect(await readAll(out)).not.toEqual(await readAll(generatedDir));
+    const actual = await readAll(out);
+    const committed = await readAll(generatedDir);
+    expect(Object.keys(actual)).toEqual(Object.keys(committed));
+    for (const name of Object.keys(committed)) {
+      expect(actual[name], name).not.toBe(committed[name]);
+    }
+  });
+});
+
+describe("生成物を使う", () => {
+  // パッケージの名前で読む。exports と、zod の依存が解決できることも確かめる
+  it("Zod のスキーマで、OpenAPI の制約（maxLength）どおりに入力を検証できる", () => {
+    const article = { title: "t", description: "d", body: "b" };
+
+    expect(
+      NewArticle.safeParse({ ...article, title: "a".repeat(200) }).success,
+    ).toBe(true);
+    expect(
+      NewArticle.safeParse({ ...article, title: "a".repeat(201) }).success,
+    ).toBe(false);
+    expect(NewArticle.safeParse({ ...article, title: undefined }).success).toBe(
+      false,
+    );
   });
 
-  it("生成物に、paths の型（メソッドとパスごとの引数と応答）と、入力検証の Zod のスキーマがある", async () => {
-    const files = Object.values(await readAll(generatedDir)).join("\n");
+  it("メソッドとパスから、リクエストの本文の Zod のスキーマを引ける", () => {
+    const body = EndpointByMethod.put["/articles/{slug}"].parameters.body;
 
-    expect(files).toContain('"/articles/{slug}"');
-    expect(files).toMatch(/from "zod"/);
+    expect(body.safeParse({ article: { title: "new" } }).success).toBe(true);
+    expect(body.safeParse({ article: { title: 1 } }).success).toBe(false);
+  });
+
+  it("paths の型から、メソッドとパスに対する引数と応答の型が決まる", () => {
+    type UpdateArticle = EndpointByMethod["put"]["/articles/{slug}"];
+
+    expectTypeOf<UpdateArticle["parameters"]["path"]>().toEqualTypeOf<{
+      slug: string;
+    }>();
+    expectTypeOf<
+      UpdateArticle["responses"][200]["article"]["slug"]
+    >().toEqualTypeOf<string>();
+    // OpenAPI にないパスは、型のエラーになる
+    expectTypeOf<keyof EndpointByMethod["put"]>().toEqualTypeOf<
+      "/user" | "/articles/{slug}"
+    >();
   });
 });

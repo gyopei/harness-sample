@@ -123,7 +123,7 @@ flowchart LR
 |---|---|---|
 | SPA | Vite、TanStack Router、TanStack Query | [ADR-0010](adr/0010-spa-stack.md) |
 | API | 検証のスキーマは OpenAPI から生成した Zod、DI コンテナなし | [ADR-0004](adr/0004-api-framework.md)、[ADR-0018](adr/0018-contract-first-openapi.md) |
-| API の型 | OpenAPI から型と Zod のスキーマだけを生成する。web の呼び出しは手で書く | [ADR-0019](adr/0019-generated-types-and-hand-written-client.md) |
+| API の型 | OpenAPI から型と Zod のスキーマだけを typed-openapi で生成する。web の呼び出しは手で書く | [ADR-0019](adr/0019-generated-types-and-hand-written-client.md)、[ADR-0025](adr/0025-typed-openapi-for-generation.md) |
 | DB アクセス | Drizzle ORM、drizzle-kit | [ADR-0005](adr/0005-orm-and-migration.md) |
 | ホスティング | CloudFront、S3、Lambda、Aurora Serverless v2 | [ADR-0007](adr/0007-aws-hosting.md)、[ADR-0015](adr/0015-lambda-ipv6-egress.md) |
 | 認証 | Amazon Cognito（OIDC）。local と CI は mock-oauth2-server | [ADR-0014](adr/0014-authentication-with-cognito.md) |
