@@ -2,7 +2,7 @@
 id: T-0002
 title: Compose で PostgreSQL と mock-oauth2-server を起動し、DB を使うテストを just check で流せるようにする
 type: harness
-status: review
+status: done
 refs: []
 ---
 
