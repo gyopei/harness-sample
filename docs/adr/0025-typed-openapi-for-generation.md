@@ -1,6 +1,6 @@
 # ADR-0025 OpenAPI から型と Zod のスキーマを生成する道具に typed-openapi を使う
 
-- 状態: Superseded by [ADR-0026](0026-generate-paths-with-openapi-typescript-and-zod-with-orval.md)
+- 状態: Superseded by [ADR-0026](0026-orval-for-zod-and-fetch-client.md)
 - 日付: 2026-12-04
 
 ## 背景

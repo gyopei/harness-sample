@@ -4,13 +4,14 @@ import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { paths } from "@conduit/api-contract/paths";
 import {
   CreateArticleBody,
   UpdateArticleBody,
+  UpdateArticleResponse,
   UpdateCurrentUserBody,
 } from "@conduit/api-contract/zod";
 import { afterEach, describe, expect, expectTypeOf, it } from "vitest";
+import type { z } from "zod";
 import { generate, generatedDir } from "../scripts/generate.ts";
 
 const specPath = fileURLToPath(new URL("../openapi.yml", import.meta.url));
@@ -108,17 +109,14 @@ describe("生成物を使う", () => {
     );
   });
 
-  it("paths の型から、パスとメソッドに対する引数と応答の型が決まる", () => {
-    type UpdateArticle = paths["/articles/{slug}"]["put"];
+  it("Zod のスキーマから、本文と応答の型を取り出せる", () => {
+    type Body = z.infer<typeof UpdateArticleBody>;
+    type Response = z.infer<typeof UpdateArticleResponse>;
 
-    expectTypeOf<UpdateArticle["parameters"]["path"]>().toEqualTypeOf<{
-      slug: string;
-    }>();
-    expectTypeOf<
-      UpdateArticle["responses"][200]["content"]["application/json"]["article"]["slug"]
-    >().toEqualTypeOf<string>();
-    // OpenAPI にないパスは、paths の型に出ない
-    expectTypeOf<"/articles/{slug}">().toExtend<keyof paths>();
-    expectTypeOf<"/no-such-path">().not.toExtend<keyof paths>();
+    expectTypeOf<Body["article"]["title"]>().toEqualTypeOf<
+      string | undefined
+    >();
+    expectTypeOf<Response["article"]["slug"]>().toEqualTypeOf<string>();
+    expectTypeOf<Response["article"]["tagList"]>().toEqualTypeOf<string[]>();
   });
 });

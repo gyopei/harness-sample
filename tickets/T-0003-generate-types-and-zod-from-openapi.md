@@ -35,7 +35,7 @@ API の型と入力検証のスキーマは OpenAPI から生成し、手で書�
 
 - 1つ目は `packages/api-contract/test/generated.test.ts` で確かめる。今の `openapi.yml` から一時的なディレクトリに生成し、コミットした生成物と完全に一致することを見る。`openapi.yml` の項目の名前を変えて生成すると、型と Zod のどちらのファイルも変わることも確かめる
 - 手でも確かめた。`openapi.yml` の操作の `description` を変えると `just check` がこのテストで落ち、`just gen` で生成し直すと通った。`summary` だけを変えたときは、生成物に出ないので落ちない
-- 2つ目（道具を選んだ理由）は [ADR-0026](../docs/adr/0026-generate-paths-with-openapi-typescript-and-zod-with-orval.md) に書いた
+- 2つ目（道具を選んだ理由）は [ADR-0026](../docs/adr/0026-orval-for-zod-and-fetch-client.md) に書いた
 
 ### 判断したこと
 

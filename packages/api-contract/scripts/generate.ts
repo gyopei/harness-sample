@@ -1,5 +1,5 @@
 // OpenAPI（openapi.yml）から、型と Zod のスキーマを生成する。just gen から流す。
-// 型は openapi-typescript（paths の型）、Zod のスキーマは Orval で生成する。版は package.json で固定している。
+// 道具は Orval。版は package.json で固定している。
 import { execFile } from "node:child_process";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
@@ -14,11 +14,9 @@ export const generatedDir = fileURLToPath(
 );
 const specPath = fileURLToPath(new URL("../openapi.yml", import.meta.url));
 
-function bin(name: string): string {
-  return fileURLToPath(
-    new URL(`../node_modules/.bin/${name}`, import.meta.url),
-  );
-}
+const orval = fileURLToPath(
+  new URL("../node_modules/.bin/orval", import.meta.url),
+);
 
 export async function generate(options: {
   input: string;
@@ -27,16 +25,9 @@ export async function generate(options: {
   // OpenAPI から消えたものが残らないように、生成し直す前に消す
   await rm(options.outDir, { recursive: true, force: true });
 
-  // paths の型（パスとメソッドごとの引数と応答の型）
-  await execFileAsync(bin("openapi-typescript"), [
-    options.input,
-    "--output",
-    join(options.outDir, "paths.ts"),
-  ]);
-
   // 入力の検証に使う Zod のスキーマ（操作ごとの本文、パスの引数、クエリ、応答）。
-  // クライアントは生成しない（web の API の呼び出しは手で書く）
-  await execFileAsync(bin("orval"), [
+  // 型は z.infer で取り出す。web の fetch のクライアントの生成は、web の api/client を作るときに足す
+  await execFileAsync(orval, [
     "--input",
     options.input,
     "--output",
