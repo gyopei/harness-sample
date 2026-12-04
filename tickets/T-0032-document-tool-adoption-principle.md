@@ -27,4 +27,4 @@ refs: []
 
 ## メモ
 
-T-0003 の作業中に、人の発言から見つけた。生成の道具を Orval にそろえた判断（[ADR-0026](../docs/adr/0026-orval-for-zod-and-fetch-client.md)）が、この原則の例になる。
+T-0003 の作業中に、人の発言から見つけた。生成の道具を Orval にそろえた判断（[ADR-0025](../docs/adr/0025-orval-for-zod-and-fetch-client.md)）が、この原則の例になる。
