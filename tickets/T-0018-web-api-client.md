@@ -14,7 +14,8 @@ refs: []
 
 ## やること
 
-- fetch の薄いラッパーを手で書く。引数と応答の型は、生成した `paths` の型からパスとメソッドに対して決める（[ADR-0019](../docs/adr/0019-generated-types-and-hand-written-client.md)）
+- OpenAPI から Orval（`client: fetch`）で fetch の関数を生成し、`just gen` に足す。生成物が本PJで使用に耐えるかを確かめ、耐えなければ人に戻す（[ADR-0025](../docs/adr/0025-orval-for-zod-and-fetch-client.md)）
+- web に共通の処理を、Orval の `fetch` の差し替え口（`mutator`）に1か所で書く
 - 422 と 409 の `errors`、401、403、404、5xx、通信エラー、空の応答、不正な JSON を1つの型にそろえる
 - POST と PUT で本文の SHA-256 を `x-amz-content-sha256` ヘッダーで送る（[ADR-0020](../docs/adr/0020-function-url-oac.md)）
 - 実装に移した「実装までの決定事項」は、設計書から消す（[書き方の約束](../docs/README.md#書き方の約束)）。
