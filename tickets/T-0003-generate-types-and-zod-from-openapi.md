@@ -106,7 +106,7 @@ API の型と入力検証のスキーマは OpenAPI から生成し、手で書�
 
 - レビュー役は、`pnpm-lock.yaml` の差分の中身、生成物の全体、Orval と openapi-typescript の本体を読んでいない。ネットワークを使わないので、`pnpm audit` も流していない
 - Kubb は入れて確かめていない（ADR-0025 の「検討した案」）
-- CI の `just install`（`allowBuilds` の設定）は、PR の CI で確かめる
+- CI の `just install`（`allowBuilds` の設定）は、PR の CI で通った。`just check` も通った（テストは114件。https://github.com/gyopei/harness-sample/actions/runs/47284280763）
 
 #### 人に判断してほしいこと
 
