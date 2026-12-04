@@ -1,15 +1,17 @@
-// レビュー役（.claude/agents/reviewer.md）の frontmatter の Stop の hook。報告の原文を、作業中のチケットに追記する。
+// レビュー役（.claude/agents/reviewer.md）の frontmatter の Stop の hook。
+// 報告の原文を、作業中のチケットのローカルのディレクトリ（.work/T-NNNN/、git の管理外）に追記する。
 // 報告を実装役に書き写させず、機械で取り出すため（AGENTS.md の「AI レビュー」）。
 // 失敗しても作業は止めず、警告を出す（黙って捨てない）。
 import { execFileSync } from "node:child_process";
-import { readFileSync, readdirSync, appendFileSync, existsSync } from "node:fs";
+import { readFileSync, appendFileSync, existsSync, mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
 import { setTimeout as sleep } from "node:timers/promises";
 
 const REVIEWER = "reviewer";
-const SECTION = "## AI レビューの記録";
+const LOCAL_DIR = ".work";
+const RECORD = "ai-review.md";
 
 function warn(message) {
   process.stdout.write(
@@ -71,23 +73,13 @@ try {
     encoding: "utf8",
   }).trim();
 } catch {
-  warn("ブランチ名を読めないので、レビューの報告をチケットに記録していない");
+  warn("ブランチ名を読めないので、レビューの報告を記録していない");
 }
 
 const id = branch.match(/^T-\d{4}/)?.[0];
 if (!id) {
   warn(
-    `ブランチ名（${branch}）からチケットの ID を読めないので、レビューの報告をチケットに記録していない`,
-  );
-}
-
-const ticketsDir = join(root, "tickets");
-const ticket = readdirSync(ticketsDir).find(
-  (name) => name.startsWith(`${id}-`) && name.endsWith(".md"),
-);
-if (!ticket) {
-  warn(
-    `${id} のチケットが見つからないので、レビューの報告をチケットに記録していない`,
+    `ブランチ名（${branch}）からチケットの ID を読めないので、レビューの報告を記録していない`,
   );
 }
 
@@ -98,17 +90,26 @@ if (!report) {
   );
 }
 
-const ticketPath = join(ticketsDir, ticket);
-const current = readFileSync(ticketPath, "utf8");
+const dir = join(root, LOCAL_DIR, id);
+const recordPath = join(dir, RECORD);
+const current = existsSync(recordPath) ? readFileSync(recordPath, "utf8") : "";
 const transcript = input.agent_transcript_path.replace(homedir(), "~");
 const f = fence(report);
 const entry = [
-  current.includes(`\n${SECTION}\n`) ? "" : `\n${SECTION}\n`,
-  `\n### ${new Date().toISOString()}\n`,
+  current ? "\n" : `# ${id} の AI レビューの記録\n\n`,
+  `## ${new Date().toISOString()}\n`,
   `\n- エージェント: ${input.agent_id}`,
   `\n- セッション: ${input.session_id}`,
   `\n- 生の記録: \`${transcript}\`\n`,
   `\n${f}markdown\n${report.trimEnd()}\n${f}\n`,
 ].join("");
 
-appendFileSync(ticketPath, (current.endsWith("\n") ? "" : "\n") + entry);
+try {
+  mkdirSync(dir, { recursive: true });
+  appendFileSync(
+    recordPath,
+    (current && !current.endsWith("\n") ? "\n" : "") + entry,
+  );
+} catch (error) {
+  warn(`レビューの報告を ${recordPath} に書けなかった（${error.message}）`);
+}
