@@ -54,7 +54,7 @@ flowchart TB
 - pages: 画面（SC-01〜SC-08）ごとに1つ。
 - features: articles、comments、profiles、user、tags ごとの、TanStack Query の読み込みの定義（`queryOptions`）と更新の処理。
 - components: ArticlePreview、Pagination、ErrorList、Avatar、Markdown。
-- api/client: fetch の薄いラッパーを手で書く。引数と応答の型は、OpenAPI の `paths` の型から、パスとメソッドに対して決める（[ADR-0019](../adr/0019-generated-types-and-hand-written-client.md)）。Cookie はブラウザが自動で送る。POST と PUT では、本文（空でも）の SHA-256 を `x-amz-content-sha256` ヘッダーで送る（[ADR-0020](../adr/0020-function-url-oac.md)）。
+- api/client: OpenAPI から Orval で生成した fetch の関数を使う。web に共通の処理は、Orval の `fetch` の差し替え口に1か所で手で書く（[ADR-0025](../adr/0025-orval-for-zod-and-fetch-client.md)）。Cookie はブラウザが自動で送る。POST と PUT では、本文（空でも）の SHA-256 を `x-amz-content-sha256` ヘッダーで送る（[ADR-0020](../adr/0020-function-url-oac.md)）。この処理と、API のエラーを1つの型にそろえる処理を、差し替え口に置く。
 
 ### 技術
 

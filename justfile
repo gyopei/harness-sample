@@ -16,6 +16,10 @@ up:
 down:
     docker compose down
 
+# OpenAPI から型と Zod のスキーマを生成する（packages/api-contract/src/generated を書き換える）
+gen:
+    node packages/api-contract/scripts/generate.ts
+
 # 整形する（ファイルを書き換える）
 fmt:
     pnpm exec prettier --write . --log-level warn

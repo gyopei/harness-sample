@@ -104,7 +104,7 @@ flowchart LR
 |---|---|---|---|
 | 1. 保守性 | QS-01, QS-02 | TypeScript で統一する。ローカル環境は1コマンドで起動する。層の依存の向きを lint で検査する。テストは層ごとに役割を分け、失敗した場所がすぐ分かるようにする | [全体構成](#全体構成)、[api の構造](architecture/api.md)、[テストと品質ゲート](concepts/testing.md)、[local / ci](architecture/deployment.md#local--ci)。理由は [ADR-0003](adr/0003-monorepo.md)、[ADR-0009](adr/0009-local-environment.md)、[ADR-0011](adr/0011-api-test-with-vitest.md) |
 | 2. セキュリティ | QS-03, QS-04, QS-07 | 認証は IdP（Cognito）に任せ、トークンはブラウザに渡さず、セッションIDを HttpOnly Cookie で渡す。CSRF は SameSite と Origin の検証で防ぐ。認可はAPIのドメイン層で判定する。Markdown は HTML の文字列を経由せずに描画する。外部のリソースを読み込ませず、CSP は `'self'` に限る | [認証と認可](concepts/auth.md)、[XSS 対策](concepts/xss.md)。理由は [ADR-0014](adr/0014-authentication-with-cognito.md)、[ADR-0012](adr/0012-no-external-resources.md) |
-| 3. 機能適合性 | - | API の契約テストと E2E を CI の必須ゲートにする。API の型と、api の入力検証のスキーマは OpenAPI から生成し、手書きしない | [テストと品質ゲート](concepts/testing.md)、[全体構成](#全体構成)（api-contract）。理由は [ADR-0011](adr/0011-api-test-with-vitest.md)、[ADR-0018](adr/0018-contract-first-openapi.md)、[ADR-0019](adr/0019-generated-types-and-hand-written-client.md) |
+| 3. 機能適合性 | - | API の契約テストと E2E を CI の必須ゲートにする。API の型と、api の入力検証のスキーマと、web の API の呼び出しは OpenAPI から生成し、手書きしない | [テストと品質ゲート](concepts/testing.md)、[全体構成](#全体構成)（api-contract）。理由は [ADR-0011](adr/0011-api-test-with-vitest.md)、[ADR-0018](adr/0018-contract-first-openapi.md)、[ADR-0025](adr/0025-orval-for-zod-and-fetch-client.md) |
 
 品質目標には入れていないが、満たすべき品質への方針:
 
@@ -123,7 +123,7 @@ flowchart LR
 |---|---|---|
 | SPA | Vite、TanStack Router、TanStack Query | [ADR-0010](adr/0010-spa-stack.md) |
 | API | 検証のスキーマは OpenAPI から生成した Zod、DI コンテナなし | [ADR-0004](adr/0004-api-framework.md)、[ADR-0018](adr/0018-contract-first-openapi.md) |
-| API の型 | OpenAPI から型と Zod のスキーマだけを生成する。web の呼び出しは手で書く | [ADR-0019](adr/0019-generated-types-and-hand-written-client.md) |
+| API の型 | OpenAPI から Orval で、api の検証に使う Zod のスキーマと、web の fetch のクライアントを生成する。web に共通の処理は差し替え口に手で書く | [ADR-0025](adr/0025-orval-for-zod-and-fetch-client.md) |
 | DB アクセス | Drizzle ORM、drizzle-kit | [ADR-0005](adr/0005-orm-and-migration.md) |
 | ホスティング | CloudFront、S3、Lambda、Aurora Serverless v2 | [ADR-0007](adr/0007-aws-hosting.md)、[ADR-0015](adr/0015-lambda-ipv6-egress.md) |
 | 認証 | Amazon Cognito（OIDC）。local と CI は mock-oauth2-server | [ADR-0014](adr/0014-authentication-with-cognito.md) |

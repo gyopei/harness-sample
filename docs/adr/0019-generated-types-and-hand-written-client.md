@@ -1,6 +1,6 @@
 # ADR-0019 OpenAPI からは型と Zod のスキーマだけを生成し、web の API の呼び出しは手で書く
 
-- 状態: Accepted
+- 状態: Superseded by [ADR-0025](0025-orval-for-zod-and-fetch-client.md)
 - 日付: 2026-12-02
 
 ## 背景

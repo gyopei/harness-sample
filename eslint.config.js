@@ -43,6 +43,8 @@ export default tseslint.config(
   {
     ignores: [
       "spec/",
+      // OpenAPI から生成したもの（just gen）
+      "packages/api-contract/src/generated/",
       "**/dist/",
       "**/node_modules/",
       // 層の lint のテストが使う。わざと違反を含む
