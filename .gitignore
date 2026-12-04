@@ -1,3 +1,5 @@
 node_modules/
 dist/
 coverage/
+# 作業者とローカルのエージェントのやり取り（AI レビューの記録など）。共有しない（AGENTS.md の「AI レビュー」）
+.work/

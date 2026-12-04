@@ -2,6 +2,7 @@
 
 - 状態: Accepted
 - 日付: 2026-12-03
+- 一部を [ADR-0026](0026-keep-ai-review-records-local.md) で変更: 「レビュー役の報告の原文は、hook が機械で取り出し、チケットに追記する」と、秘密情報の拒否ルールの理由。報告の原文は、作業者のローカルに置く
 - [ADR-0023](0023-tickets-as-stand-in-for-external-tracker.md) の「`tickets/` の場所を書くのは、エージェントの入口（AGENTS.md）と、リポジトリの地図（README、概要の配置の図）だけにする」を変える
 
 ## 背景
