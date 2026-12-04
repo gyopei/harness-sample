@@ -1,6 +1,6 @@
 # ADR-0019 OpenAPI からは型と Zod のスキーマだけを生成し、web の API の呼び出しは手で書く
 
-- 状態: Accepted
+- 状態: Superseded by [ADR-0026](0026-generate-paths-with-openapi-typescript-and-zod-with-orval.md)
 - 日付: 2026-12-02
 
 ## 背景

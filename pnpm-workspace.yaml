@@ -4,5 +4,5 @@ packages:
 
 # 依存のインストールのスクリプト。既定では流さず、ここで1つずつ決める
 allowBuilds:
-  # tsx（typed-openapi が使う）経由。バイナリは optionalDependencies のプラットフォーム別のパッケージから入るので、postinstall は要らない
+  # Orval 経由。バイナリは optionalDependencies のプラットフォーム別のパッケージから入るので、postinstall は要らない
   esbuild: false

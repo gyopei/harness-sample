@@ -3,13 +3,15 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/generated/openapi.ts"
+    "./paths": "./src/generated/paths.ts",
+    "./zod": "./src/generated/zod.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "typed-openapi": "4.1.0",
+    "openapi-typescript": "7.13.0",
+    "orval": "8.51.0",
     "yaml": "^2.9.1"
   },
   "dependencies": {

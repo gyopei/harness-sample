@@ -1,5 +1,5 @@
 // OpenAPI（openapi.yml）から、型と Zod のスキーマを生成する。just gen から流す。
-// 道具は typed-openapi。版は package.json で固定している。
+// 型は openapi-typescript（paths の型）、Zod のスキーマは Orval で生成する。版は package.json で固定している。
 import { execFile } from "node:child_process";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
@@ -13,9 +13,12 @@ export const generatedDir = fileURLToPath(
   new URL("../src/generated/", import.meta.url),
 );
 const specPath = fileURLToPath(new URL("../openapi.yml", import.meta.url));
-const bin = fileURLToPath(
-  new URL("../node_modules/.bin/typed-openapi", import.meta.url),
-);
+
+function bin(name: string): string {
+  return fileURLToPath(
+    new URL(`../node_modules/.bin/${name}`, import.meta.url),
+  );
+}
 
 export async function generate(options: {
   input: string;
@@ -23,18 +26,25 @@ export async function generate(options: {
 }): Promise<void> {
   // OpenAPI から消えたものが残らないように、生成し直す前に消す
   await rm(options.outDir, { recursive: true, force: true });
-  await execFileAsync(bin, [
+
+  // paths の型（パスとメソッドごとの引数と応答の型）
+  await execFileAsync(bin("openapi-typescript"), [
     options.input,
     "--output",
-    join(options.outDir, "openapi.ts"),
-    // 検証のスキーマは Zod（4系）
-    "--runtime",
+    join(options.outDir, "paths.ts"),
+  ]);
+
+  // 入力の検証に使う Zod のスキーマ（操作ごとの本文、パスの引数、クエリ、応答）。
+  // クライアントは生成しない（web の API の呼び出しは手で書く）
+  await execFileAsync(bin("orval"), [
+    "--input",
+    options.input,
+    "--output",
+    join(options.outDir, "zod.ts"),
+    "--client",
     "zod",
-    // web の API の呼び出しは手で書くので、クライアントは生成しない（ADR-0019）
-    "--include-client",
-    "false",
-    // additionalProperties を書いていない object は、typed-openapi の既定のまま、OpenAPI にないキーを拒む（z.strictObject）。
-    // ほかのキーを許すと、検証を通った値に OpenAPI にない項目が残り、そのまま更新に使うと書き換えられてしまうため
+    "--mode",
+    "single",
   ]);
 }
 

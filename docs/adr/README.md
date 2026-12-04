@@ -49,13 +49,14 @@
 | [0016](0016-docs-structure-by-concern.md) | 設計書は arc42 の章立てではなく、関心事ごとの木構造で持つ | Accepted | 保守性 |
 | [0017](0017-transaction-script-with-pure-domain.md) | 業務ロジックはトランザクションスクリプトで書き、業務のルールは純粋なドメイン関数に集める | Accepted | 保守性 |
 | [0018](0018-contract-first-openapi.md) | API 契約は OpenAPI を先に書き、検証のスキーマはそこから生成する | Accepted | 機能適合性、保守性 |
-| [0019](0019-generated-types-and-hand-written-client.md) | OpenAPI からは型と Zod のスキーマだけを生成し、web の API の呼び出しは手で書く | Accepted | 保守性、機能適合性 |
+| [0019](0019-generated-types-and-hand-written-client.md) | OpenAPI からは型と Zod のスキーマだけを生成し、web の API の呼び出しは手で書く | Superseded by ADR-0026 | 保守性、機能適合性 |
 | [0020](0020-function-url-oac.md) | Lambda の関数 URL は、CloudFront の OAC からだけ呼べるようにする | Accepted | セキュリティ、運用性 |
 | [0021](0021-rollback-by-redeploy.md) | stg の切り戻しは、最後に合格したコミットをデプロイし直して行う | Accepted | 運用性 |
 | [0022](0022-just-as-single-entrypoint.md) | コマンドの入口を just にし、完了条件を `just check` にそろえる | Accepted | 保守性 |
 | [0023](0023-tickets-as-stand-in-for-external-tracker.md) | チケットは外部のタスク管理ツールの代わりとして tickets/ に置き、差し替えられるようにする | Accepted（一部を ADR-0024 で変更） | 保守性 |
 | [0024](0024-local-ai-review-before-human-review.md) | 人のレビューの前に、ローカルで AI レビューを通し、報告の原文をチケットに残す | Accepted | 保守性、セキュリティ |
-| [0025](0025-typed-openapi-for-generation.md) | OpenAPI から型と Zod のスキーマを生成する道具に typed-openapi を使う | Proposed | 保守性、機能適合性 |
+| [0025](0025-typed-openapi-for-generation.md) | OpenAPI から型と Zod のスキーマを生成する道具に typed-openapi を使う | Superseded by ADR-0026 | 保守性、機能適合性 |
+| [0026](0026-generate-paths-with-openapi-typescript-and-zod-with-orval.md) | OpenAPI から、型は openapi-typescript で、Zod のスキーマは Orval で生成し、web の API の呼び出しは手で書く | Accepted | 保守性、機能適合性 |
 
 ## 新しいADRの作り方
 
