@@ -15,7 +15,7 @@ API の型と入力検証のスキーマは OpenAPI から生成し、手で書�
 ## やること
 
 - 生成の道具を選ぶ（[エラー処理と入力検証](../docs/concepts/errors.md#実装までの決定事項)）
-- `packages/api-contract` に、`paths` の型と Zod のスキーマを生成する。生成のコマンドを `just` に足す
+- `packages/api-contract` に、Zod のスキーマを生成する。型は Zod のスキーマから `z.infer` で取り出す（[ADR-0025](../docs/adr/0025-orval-for-zod-and-fetch-client.md)）。生成のコマンドを `just` に足す
 - 生成物が OpenAPI と合っていなければ `just check` で落とす
 - 実装に移した「実装までの決定事項」は、設計書から消す（[書き方の約束](../docs/README.md#書き方の約束)）。
 
@@ -99,7 +99,7 @@ API の型と入力検証のスキーマは OpenAPI から生成し、手で書�
 
 - 前のレビューで挙がった2つ（`paths` の型、OpenAPI にないキーの扱い）は、道具を替えて解消した
 - Orval にそろえたことで、新しく生じたもの。どちらも人の判断（ADR-0025）を受けたもの
-  - このチケットの「やること」の「`paths` の型と Zod のスキーマを生成する」 / `paths` の型は生成しない。型は `z.infer` で取り出す（ADR-0025）
+  - このチケットの「やること」の「`paths` の型と Zod のスキーマを生成する」 / `paths` の型は生成しない。型は `z.infer` で取り出す（ADR-0025）。人の判断で、「やること」を ADR-0025 に合わせて直した
   - [T-0018](T-0018-web-api-client.md) の「やること」の「fetch の薄いラッパーを手で書く。引数と応答の型は、生成した `paths` の型から…（ADR-0019）」 / web の呼び出しは Orval で生成した関数を使う（ADR-0025、[web の構造](../docs/architecture/web.md#実装までの決定事項)）。人の判断で、T-0018 の「やること」を ADR-0025 に合わせて直した
 
 #### 見ていない範囲
