@@ -2,7 +2,7 @@
 id: T-0031
 title: チケットの実装から AI レビューまでを、Claude Code のワークフローで定型化する
 type: harness
-status: todo
+status: doing
 refs: []
 ---
 
