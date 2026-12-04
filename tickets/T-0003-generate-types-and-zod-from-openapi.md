@@ -33,40 +33,43 @@ API の型と入力検証のスキーマは OpenAPI から生成し、手で書�
 
 ### 完了条件の確かめ方
 
-- 1つ目は `packages/api-contract/test/generated.test.ts` で確かめる。今の `openapi.yml` から一時的なディレクトリに生成し、コミットした生成物と完全に一致することを見る。`openapi.yml` のパスの名前を変えて生成すると、型と Zod のどちらのファイルも変わることも確かめる
+- 1つ目は `packages/api-contract/test/generated.test.ts` で確かめる。今の `openapi.yml` から一時的なディレクトリに生成し、コミットした生成物と完全に一致することを見る。`openapi.yml` の項目の名前を変えて生成すると、型と Zod のどちらのファイルも変わることも確かめる
 - 手でも確かめた。`openapi.yml` の操作の `description` を変えると `just check` がこのテストで落ち、`just gen` で生成し直すと通った。`summary` だけを変えたときは、生成物に出ないので落ちない
-- 2つ目（道具を選んだ理由）は [ADR-0025](../docs/adr/0025-typed-openapi-for-generation.md)（`Proposed`）に書いた
+- 2つ目（道具を選んだ理由）は [ADR-0026](../docs/adr/0026-generate-paths-with-openapi-typescript-and-zod-with-orval.md) に書いた
 
 ### 判断したこと
 
-- 道具は typed-openapi 4.1.0 にした（版は固定）。候補を、本PJの `openapi.yml` に当てて試した。理由と、選ばなかった案は ADR-0025。ADR-0019 の「どの道具にするかは実装のときに選ぶ」を受けた判断なので、ADR にした
-- 生成物は `packages/api-contract/src/generated/` に置いてコミットする。パッケージの `exports` から読めるようにした。整形と lint の対象からは外し、道具の出力のまま置く。整形して置くと、ずれの検査で比べる相手も整形しなければならないため
-- 生成は `scripts/generate.ts` の `generate()` にまとめ、`just gen` もテストも同じ関数を呼ぶ。生成し直す前に出力先を消し、OpenAPI から消えたものが残らないようにした
-- `zod` は api-contract の `dependencies` に、typed-openapi は `devDependencies` に入れた
-- typed-openapi が使う tsx の経由で esbuild が入り、pnpm 12 がインストールのスクリプトを止めてエラーで終わった。esbuild のバイナリはプラットフォームごとのパッケージから入るので、スクリプトは流さないと `pnpm-workspace.yaml` の `allowBuilds` に書いた
+- 道具は、型を openapi-typescript 7.13.0、Zod のスキーマを Orval 8.51.0 にした（版は固定）。はじめは typed-openapi 4.1.0 で1つにそろえた（ADR-0025）が、メンテが作者1人で 2026-09 から止まっていることを人が懸念し、人の判断で2つに分けた。ADR-0019 の「生成の道具は1つにそろえる」を変えるので、ADR-0026 を書き、ADR-0019 と ADR-0025 を置き換えた
+- ADR-0026 は `Accepted` にした。道具を分けることは PJオーナーが会話で決めたため。本文はまだ人が読んでいない（下の「人に判断してほしいこと」）
+- 生成物は `packages/api-contract/src/generated/`（`paths.ts`、`zod.ts`）に置いてコミットする。パッケージの `exports` で `./paths` と `./zod` に分けた。整形と lint の対象からは外し、道具の出力のまま置く。整形して置くと、ずれの検査で比べる相手も整形しなければならないため。型の検査の対象には入る
+- 生成は `scripts/generate.ts` の `generate()` にまとめ、`just gen` もテストも同じ関数を呼ぶ。生成し直す前に出力先を消し、OpenAPI から消えたものが残らないようにした。Orval は設定ファイルを使わず、コマンドの引数で渡す
+- `zod` は api-contract の `dependencies` に、生成の道具は `devDependencies` に入れた
+- Orval の経由で esbuild が入り、pnpm 12 がインストールのスクリプトを止めてエラーで終わった。esbuild のバイナリはプラットフォームごとのパッケージから入るので、スクリプトは流さないと `pnpm-workspace.yaml` の `allowBuilds` に書いた
 - `packages/api-contract/tsconfig.json` を `apps/api` にそろえ、`.ts` の拡張子での import と `scripts` の型の検査を通るようにした
-- 設計書の「実装までの決定事項」（[エラー処理と入力検証](../docs/concepts/errors.md#実装までの決定事項)）から、生成の道具の項目を消した。生成したスキーマで検証することは、本文の「入力検証」にある。[概要](../docs/overview.md#技術の選定) の表に道具の名前を足した
+- 設計書の「実装までの決定事項」（[エラー処理と入力検証](../docs/concepts/errors.md#実装までの決定事項)）から、生成の道具の項目を消した。生成したスキーマで検証することは、本文の「入力検証」にある。[概要](../docs/overview.md#技術の選定) の表と品質目標の方針、[web の構造](../docs/architecture/web.md#実装までの決定事項) の ADR への参照を、ADR-0026 に直した
 
 ### 実装中に足した観点
 
-- 生成したスキーマで、OpenAPI の制約（`maxLength`、必須）どおりに検証できること、メソッドとパスから本文のスキーマを引けることを、パッケージの名前で import して確かめた
-- メソッドとパスから引数と応答の型が決まることと、OpenAPI にないパスが型に出ないことを、`expectTypeOf` で確かめた（`just lint` の型の検査で見る）
+- 生成したスキーマで、OpenAPI の制約（`maxLength`、必須）どおりに検証できることを、パッケージの名前で import して確かめた
+- OpenAPI にないキー（`PUT /user` の本文の `email`、`id`）が、検証を通った値に残らないことを確かめた（実装のレビューの指摘 1）
+- `paths` の型から、パスとメソッドに対する引数と応答の型が決まることと、OpenAPI にないパスが型に出ないことを、`expectTypeOf` で確かめた（`just lint` の型の検査で見る）
+- `pnpm audit`: 道具を替えたあとは、critical は出ない。moderate の3件（minimatch、glob）は remark の依存で、main にもとからある。typed-openapi のときは、その依存（oxfmt → tinypool）で critical が2件出ていた
 
 ### 気づいたが手を付けなかったこと
 
-- 生成されたパラメーター（path、query、header）のスキーマも、OpenAPI にないキーを拒む（`z.strictObject`）。使う側がそのまま使うと、IdP がコールバックに足すクエリ（`iss` など）や、キャッシュを避けるクエリで検証が落ちる。使う側のチケット（T-0008、T-0009 など）で、どう使うかを決める
-- 生成物の型は、`openapi.ts` の先頭の `// @ts-nocheck` と、`skipLibCheck` のため、型の検査を通らない。道具の版を上げて型が壊れても、`just check` で拾えるのは、テストで確かめている操作だけ。版を上げるときは、生成し直した差分と契約テストで確かめる（ADR-0019）
+- クエリの `offset` と `limit` のスキーマは `zod.int()` で、文字列を数に変えない（`zod.ts` の `GetArticlesQueryParams`、`GetArticlesFeedQueryParams`）。HTTP のクエリの値は文字列なので、そのまま使うと `?limit=20` が検証で落ちる。Orval の設定（`coerce`）で生成の段で変えるか、使う側（T-0013）で変換を挟むかは決めていない。再レビューのあとに出た論点なので、直さずに人に渡す
+- T-0018 のチケットと ADR-0020 の本文が、ADR-0019 にリンクしている。人が書いたチケットと、Accepted の ADR の本文なので、触っていない。ADR-0019 の状態の行から ADR-0026 へたどれる
 
 ### AI レビュー
 
 - チェックポイントのコミット: 3789d7a
-- 再レビュー: していない。実装のレビューの指摘への修正が、生成のオプションを1つ外すことと、それを確かめるテストを足すことだけだったため
+- 再レビュー: 1回した。道具を替えたため（記録の 2026-12-04T05:45:23.848Z）
 
 #### チェックポイントのレビュー（記録の 2026-12-04T05:04:54.831Z）への対応
 
 - 指摘 1（文字列が含まれるかしか見ていない）: 直した。生成物をパッケージの名前で import し、`safeParse` で振る舞いを、`expectTypeOf` で型を確かめるテストに置き換えた。実装の前のテストなので、再現するテストは書いていない
-- 指摘 2（`maxLength` の変更は Zod の側にしか出ない）: 直した。変更をパスの名前にし、生成物のどのファイルも変わることを求める形にした
-- 指摘 3（生成物の型の検査とモジュールの解決を確かめていない）: 直した。`zod` を依存に入れ、生成物を `src` の下に置き、パッケージの名前で import するテストを足した。型の検査を通らない点は、上の「気づいたが手を付けなかったこと」
+- 指摘 2（`maxLength` の変更は Zod の側にしか出ない）: 直した。変更を項目の名前（`tagList`）にし、生成物のどのファイルも変わることを求める形にした。パスの名前にしなかったのは、Orval の Zod は operationId で名前を付け、パスを出さないため
+- 指摘 3（生成物の型の検査とモジュールの解決を確かめていない）: 直した。`zod` を依存に入れ、生成物を `src` の下に置き、パッケージの名前で import するテストを足した。道具を替えたあとの生成物は普通の TS なので、型の検査も通る
 - 「通ってしまう誤った実装」の型を `generatedDir` の外に出す実装: パッケージの `exports` を生成物に向け、テストはパッケージの名前で読む形にした
 - 「通ってしまう誤った実装」の `just gen` が `generate()` を呼ばない実装: テストは足していない。`just gen` は `scripts/generate.ts` を流すだけで、その入口が `generate()` を呼ぶ。上の「完了条件の確かめ方」の手の確認で、`just gen` で直ることを確かめた
 - 質問（整形と lint の対象か）: 対象から外した。上の「判断したこと」
@@ -74,25 +77,33 @@ API の型と入力検証のスキーマは OpenAPI から生成し、手で書�
 
 #### 実装のレビュー（記録の 2026-12-04T05:08:53.526Z）への対応
 
-- 指摘 1（OpenAPI にないキーが、検証を通った値に残る）: 直した。`PUT /user` の本文に `email` と `id` を足すと、検証を通った値に残ることを確かめるテストを先に書き、落ちることを確かめた。そのうえで、OpenAPI の既定に合わせる設定（`--openapi-additional-properties-default`）を外し、typed-openapi の既定（拒む）に戻した。ADR-0025 の決定も書き直した
-- 質問（パラメーターのスキーマも拒む）: 上の「気づいたが手を付けなかったこと」。ADR-0025 の「ほかのキー」の記述は、指摘 1 の対応で書き直した
-- 質問（生成物の型の検査）: 上の「気づいたが手を付けなかったこと」
+- 指摘 1（OpenAPI にないキーが、検証を通った値に残る）: 直した。`PUT /user` の本文に `email` と `id` を足すと、検証を通った値に残ることを確かめるテストを先に書き、落ちることを確かめた。typed-openapi のときは、OpenAPI の既定に合わせる設定を外して、ほかのキーを拒む形にした。そのあと道具を Orval に替え、ほかのキーは捨てる形（`z.object`）になった。テストはどちらでも通る
+- 質問（パラメーターのスキーマがほかのキーを拒む）: 道具を替えて解消した。Orval のパラメーターのスキーマも `z.object` で、ほかのキーは捨てる
+- 質問（生成物の型が型の検査を通らない）: 道具を替えて解消した
+- 適合の食い違い（`paths` の型と `EndpointByMethod`）: 道具を替えて解消した。再レビューでも、解消していると確かめた
+
+#### 再レビュー（記録の 2026-12-04T05:45:23.848Z）への対応
+
+- 指摘なし
+- 質問（クエリの数への変換）: 上の「気づいたが手を付けなかったこと」
+- 質問（ADR-0026 を Accepted にしたのは PJオーナーの確認のうえか）: 上の「判断したこと」
+- 質問（メモが道具を替える前のまま）: このメモを書き直した
+- 質問（替えたあとの `pnpm audit`）: 上の「実装中に足した観点」
 
 #### 適合の食い違い（判断していない）
 
-- チケットの「やること」の「`paths` の型」、[ADR-0019](../docs/adr/0019-generated-types-and-hand-written-client.md) の「決定」の「OpenAPI の `paths` の型から、パスとメソッドに対する引数と応答の型を決める」、[web の構造](../docs/architecture/web.md#実装までの決定事項) の api/client の「OpenAPI の `paths` の型から」 / 生成物は `paths` という型ではなく、メソッド、パスの順に引く `EndpointByMethod` を出す（`packages/api-contract/src/generated/openapi.types.d.ts`、ADR-0025 の「決定」）
-- （指摘 1 の対応で生じたもの）OpenAPI の既定では、`additionalProperties` を書いていない object はほかのキーを許す / 生成したスキーマはほかのキーを拒む（`scripts/generate.ts`、ADR-0025）。リクエストに余分なキーがあると、検証で落ちる
+- なし。前のレビューで挙がった2つ（`paths` の型、OpenAPI にないキーの扱い）は、道具を替えて解消した
 
 #### 見ていない範囲
 
-- レビュー役は、`pnpm-lock.yaml` の差分の中身、`openapi.types.d.ts` の全体、typed-openapi の本体を読んでいない
-- Kubb と Orval は、入れて確かめていない（ADR-0025 の「検討した案」）
+- レビュー役は、`pnpm-lock.yaml` の差分の中身、生成物の全体、Orval と openapi-typescript の本体を読んでいない。ネットワークを使わないので、`pnpm audit` も流していない
+- Kubb は入れて確かめていない（ADR-0026 の「検討した案」）
 - CI の `just install`（`allowBuilds` の設定）は、PR の CI で確かめる
 
 #### 人に判断してほしいこと
 
-- ADR-0025 を Accepted にするか
-- 上の「適合の食い違い」の2つ。`paths` の型の記述を `EndpointByMethod` に合わせて直すか。OpenAPI にないキーを拒むことを、OpenAPI の「共通の約束」に書くか（OpenAPI の中身の変更は、このチケットの「やらないこと」）
+- ADR-0026 の本文を読んで、`Accepted` のままでよいか
+- クエリの文字列を数に変えるのを、生成の段（Orval の設定）でするか、使う側（T-0013）でするか
 
 ## AI レビューの記録
 
