@@ -2,7 +2,7 @@
 id: T-0003
 title: OpenAPI から型と Zod のスキーマを生成し、生成物のずれを検査する
 type: harness
-status: todo
+status: doing
 refs: []
 ---
 
