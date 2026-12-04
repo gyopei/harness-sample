@@ -114,7 +114,7 @@ flowchart LR
 
 ### local / ci
 
-- `compose.yaml` には PostgreSQL と mock-oauth2-server を定義する。web と api は `pnpm dev` で動かす。
+- web と api は `pnpm dev` で動かす。
 - mock-oauth2-server のログイン画面で入力したユーザー名が、そのまま `sub` になる。事前にユーザーを登録しなくてよい。
 - Compose の `full` プロファイルでは、api のコンテナと、ビルド済みの web を配信するコンテナも起動する。
 - シードデータは api のスクリプト（`apps/api/seed/`）で投入する。
