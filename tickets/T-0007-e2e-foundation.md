@@ -35,3 +35,5 @@ refs: []
 ## メモ
 
 前提: T-0004, T-0006
+
+機能（[機能一覧](../docs/requirements/features.md) の F-xx）とテストの対応を、どちらの側に書くかを決める。`features.md` に E2E の列を足すと、要求が実装を参照する向きになる（`features.md` は、設計を変えても直さずに済むように、画面や API を参照しない）。テストの側が F-ID を持つ形（Playwright のタグ `@F-05` など）なら、[画面](../docs/architecture/screens.md) が機能の列を持つのと同じ向きになる。どちらにするかは、人が決める。
