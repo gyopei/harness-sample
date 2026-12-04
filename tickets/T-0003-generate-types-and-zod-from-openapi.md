@@ -181,3 +181,46 @@ API の型と入力検証のスキーマは OpenAPI から生成し、手で書�
 - docs/adr/0025、docs/adr/0019、docs/adr/README.md の差分、docs/concepts/errors.md、docs/overview.md（関係する行）、docs/architecture/api.md:76、docs/architecture/web.md の「実装までの決定事項」。ADR-0018 は grep で関係する行だけ見た
 - 読んでいないもの: pnpm-lock.yaml の差分の中身、openapi.types.d.ts の全体、typed-openapi 本体、docs/concepts/auth.md と xss.md の全体、docs/risks.md の全体（grep だけ）。テストと `just check` は実行していない
 ```
+
+### 2026-12-04T05:45:23.848Z
+
+- エージェント: ad1948a75c5407514
+- セッション: 6c33717d-11cf-4119-be0d-b4a8c343f2d5
+- 生の記録: `~/.claude/projects/-home-amag-work-sandbox-harness-sample/6c33717d-11cf-4119-be0d-b4a8c343f2d5/subagents/agent-ad1948a75c5407514.jsonl`
+
+```markdown
+モード: implementation
+チケット: T-0003
+
+### 指摘
+
+指摘なし
+
+テストの質について: チェックポイント（3789d7a）からのテストの差分を見ました。消したテストはありません。2番目のテスト（どのファイルも変わること）の書き換え方は、パスの名前を変える形から、`tagList` を `tags` に置き換える形に変わっています。Orval の Zod は操作の名前（operationId）で出力され、パスの名前を出さないので、それに合わせた変更と読みました。パスだけを変えた場合のずれは、`paths.ts` の側で1番目のテスト（全ファイルの完全一致）が拾います。完了条件の（検査）を確かめるテストは弱まっていません。前のレビューの指摘 1 に対応したテスト（`UpdateCurrentUserBody` で `email` と `id` が捨てられること）は、道具を替えたあとも残っており、通っています。`paths` の型のテストは「`put` のキーが2つちょうど」から「あるパスは含み、ないパスは含まない」に変わりましたが、余計なパスや古いパスは1番目のテストの完全一致が拾うので、見逃す誤った実装は挙げられませんでした。
+
+確かめたこと:
+- `just check` が通り、作業ツリーは変わらない。
+- `generate()` を、リポジトリのルート、`packages/api-contract`、無関係なディレクトリ（スクラッチパッド）のそれぞれから流した。3つとも、コミットした生成物と一致した（Orval が cwd の設定ファイルや package.json に左右されていない）。
+
+### 質問
+
+- クエリのパラメーターのスキーマが文字列を数に変えない点について。`GetArticlesQueryParams` と `GetArticlesFeedQueryParams` の `offset` と `limit` は `zod.int()` で、`coerce` がありません（packages/api-contract/src/generated/zod.ts:145-148、181-187）。HTTP のクエリの値は常に文字列です。使う側がそのまま使うと、`GET /api/articles?limit=20` では `safeParse({ limit: "20" })` が失敗し、一覧の取得が 422 になります。Orval の設定（`override.zod.coerce` など）で生成の段で直すのか、使う側のチケットで変換を挟むのかは、決まっていますか。ADR-0026 の「決定」には、パスの引数とクエリのスキーマも出す、としか書いていません。
+- ADR-0026 の状態は `Accepted` です。docs/adr/README.md の「状態」では、`Proposed` は「PJオーナーの確認待ち」です。前のメモで、ADR-0025（`Proposed`）を Accepted にするかを人に委ねていました。ADR-0026 を `Accepted` にし、Accepted だった ADR-0019 を `Superseded` にしたのは、PJオーナーが確認したうえでのことですか。
+- チケットのメモが、道具を替える前（typed-openapi）のままです。たとえば「完了条件の確かめ方」の「ADR-0025（`Proposed`）に書いた」、「判断したこと」の typed-openapi 4.1.0、`tsx` 経由の esbuild、「気づいたが手を付けなかったこと」の `z.strictObject` と `// @ts-nocheck`、「適合の食い違い」の `EndpointByMethod`、「人に判断してほしいこと」の ADR-0025 です。今の生成物（`paths.ts`、`zod.ts`）とは合いません。`review` にする前に書き直す予定ですか。人はこのメモを材料に判断するので、今のままでは、解決済みの論点について判断を求めることになります。
+- ADR-0026 の背景には、typed-openapi の依存で `pnpm audit` に critical が2件出たと書いてあります。替えたあとの依存（Orval 8.51.0、openapi-typescript 7.13.0）で `pnpm audit` を流しましたか。結果を ADR かメモに残す予定はありますか（レビュー役はネットワークにつながないので、確かめていません）。
+
+### 適合の食い違い（人が判断する）
+
+- なし。前の実装のレビューで挙げた2つは、今の変更で解消しています。
+  - `paths` の型: ADR-0026 の「決定」、docs/architecture/web.md:57 と、packages/api-contract/src/generated/paths.ts の `export interface paths`、test/generated.test.ts の `paths["/articles/{slug}"]["put"]` が合っています。
+  - OpenAPI にないキーの扱い: ADR-0026 の「Orval は `z.object` で出すので、…捨てられる」と、生成物の `zod.object(...)`（zod.ts:67 ほか。`strict`、`catchall`、`passthrough` は出ていない）が合っています。
+
+### 読んだ範囲
+
+- tickets/T-0003-generate-types-and-zod-from-openapi.md（AI レビューの記録とメモを含む）、`git log main..HEAD`、`git show --stat 3789d7a`
+- `git diff $(git merge-base main HEAD)`（pnpm-lock.yaml と生成物とチケットを除く全体）。`git diff 30343c4 HEAD -- packages/api-contract/test`、チェックポイントの時点の test/generated.test.ts
+- packages/api-contract/scripts/generate.ts、test/generated.test.ts、package.json、tsconfig.json、src/generated/zod.ts（冒頭、クエリと本文のスキーマ、`strict` などの grep）、src/generated/paths.ts（冒頭）、openapi.yml（`additionalProperties`、`offsetParam`、`limitParam`）
+- docs/adr/README.md（役割、書き方の約束、状態、索引）、ADR-0019、ADR-0025、ADR-0026、ADR-0018 と docs/architecture/api.md と docs/concepts/errors.md（Zod と生成の箇所の grep）、docs/overview.md と docs/architecture/web.md の差分、justfile、.prettierignore、eslint.config.js、pnpm-workspace.yaml の差分。古い道具名と ADR-0019 への参照を grep した（tickets/T-0018-web-api-client.md:17 が ADR-0019 を参照しているが、Superseded の ADR へのリンクとしてたどれるので指摘にしていない）
+- 実行したもの: `just check`。スクラッチパッドを出力先にした `generate()`（cwd を3通りに変えた）
+- 読んでいないもの: pnpm-lock.yaml の差分の中身、zod.ts と paths.ts の全体、Orval と openapi-typescript の本体、docs/concepts/auth.md、xss.md、docs/risks.md の全体。`pnpm audit` は流していない（ネットワークを使うため）
+```
