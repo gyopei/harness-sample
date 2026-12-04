@@ -39,7 +39,7 @@ API の契約テストと結合テストは、実際の PostgreSQL で流す（[
 
 - 1つ目は `apps/api/test/integration/db.test.ts` で確かめる。Compose の PostgreSQL に接続して問い合わせ、版が 17 であることを見る。接続先が待ち受けていないとき、`connect()` と `createTestDatabase()` が `just up` を促すメッセージで落ちることも、既定の接続先（`DATABASE_URL` を差し替える）と明示した URL の両方で確かめている
 - `just down` で Compose を止めて `just check` を流し、DB を使うテストが「PostgreSQL（localhost:5432）に接続できない。Compose を起動してから流す: just up」で落ちることを、手で確かめた
-- 2つ目は、PR の CI の結果で確かめる
+- 2つ目は、PR の CI で確かめた。`just up` で PostgreSQL と mock-oauth2-server が healthy になり、`just check` が通った（テストは108件。https://github.com/gyopei/harness-sample/actions/runs/47269769093）
 
 ### 判断したこと
 
@@ -77,7 +77,7 @@ API の契約テストと結合テストは、実際の PostgreSQL で流す（[
 #### 実装のレビュー（記録の 2026-12-03T09:41:51.895Z）への対応
 
 - 指摘なし
-- 質問（CI の結果）: PR の CI で確かめる
+- 質問（CI の結果）: PR の CI で通った。上の「完了条件の確かめ方」
 - 質問（ローカルで確かめた構成）: レビューの時点では、リポジトリの外の override（host ネットワーク）で確かめていた。そのあと、リポジトリのままの `compose.yaml` で `just up` から `just check` が通ること、`just down` のあとに `just up` を促すメッセージで落ちることを確かめ直した
 - 質問（ホストの別の PostgreSQL）: そのとおり、受け入れたトレードオフ。上の「気づいたが手を付けなかったこと」
 - 質問（残ったテストのデータベース）: 今は受け入れる。上の「気づいたが手を付けなかったこと」
