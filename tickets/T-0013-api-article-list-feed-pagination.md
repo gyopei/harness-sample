@@ -31,3 +31,5 @@ refs: [F-05, F-06, F-10]
 ## メモ
 
 前提: T-0012
+
+- 生成した Zod のスキーマ（`@conduit/api-contract/zod` の `GetArticlesQueryParams`、`GetArticlesFeedQueryParams`）の `offset` と `limit` は整数を求め、文字列を数に変えない。HTTP のクエリの値は文字列なので、そのまま検証すると `?limit=20` が落ちる。Orval の設定（`coerce`）で生成の段に入れるか、ここで変換を挟むかを、着手の前に決める（T-0003 のレビューで見つけた）
