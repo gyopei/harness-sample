@@ -2,7 +2,7 @@
 id: T-0033
 title: AI レビューの記録と作業者とのやり取りを、共有のチケットからローカルに移す
 type: harness
-status: todo
+status: doing
 refs: []
 ---
 
