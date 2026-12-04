@@ -19,7 +19,7 @@
 
 - typed-openapi を使う。`--runtime zod` で、Zod のスキーマと、メソッドとパスごとの型（`EndpointByMethod`）と、同じ形の Zod のスキーマを出す。
 - クライアントは生成しない（`--include-client false`）。web の API の呼び出しは手で書く（ADR-0019）。
-- `additionalProperties` を書いていない object は、OpenAPI の既定（ほかのキーを許す）に従わせる（`--openapi-additional-properties-default`）。typed-openapi の既定は、ほかのキーを拒む（`z.strictObject`）。どのキーを拒むかは OpenAPI に書くことにし、生成の道具の既定には任せない。
+- `additionalProperties` を書いていない object は、typed-openapi の既定のまま、OpenAPI にないキーを拒む（`z.strictObject`）。OpenAPI の既定（ほかのキーを許す）に合わせる設定（`--openapi-additional-properties-default`）は使わない。この設定では、検証を通った値に OpenAPI にないキーが残り（`.catchall(z.unknown())`）、そのまま更新に使うと、書き換えてはいけない項目まで書き換えられるため。OpenAPI の既定とは食い違うので、OpenAPI の「共通の約束」に書くかは、別に決める。
 - 生成物はコミットし、`openapi.yml` から生成し直したものと一致することを `just check` で確かめる。生成物は整形と lint の対象から外し、道具の出力のまま置く。
 
 ## 検討した案

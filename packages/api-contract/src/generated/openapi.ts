@@ -5,31 +5,31 @@ import type * as __TypedOpenapi from "./openapi.types.js";
 
 // <Schemas>
 export type User = __TypedOpenapi.Schemas.User;
-export const User = z.object({ email: z.email(), username: z.string(), bio: z.string().nullable() }).catchall(z.unknown());
+export const User = z.strictObject({ email: z.email(), username: z.string(), bio: z.string().nullable() });
 
 export type UpdateUser = __TypedOpenapi.Schemas.UpdateUser;
-export const UpdateUser = z.object({ username: z.string().max(50), bio: z.string().max(1000).nullable() }).partial().catchall(z.unknown());
+export const UpdateUser = z.strictObject({ username: z.string().max(50), bio: z.string().max(1000).nullable() }).partial();
 
 export type Profile = __TypedOpenapi.Schemas.Profile;
-export const Profile = z.object({ username: z.string(), bio: z.string().nullable(), following: z.boolean() }).catchall(z.unknown());
+export const Profile = z.strictObject({ username: z.string(), bio: z.string().nullable(), following: z.boolean() });
 
 export type Article = __TypedOpenapi.Schemas.Article;
-export const Article = z.object({ slug: z.string(), title: z.string(), description: z.string(), body: z.string(), tagList: z.array(z.string()), createdAt: z.iso.datetime(), updatedAt: z.iso.datetime(), favorited: z.boolean(), favoritesCount: z.number().int(), author: Profile }).catchall(z.unknown());
+export const Article = z.strictObject({ slug: z.string(), title: z.string(), description: z.string(), body: z.string(), tagList: z.array(z.string()), createdAt: z.iso.datetime(), updatedAt: z.iso.datetime(), favorited: z.boolean(), favoritesCount: z.number().int(), author: Profile });
 
 export type NewArticle = __TypedOpenapi.Schemas.NewArticle;
-export const NewArticle = z.object({ title: z.string().max(200), description: z.string().max(500), body: z.string().max(100000), tagList: z.array(z.string().max(50)).max(10).optional() }).catchall(z.unknown());
+export const NewArticle = z.strictObject({ title: z.string().max(200), description: z.string().max(500), body: z.string().max(100000), tagList: z.array(z.string().max(50)).max(10).optional() });
 
 export type UpdateArticle = __TypedOpenapi.Schemas.UpdateArticle;
-export const UpdateArticle = z.object({ title: z.string().max(200), description: z.string().max(500), body: z.string().max(100000), tagList: z.array(z.string().max(50)).max(10) }).partial().catchall(z.unknown());
+export const UpdateArticle = z.strictObject({ title: z.string().max(200), description: z.string().max(500), body: z.string().max(100000), tagList: z.array(z.string().max(50)).max(10) }).partial();
 
 export type Comment = __TypedOpenapi.Schemas.Comment;
-export const Comment = z.object({ id: z.number().int(), createdAt: z.iso.datetime(), updatedAt: z.iso.datetime(), body: z.string(), author: Profile }).catchall(z.unknown());
+export const Comment = z.strictObject({ id: z.number().int(), createdAt: z.iso.datetime(), updatedAt: z.iso.datetime(), body: z.string(), author: Profile });
 
 export type NewComment = __TypedOpenapi.Schemas.NewComment;
-export const NewComment = z.object({ body: z.string().max(10000) }).catchall(z.unknown());
+export const NewComment = z.strictObject({ body: z.string().max(10000) });
 
 export type GenericErrorModel = __TypedOpenapi.Schemas.GenericErrorModel;
-export const GenericErrorModel = z.object({ errors: z.record(z.string(), z.array(z.string())) }).catchall(z.unknown());
+export const GenericErrorModel = z.strictObject({ errors: z.record(z.string(), z.array(z.string())) });
 
 // </Schemas>
 
@@ -63,7 +63,7 @@ export const post_Logout = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: z.never(),
-  responses: { 200: z.object({ logoutUrl: z.url() }).catchall(z.unknown()), 401: GenericErrorModel, 403: GenericErrorModel },
+  responses: { 200: z.strictObject({ logoutUrl: z.url() }), 401: GenericErrorModel, 403: GenericErrorModel },
   responseHeaders: { 200: z.strictObject({ "Set-Cookie": z.string() }), 401: z.strictObject({ "Set-Cookie": z.string() }) },
 };
 
@@ -74,7 +74,7 @@ export const get_GetCurrentUser = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: z.never(),
-  responses: { 200: z.object({ user: User }).catchall(z.unknown()), 401: GenericErrorModel, 422: GenericErrorModel },
+  responses: { 200: z.strictObject({ user: User }), 401: GenericErrorModel, 422: GenericErrorModel },
   responseHeaders: { 401: z.strictObject({ "Set-Cookie": z.string() }) },
 };
 
@@ -84,8 +84,8 @@ export const put_UpdateCurrentUser = {
   path: z.literal("/user"),
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
-  parameters: { body: z.object({ user: UpdateUser }).catchall(z.unknown()) },
-  responses: { 200: z.object({ user: User }).catchall(z.unknown()), 401: GenericErrorModel, 403: GenericErrorModel, 409: GenericErrorModel, 422: GenericErrorModel },
+  parameters: { body: z.strictObject({ user: UpdateUser }) },
+  responses: { 200: z.strictObject({ user: User }), 401: GenericErrorModel, 403: GenericErrorModel, 409: GenericErrorModel, 422: GenericErrorModel },
   responseHeaders: { 401: z.strictObject({ "Set-Cookie": z.string() }) },
 };
 
@@ -96,7 +96,7 @@ export const get_GetProfileByUsername = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { path: z.strictObject({ username: z.string() }) },
-  responses: { 200: z.object({ profile: Profile }).catchall(z.unknown()), 401: GenericErrorModel, 404: GenericErrorModel, 422: GenericErrorModel },
+  responses: { 200: z.strictObject({ profile: Profile }), 401: GenericErrorModel, 404: GenericErrorModel, 422: GenericErrorModel },
   responseHeaders: { 401: z.strictObject({ "Set-Cookie": z.string() }) },
 };
 
@@ -107,7 +107,7 @@ export const post_FollowUserByUsername = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { path: z.strictObject({ username: z.string() }) },
-  responses: { 200: z.object({ profile: Profile }).catchall(z.unknown()), 401: GenericErrorModel, 403: GenericErrorModel, 404: GenericErrorModel, 422: GenericErrorModel },
+  responses: { 200: z.strictObject({ profile: Profile }), 401: GenericErrorModel, 403: GenericErrorModel, 404: GenericErrorModel, 422: GenericErrorModel },
   responseHeaders: { 401: z.strictObject({ "Set-Cookie": z.string() }) },
 };
 
@@ -118,7 +118,7 @@ export const delete_UnfollowUserByUsername = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { path: z.strictObject({ username: z.string() }) },
-  responses: { 200: z.object({ profile: Profile }).catchall(z.unknown()), 401: GenericErrorModel, 403: GenericErrorModel, 404: GenericErrorModel, 422: GenericErrorModel },
+  responses: { 200: z.strictObject({ profile: Profile }), 401: GenericErrorModel, 403: GenericErrorModel, 404: GenericErrorModel, 422: GenericErrorModel },
   responseHeaders: { 401: z.strictObject({ "Set-Cookie": z.string() }) },
 };
 
@@ -129,7 +129,7 @@ export const get_GetArticlesFeed = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { query: z.strictObject({ offset: z.coerce.number().int().min(0), limit: z.coerce.number().int().min(1).default(20) }).partial().optional() },
-  responses: { 200: z.object({ articles: z.array(z.object({ slug: z.string(), title: z.string(), description: z.string(), tagList: z.array(z.string()), createdAt: z.iso.datetime(), updatedAt: z.iso.datetime(), favorited: z.boolean(), favoritesCount: z.number().int(), author: Profile }).catchall(z.unknown())), articlesCount: z.number().int() }).catchall(z.unknown()), 401: GenericErrorModel, 422: GenericErrorModel },
+  responses: { 200: z.strictObject({ articles: z.array(z.strictObject({ slug: z.string(), title: z.string(), description: z.string(), tagList: z.array(z.string()), createdAt: z.iso.datetime(), updatedAt: z.iso.datetime(), favorited: z.boolean(), favoritesCount: z.number().int(), author: Profile })), articlesCount: z.number().int() }), 401: GenericErrorModel, 422: GenericErrorModel },
   responseHeaders: { 401: z.strictObject({ "Set-Cookie": z.string() }) },
 };
 
@@ -140,7 +140,7 @@ export const get_GetArticles = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { query: z.strictObject({ tag: z.string(), author: z.string(), favorited: z.string(), offset: z.coerce.number().int().min(0), limit: z.coerce.number().int().min(1).default(20) }).partial().optional() },
-  responses: { 200: z.object({ articles: z.array(z.object({ slug: z.string(), title: z.string(), description: z.string(), tagList: z.array(z.string()), createdAt: z.iso.datetime(), updatedAt: z.iso.datetime(), favorited: z.boolean(), favoritesCount: z.number().int(), author: Profile }).catchall(z.unknown())), articlesCount: z.number().int() }).catchall(z.unknown()), 401: GenericErrorModel, 422: GenericErrorModel },
+  responses: { 200: z.strictObject({ articles: z.array(z.strictObject({ slug: z.string(), title: z.string(), description: z.string(), tagList: z.array(z.string()), createdAt: z.iso.datetime(), updatedAt: z.iso.datetime(), favorited: z.boolean(), favoritesCount: z.number().int(), author: Profile })), articlesCount: z.number().int() }), 401: GenericErrorModel, 422: GenericErrorModel },
   responseHeaders: { 401: z.strictObject({ "Set-Cookie": z.string() }) },
 };
 
@@ -150,8 +150,8 @@ export const post_CreateArticle = {
   path: z.literal("/articles"),
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
-  parameters: { body: z.object({ article: NewArticle }).catchall(z.unknown()) },
-  responses: { 201: z.object({ article: Article }).catchall(z.unknown()), 401: GenericErrorModel, 403: GenericErrorModel, 422: GenericErrorModel },
+  parameters: { body: z.strictObject({ article: NewArticle }) },
+  responses: { 201: z.strictObject({ article: Article }), 401: GenericErrorModel, 403: GenericErrorModel, 422: GenericErrorModel },
   responseHeaders: { 401: z.strictObject({ "Set-Cookie": z.string() }) },
 };
 
@@ -162,7 +162,7 @@ export const get_GetArticle = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { path: z.strictObject({ slug: z.string() }) },
-  responses: { 200: z.object({ article: Article }).catchall(z.unknown()), 401: GenericErrorModel, 404: GenericErrorModel, 422: GenericErrorModel },
+  responses: { 200: z.strictObject({ article: Article }), 401: GenericErrorModel, 404: GenericErrorModel, 422: GenericErrorModel },
   responseHeaders: { 401: z.strictObject({ "Set-Cookie": z.string() }) },
 };
 
@@ -172,8 +172,8 @@ export const put_UpdateArticle = {
   path: z.literal("/articles/{slug}"),
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
-  parameters: { path: z.strictObject({ slug: z.string() }), body: z.object({ article: UpdateArticle }).catchall(z.unknown()) },
-  responses: { 200: z.object({ article: Article }).catchall(z.unknown()), 401: GenericErrorModel, 403: GenericErrorModel, 404: GenericErrorModel, 422: GenericErrorModel },
+  parameters: { path: z.strictObject({ slug: z.string() }), body: z.strictObject({ article: UpdateArticle }) },
+  responses: { 200: z.strictObject({ article: Article }), 401: GenericErrorModel, 403: GenericErrorModel, 404: GenericErrorModel, 422: GenericErrorModel },
   responseHeaders: { 401: z.strictObject({ "Set-Cookie": z.string() }) },
 };
 
@@ -195,7 +195,7 @@ export const get_GetArticleComments = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { path: z.strictObject({ slug: z.string() }) },
-  responses: { 200: z.object({ comments: z.array(Comment) }).catchall(z.unknown()), 401: GenericErrorModel, 404: GenericErrorModel, 422: GenericErrorModel },
+  responses: { 200: z.strictObject({ comments: z.array(Comment) }), 401: GenericErrorModel, 404: GenericErrorModel, 422: GenericErrorModel },
   responseHeaders: { 401: z.strictObject({ "Set-Cookie": z.string() }) },
 };
 
@@ -205,8 +205,8 @@ export const post_CreateArticleComment = {
   path: z.literal("/articles/{slug}/comments"),
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
-  parameters: { path: z.strictObject({ slug: z.string() }), body: z.object({ comment: NewComment }).catchall(z.unknown()) },
-  responses: { 201: z.object({ comment: Comment }).catchall(z.unknown()), 401: GenericErrorModel, 403: GenericErrorModel, 404: GenericErrorModel, 422: GenericErrorModel },
+  parameters: { path: z.strictObject({ slug: z.string() }), body: z.strictObject({ comment: NewComment }) },
+  responses: { 201: z.strictObject({ comment: Comment }), 401: GenericErrorModel, 403: GenericErrorModel, 404: GenericErrorModel, 422: GenericErrorModel },
   responseHeaders: { 401: z.strictObject({ "Set-Cookie": z.string() }) },
 };
 
@@ -228,7 +228,7 @@ export const post_CreateArticleFavorite = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { path: z.strictObject({ slug: z.string() }) },
-  responses: { 200: z.object({ article: Article }).catchall(z.unknown()), 401: GenericErrorModel, 403: GenericErrorModel, 404: GenericErrorModel, 422: GenericErrorModel },
+  responses: { 200: z.strictObject({ article: Article }), 401: GenericErrorModel, 403: GenericErrorModel, 404: GenericErrorModel, 422: GenericErrorModel },
   responseHeaders: { 401: z.strictObject({ "Set-Cookie": z.string() }) },
 };
 
@@ -239,7 +239,7 @@ export const delete_DeleteArticleFavorite = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: { path: z.strictObject({ slug: z.string() }) },
-  responses: { 200: z.object({ article: Article }).catchall(z.unknown()), 401: GenericErrorModel, 403: GenericErrorModel, 404: GenericErrorModel, 422: GenericErrorModel },
+  responses: { 200: z.strictObject({ article: Article }), 401: GenericErrorModel, 403: GenericErrorModel, 404: GenericErrorModel, 422: GenericErrorModel },
   responseHeaders: { 401: z.strictObject({ "Set-Cookie": z.string() }) },
 };
 
@@ -250,7 +250,7 @@ export const get_GetTags = {
   requestFormat: z.literal("json"),
   responseFormat: z.literal("json"),
   parameters: z.never(),
-  responses: { 200: z.object({ tags: z.array(z.string()) }).catchall(z.unknown()), 422: GenericErrorModel },
+  responses: { 200: z.strictObject({ tags: z.array(z.string()) }), 422: GenericErrorModel },
 };
 
 // </Endpoints>

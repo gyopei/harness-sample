@@ -80,6 +80,18 @@ describe("生成物を使う", () => {
     );
   });
 
+  it("OpenAPI にないキーは、検証を通った値に残らない（書き換えてよい項目だけが残る）", () => {
+    const body = EndpointByMethod.put["/user"].parameters.body;
+
+    const result = body.safeParse({
+      user: { username: "x", email: "attacker@example.com", id: 1 },
+    });
+
+    if (result.success) {
+      expect(result.data.user).toEqual({ username: "x" });
+    }
+  });
+
   it("メソッドとパスから、リクエストの本文の Zod のスキーマを引ける", () => {
     const body = EndpointByMethod.put["/articles/{slug}"].parameters.body;
 

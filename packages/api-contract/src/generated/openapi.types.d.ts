@@ -1,7 +1,7 @@
 
   export namespace Schemas {
     // <Schemas>
-  export type User = ({
+  export type User = {
   /**
    * IdP のメールアドレスの写し。一意かどうかは IdP が保証する。
    */
@@ -11,13 +11,13 @@
    */
   username: string;
   bio: (string | null);
-} & Record<string, unknown>)
+}
 /**
  * メールアドレスとパスワードは IdP で管理するので、ここでは変えられない。User の `email` は、ログインのたびに ID トークンから写す。
  */
-export type UpdateUser = (Partial<{ username: string, bio: (string | null) }> & Record<string, unknown>)
-export type Profile = ({ username: string, bio: (string | null), following: boolean } & Record<string, unknown>)
-export type Article = ({
+export type UpdateUser = Partial<{ username: string, bio: (string | null) }>
+export type Profile = { username: string, bio: (string | null), following: boolean }
+export type Article = {
   /**
    * 記事の URL に使う一意の識別子。タイトルをケバブケースにしたものに、短いランダムな文字列を付ける。同じタイトルの記事でも別の slug になる。
    */
@@ -34,9 +34,9 @@ export type Article = ({
   favorited: boolean;
   favoritesCount: number;
   author: Profile;
-} & Record<string, unknown>)
-export type NewArticle = ({ title: string, description: string, body: string, tagList?: Array<string> } & Record<string, unknown>)
-export type UpdateArticle = (Partial<{
+}
+export type NewArticle = { title: string, description: string, body: string, tagList?: Array<string> }
+export type UpdateArticle = Partial<{
   title: string;
   description: string;
   body: string;
@@ -44,10 +44,10 @@ export type UpdateArticle = (Partial<{
    * 指定したら、タグを丸ごと置き換える。省略したら変えない。空の配列を指定したら、タグをすべて外す。
    */
   tagList: Array<string>;
-}> & Record<string, unknown>)
-export type Comment = ({ id: number, createdAt: string, updatedAt: string, body: string, author: Profile } & Record<string, unknown>)
-export type NewComment = ({ body: string } & Record<string, unknown>)
-export type GenericErrorModel = ({ errors: Record<string, Array<string>> } & Record<string, unknown>)
+}>
+export type Comment = { id: number, createdAt: string, updatedAt: string, body: string, author: Profile }
+export type NewComment = { body: string }
+export type GenericErrorModel = { errors: Record<string, Array<string>> }
 
     // </Schemas>
     }
@@ -98,7 +98,7 @@ export type post_Logout = {
       requestFormat: "json",
       responseFormat: "json",
       parameters: never,
-      responses: {200: ({ logoutUrl: string } & Record<string, unknown>),
+      responses: {200: { logoutUrl: string },
 401: Schemas.GenericErrorModel,
 403: Schemas.GenericErrorModel,
 },
@@ -115,7 +115,7 @@ export type get_GetCurrentUser = {
       requestFormat: "json",
       responseFormat: "json",
       parameters: never,
-      responses: {200: ({ user: Schemas.User } & Record<string, unknown>),
+      responses: {200: { user: Schemas.User },
 401: Schemas.GenericErrorModel,
 422: Schemas.GenericErrorModel,
 },
@@ -135,9 +135,9 @@ export type put_UpdateCurrentUser = {
         
         
         
-        body:  ({ user: Schemas.UpdateUser } & Record<string, unknown>),
+        body:  { user: Schemas.UpdateUser },
           }
-      responses: {200: ({ user: Schemas.User } & Record<string, unknown>),
+      responses: {200: { user: Schemas.User },
 401: Schemas.GenericErrorModel,
 403: Schemas.GenericErrorModel,
 409: Schemas.GenericErrorModel,
@@ -161,7 +161,7 @@ export type get_GetProfileByUsername = {
         
         
           }
-      responses: {200: ({ profile: Schemas.Profile } & Record<string, unknown>),
+      responses: {200: { profile: Schemas.Profile },
 401: Schemas.GenericErrorModel,
 404: Schemas.GenericErrorModel,
 422: Schemas.GenericErrorModel,
@@ -184,7 +184,7 @@ export type post_FollowUserByUsername = {
         
         
           }
-      responses: {200: ({ profile: Schemas.Profile } & Record<string, unknown>),
+      responses: {200: { profile: Schemas.Profile },
 401: Schemas.GenericErrorModel,
 403: Schemas.GenericErrorModel,
 404: Schemas.GenericErrorModel,
@@ -208,7 +208,7 @@ export type delete_UnfollowUserByUsername = {
         
         
           }
-      responses: {200: ({ profile: Schemas.Profile } & Record<string, unknown>),
+      responses: {200: { profile: Schemas.Profile },
 401: Schemas.GenericErrorModel,
 403: Schemas.GenericErrorModel,
 404: Schemas.GenericErrorModel,
@@ -232,7 +232,7 @@ export type get_GetArticlesFeed = {
         
         
           }
-      responses: {200: ({ articles: Array<({ slug: string, title: string, description: string, tagList: Array<string>, createdAt: string, updatedAt: string, favorited: boolean, favoritesCount: number, author: Schemas.Profile } & Record<string, unknown>)>, articlesCount: number } & Record<string, unknown>),
+      responses: {200: { articles: Array<{ slug: string, title: string, description: string, tagList: Array<string>, createdAt: string, updatedAt: string, favorited: boolean, favoritesCount: number, author: Schemas.Profile }>, articlesCount: number },
 401: Schemas.GenericErrorModel,
 422: Schemas.GenericErrorModel,
 },
@@ -254,7 +254,7 @@ export type get_GetArticles = {
         
         
           }
-      responses: {200: ({ articles: Array<({ slug: string, title: string, description: string, tagList: Array<string>, createdAt: string, updatedAt: string, favorited: boolean, favoritesCount: number, author: Schemas.Profile } & Record<string, unknown>)>, articlesCount: number } & Record<string, unknown>),
+      responses: {200: { articles: Array<{ slug: string, title: string, description: string, tagList: Array<string>, createdAt: string, updatedAt: string, favorited: boolean, favoritesCount: number, author: Schemas.Profile }>, articlesCount: number },
 401: Schemas.GenericErrorModel,
 422: Schemas.GenericErrorModel,
 },
@@ -274,9 +274,9 @@ export type post_CreateArticle = {
         
         
         
-        body:  ({ article: Schemas.NewArticle } & Record<string, unknown>),
+        body:  { article: Schemas.NewArticle },
           }
-      responses: {201: ({ article: Schemas.Article } & Record<string, unknown>),
+      responses: {201: { article: Schemas.Article },
 401: Schemas.GenericErrorModel,
 403: Schemas.GenericErrorModel,
 422: Schemas.GenericErrorModel,
@@ -299,7 +299,7 @@ export type get_GetArticle = {
         
         
           }
-      responses: {200: ({ article: Schemas.Article } & Record<string, unknown>),
+      responses: {200: { article: Schemas.Article },
 401: Schemas.GenericErrorModel,
 404: Schemas.GenericErrorModel,
 422: Schemas.GenericErrorModel,
@@ -320,9 +320,9 @@ export type put_UpdateArticle = {
         path:  { slug: string },
         
         
-        body:  ({ article: Schemas.UpdateArticle } & Record<string, unknown>),
+        body:  { article: Schemas.UpdateArticle },
           }
-      responses: {200: ({ article: Schemas.Article } & Record<string, unknown>),
+      responses: {200: { article: Schemas.Article },
 401: Schemas.GenericErrorModel,
 403: Schemas.GenericErrorModel,
 404: Schemas.GenericErrorModel,
@@ -370,7 +370,7 @@ export type get_GetArticleComments = {
         
         
           }
-      responses: {200: ({ comments: Array<Schemas.Comment> } & Record<string, unknown>),
+      responses: {200: { comments: Array<Schemas.Comment> },
 401: Schemas.GenericErrorModel,
 404: Schemas.GenericErrorModel,
 422: Schemas.GenericErrorModel,
@@ -391,9 +391,9 @@ export type post_CreateArticleComment = {
         path:  { slug: string },
         
         
-        body:  ({ comment: Schemas.NewComment } & Record<string, unknown>),
+        body:  { comment: Schemas.NewComment },
           }
-      responses: {201: ({ comment: Schemas.Comment } & Record<string, unknown>),
+      responses: {201: { comment: Schemas.Comment },
 401: Schemas.GenericErrorModel,
 403: Schemas.GenericErrorModel,
 404: Schemas.GenericErrorModel,
@@ -441,7 +441,7 @@ export type post_CreateArticleFavorite = {
         
         
           }
-      responses: {200: ({ article: Schemas.Article } & Record<string, unknown>),
+      responses: {200: { article: Schemas.Article },
 401: Schemas.GenericErrorModel,
 403: Schemas.GenericErrorModel,
 404: Schemas.GenericErrorModel,
@@ -465,7 +465,7 @@ export type delete_DeleteArticleFavorite = {
         
         
           }
-      responses: {200: ({ article: Schemas.Article } & Record<string, unknown>),
+      responses: {200: { article: Schemas.Article },
 401: Schemas.GenericErrorModel,
 403: Schemas.GenericErrorModel,
 404: Schemas.GenericErrorModel,
@@ -483,7 +483,7 @@ export type get_GetTags = {
       requestFormat: "json",
       responseFormat: "json",
       parameters: never,
-      responses: {200: ({ tags: Array<string> } & Record<string, unknown>),
+      responses: {200: { tags: Array<string> },
 422: Schemas.GenericErrorModel,
 },
       

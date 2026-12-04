@@ -33,9 +33,8 @@ export async function generate(options: {
     // web の API の呼び出しは手で書くので、クライアントは生成しない（ADR-0019）
     "--include-client",
     "false",
-    // additionalProperties を書いていない object は、OpenAPI の既定（ほかのキーを許す）に従う。
-    // typed-openapi の既定は、ほかのキーを拒む（z.strictObject）
-    "--openapi-additional-properties-default",
+    // additionalProperties を書いていない object は、typed-openapi の既定のまま、OpenAPI にないキーを拒む（z.strictObject）。
+    // ほかのキーを許すと、検証を通った値に OpenAPI にない項目が残り、そのまま更新に使うと書き換えられてしまうため
   ]);
 }
 
