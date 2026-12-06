@@ -33,7 +33,7 @@ Claude Code では、2〜4 をワークフロー [`/ticket-implement`](.claude/w
 
 ## AI レビュー
 
-人のレビューの前に、直せるところを直し、人が判断する材料をそろえるためにする。人のレビューと `just check` の代わりではない。理由は [ADR-0024](docs/adr/0024-local-ai-review-before-human-review.md)。
+人のレビューの前に、直せるところを直し、人が判断する材料をそろえるためにする。人のレビューと `just check` の代わりではない。理由は [ADR-0024](docs/adr/0024-local-ai-review-before-human-review.md) と [ADR-0027](docs/adr/0027-ticket-implement-workflow.md)。
 
 ### レビュー役の呼び方
 
