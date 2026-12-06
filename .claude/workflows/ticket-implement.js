@@ -69,16 +69,6 @@ const RECORD = {
   required: ["status", "reason"],
 };
 
-const REPORT = {
-  type: "object",
-  properties: {
-    checkPassed: { type: "boolean" },
-    head: { type: "string", description: "just check を流したコミット" },
-    reportPath: { type: "string" },
-  },
-  required: ["checkPassed", "head", "reportPath"],
-};
-
 function stop(stage, result) {
   log(`${stage}で止めた: ${result.reason}`);
   return { stopped: stage, ...result };
@@ -177,34 +167,13 @@ if (fixed.fixed > 0) {
     );
 }
 
-// 報告。実装役の説明は渡さず、成果物だけを読ませる。
-// 人が最初に読むもの（何をどう作ったか、判断、残った指摘、食い違い）を上に、記録を下に置く
+// 報告。報告役（.claude/agents/reporter.md）は成果物だけを読み、報告を文章で返す。
+// 報告は、報告役の定義の hook が .work/<ID>/report.md に原文のまま書く。
+// サブエージェントは報告をファイルに書けないため。返り値はスクリプトでは使わない
 phase("報告");
-const report = await agent(
-  [
-    `チケット ${id} の作業の報告を書く。あなたは報告役で、実装もレビューもしていない。`,
-    "",
-    "読むもの: チケット、`git log main..HEAD`、`git diff main...HEAD`、" +
-      `.work/${id}/ の ai-review.md、notes.md、drafts.md。`,
-    "HEAD で `just check` を1回流し、その結果を使う。ほかのファイルは書き換えない。drafts.md も書き換えない。",
-    "",
-    `.work/${id}/report.md を上書きで書く。読み手は、実装もレビューも見ていない作業者。報告だけで理解できるように書く。節は次の順。`,
-    "1. 「実装のサマリ」: チケットの「やること」を、どう実現したか。何を作り、どこに置き、どう振る舞うか",
-    "2. 「判断したこと」: 実装役やレビューへの対応で、チケットや設計書に書いていないことを選んだもの",
-    "3. 「残った指摘」: 直していない指摘（再レビューの後に残ったもの、却下したもの、範囲外にしたもの）",
-    "4. 「適合の食い違い」: 設計書と実装の食い違い",
-    "5. 「作業者が決めること」",
-    "6. 「チケットのメモの下書き」: tickets/README.md の「AI レビューとチケットのメモ」の項目と書き方のとおり。作業者が手を入れてからチケットに貼る",
-    "7. 「記録」: just check の結果と流したコミット、コミットの一覧とチェックポイント（`Checkpoint: " +
-      id +
-      "` の行）の有無、レビューごとの指摘の数と対応の内訳",
-    "",
-    "2〜4 は、1件ごとに見出しを立て、見出しは何の件かを簡潔に書く。本文には次を書く。",
-    "- 何が必要だったか、何が問題か。食い違いなら、設計書には何と書いてあり（変更前の記述なら変更前のもの）、実装はどうなっていて、どこが食い違うか",
-    "- どう対応したか、しなかったか。その理由と、直すならどうするかの見立て",
-    "- 出どころ: ai-review.md の何回目の指摘・質問・食い違いの何番か、notes.md のどの節か。原文は書き写さず、人が原文に当たれるようにする",
-    "記録から読み取れないことは推測で埋めず、読み取れないと書く。",
-  ].join("\n"),
-  { label: "報告", phase: "報告", schema: REPORT },
-);
-return report;
+await agent(`チケット: ${id}`, {
+  label: "報告",
+  phase: "報告",
+  agentType: "reporter",
+});
+return { report: `.work/${id}/report.md` };
