@@ -362,6 +362,47 @@ describe("既定値", () => {
   });
 });
 
+describe("列の定義", () => {
+  // 挿入のテストは値を入れるので、NULL を許す列や既定値を足しても気づけない。定義そのものを確かめる
+  it("NULL を許す列は users.bio だけ", async () => {
+    const { rows } = await client.query<{ col: string }>(
+      `select table_name || '.' || column_name as col from information_schema.columns
+       where table_schema = 'public' and is_nullable = 'YES' order by 1`,
+    );
+    expect(rows.map((r) => r.col)).toEqual(["users.bio"]);
+  });
+
+  it("既定値を持つ列は、作成日時、更新日時、セッションの最終利用日時だけ（期限には既定値を持たせない）", async () => {
+    const { rows } = await client.query<{ col: string; def: string }>(
+      `select table_name || '.' || column_name as col, column_default as def
+       from information_schema.columns
+       where table_schema = 'public' and column_default is not null order by 1`,
+    );
+    expect(rows).toEqual(
+      [
+        "articles.created_at",
+        "articles.updated_at",
+        "comments.created_at",
+        "comments.updated_at",
+        "favorites.created_at",
+        "follows.created_at",
+        "sessions.created_at",
+        "sessions.last_seen_at",
+        "users.created_at",
+        "users.updated_at",
+      ].map((col) => ({ col, def: "now()" })),
+    );
+  });
+
+  it("comments.id は integer（OpenAPI の Comment.id に合わせる）", async () => {
+    const { rows } = await client.query<{ type: string }>(
+      `select data_type as type from information_schema.columns
+       where table_schema = 'public' and table_name = 'comments' and column_name = 'id'`,
+    );
+    expect(rows).toEqual([{ type: "integer" }]);
+  });
+});
+
 describe("一覧の並びの索引", () => {
   // 降順の索引の NULLS の向きが ORDER BY ... DESC の既定と食い違うと、索引で並べ替えを省けない
   it.each([

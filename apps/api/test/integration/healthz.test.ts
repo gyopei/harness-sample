@@ -41,6 +41,19 @@ describe("GET /healthz", () => {
     expect(body).not.toMatch(/127\.0\.0\.1|secret|ECONNREFUSED/);
   });
 
+  it("呼ばれるたびに DB に問い合わせる（前の結果を使い回さない）", async () => {
+    let up = true;
+    const app = createApp({
+      pingDatabase: async () => {
+        if (!up) throw new Error("down");
+      },
+    });
+
+    expect((await app.request("/healthz")).status).toBe(200);
+    up = false;
+    expect((await app.request("/healthz")).status).toBe(503);
+  });
+
   it("GET のほかのメソッドは受け付けない", async () => {
     const database = open(databaseUrl);
     const app = createApp({ pingDatabase: database.ping });
