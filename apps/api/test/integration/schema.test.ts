@@ -361,3 +361,37 @@ describe("既定値", () => {
     expect(rows).toEqual([{ fresh: true }]);
   });
 });
+
+describe("一覧の並びの索引", () => {
+  // 降順の索引の NULLS の向きが ORDER BY ... DESC の既定と食い違うと、索引で並べ替えを省けない
+  it.each([
+    {
+      name: "記事の一覧（created_at DESC, id DESC）",
+      sql: "select id from articles order by created_at desc, id desc limit 20",
+      index: "articles_created_at_id_idx",
+    },
+    {
+      name: "著者の記事（author_id, created_at DESC）",
+      sql: "select id from articles where author_id = 1 order by created_at desc limit 20",
+      index: "articles_author_id_created_at_idx",
+    },
+    {
+      name: "記事のコメント（article_id, created_at DESC）",
+      sql: "select id from comments where article_id = 1 order by created_at desc",
+      index: "comments_article_id_created_at_idx",
+    },
+  ])("$name は、並べ替えをせずに索引で並べられる", async ({ sql, index }) => {
+    // 行がなくても索引を選ばせるため、ほかの手段を使わせない
+    await client.query("set enable_seqscan = off");
+    await client.query("set enable_sort = off");
+    await client.query("set enable_bitmapscan = off");
+
+    const { rows } = await client.query<{ "QUERY PLAN": string }>(
+      `explain ${sql}`,
+    );
+    const plan = rows.map((r) => r["QUERY PLAN"]).join("\n");
+
+    expect(plan).toMatch(new RegExp(`Index (Only )?Scan using ${index} `));
+    expect(plan).not.toMatch(/Sort/);
+  });
+});

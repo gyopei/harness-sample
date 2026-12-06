@@ -1,4 +1,4 @@
-// DB を使うテストの土台を確かめる仮のテスト。スキーマができたら（マイグレーション）、実際の結合テストに置き換える。
+// DB を使うテストの土台（test/support/db.ts）を確かめる。スキーマの制約は schema.test.ts で確かめる。
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   connect,

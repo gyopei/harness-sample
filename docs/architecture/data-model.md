@@ -75,7 +75,8 @@ erDiagram
 
 ## マイグレーション
 
-- スキーマは Drizzle ORM で TypeScript で定義し、drizzle-kit で SQL のマイグレーションファイルを作る。SQL はレビューしてからコミットする（[ADR-0005](../adr/0005-orm-and-migration.md)）。
+- スキーマは Drizzle ORM で TypeScript で定義し（`apps/api/src/shared/db/schema.ts`。列、型、制約、索引の正本）、drizzle-kit で SQL のマイグレーションファイルを作る（`just gen-migration`。出力は `apps/api/drizzle/`）。SQL はレビューしてからコミットする（[ADR-0005](../adr/0005-orm-and-migration.md)）。
+- ローカルの DB には `just migrate` で流す。制約（一意、削除の連鎖、CHECK）は、マイグレーションを流したデータベースで結合テストが確かめる。
 - Drizzle と drizzle-kit のバージョンは固定し、上げるときは API の結合テストで確かめる。
 - 破壊的な変更（列の削除や名前の変更など）の扱いは、[運用開始](deployment.md#環境の一覧)の前後で変える。
   - 運用開始まで: そのまま入れてよい。切り戻しでスキーマと api が合わなくなったら、stg の DB を作り直してシードを入れ直す。
@@ -85,90 +86,6 @@ erDiagram
 ## 実装までの決定事項
 
 実装の前に決めておくこと。実装したら、正本はコードとテストに移るので、この節からは消す。
-
-### テーブル定義
-
-#### users
-
-| 列 | 型 | NULL | 制約・既定値 | 備考 |
-|---|---|---|---|---|
-| id | bigint | × | identity | |
-| idp_subject | text | × | UNIQUE | IdP の ID トークンの `sub`。ユーザーを特定するキー |
-| username | text | × | UNIQUE | 大文字・小文字を区別する。作り方は [api の構造](api.md#業務のルール) |
-| email | text | × | | ID トークンの `email` の写し。ログインのたびに更新する。一意かどうかは IdP が保証する |
-| bio | text | ○ | | |
-| created_at / updated_at | timestamptz | × | `now()` | |
-
-#### sessions
-
-| 列 | 型 | NULL | 制約・既定値 | 備考 |
-|---|---|---|---|---|
-| id_hash | bytea | × | PK | セッションIDの SHA-256。ID そのものは保存しない（[認証と認可](../concepts/auth.md#方針)） |
-| user_id | bigint | × | FK users ON DELETE CASCADE。INDEX | ユーザーのセッションをまとめて削除するのに使う |
-| created_at | timestamptz | × | `now()` | |
-| last_seen_at | timestamptz | × | `now()` | 更新は1時間に1回まで。14日より前なら無効 |
-| expires_at | timestamptz | × | | 作成から7日後。INDEX（期限切れの行を定期的に削除する） |
-
-有効かどうかの条件: `expires_at > now() AND last_seen_at > now() - interval '14 days'`（[認証と認可](../concepts/auth.md#方針)）。
-
-#### login_attempts
-
-ログインを始めてから、IdP から戻ってくるまでの照合用の値（[認証と認可](../concepts/auth.md#セッション)）。
-
-| 列 | 型 | NULL | 制約・既定値 | 備考 |
-|---|---|---|---|---|
-| id_hash | bytea | × | PK | `__Host-login` の Cookie の ID（32バイトの乱数）の SHA-256 |
-| state / nonce / code_verifier | text | × | | OIDC の照合用の値 |
-| expires_at | timestamptz | × | | 作成から10分後。コールバックで使ったら行を消す。期限切れの行は定期的に削除する |
-
-#### follows
-
-| 列 | 型 | NULL | 制約 |
-|---|---|---|---|
-| follower_id | bigint | × | FK users ON DELETE CASCADE。PK（follower_id, followee_id） |
-| followee_id | bigint | × | FK users ON DELETE CASCADE。INDEX |
-| created_at | timestamptz | × | `now()` |
-
-CHECK（follower_id <> followee_id）で、自分自身のフォローを禁止する。
-
-#### articles
-
-| 列 | 型 | NULL | 制約 |
-|---|---|---|---|
-| id | bigint | × | identity |
-| slug | text | × | UNIQUE |
-| title / description / body | text | × | |
-| author_id | bigint | × | FK users ON DELETE CASCADE |
-| created_at / updated_at | timestamptz | × | `now()` |
-
-インデックス: `(created_at DESC, id DESC)`、`(author_id, created_at DESC)`
-
-#### tags / article_tags
-
-| テーブル | 列 | 制約 |
-|---|---|---|
-| tags | id bigint identity、name text | name UNIQUE |
-| article_tags | article_id、tag_id、position smallint | PK（article_id, tag_id）。article_id は ON DELETE CASCADE。INDEX（tag_id, article_id） |
-
-`position` は `tagList` の入力順を保つために使う（[OpenAPI](../../packages/api-contract/openapi.yml) の Article の `tagList`）。記事の作成・更新と、タグの付け替えは1つのトランザクションで行う。
-
-#### favorites
-
-| 列 | 型 | 制約 |
-|---|---|---|
-| user_id | bigint | FK users ON DELETE CASCADE。PK（user_id, article_id） |
-| article_id | bigint | FK articles ON DELETE CASCADE。INDEX |
-| created_at | timestamptz | `now()` |
-
-#### comments
-
-| 列 | 型 | NULL | 制約 |
-|---|---|---|---|
-| id | integer | × | identity（OpenAPI の `Comment.id` が integer のため） |
-| article_id | bigint | × | FK articles ON DELETE CASCADE。INDEX（article_id, created_at DESC） |
-| author_id | bigint | × | FK users ON DELETE CASCADE |
-| body | text | × | |
-| created_at / updated_at | timestamptz | × | `now()` |
 
 ### APIのフィールドとの対応
 
