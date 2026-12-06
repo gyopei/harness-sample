@@ -2,7 +2,7 @@
 id: T-0004
 title: Drizzle でスキーマとマイグレーションを作り、GET /healthz を返す
 type: api
-status: todo
+status: doing
 refs: []
 ---
 
