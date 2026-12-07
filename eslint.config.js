@@ -53,6 +53,22 @@ export default tseslint.config(
   },
   js.configs.recommended,
   tseslint.configs.recommended,
+  // Claude Code のワークフロー。実行するときに、これらの関数と値が与えられる
+  {
+    files: [".claude/workflows/*.js"],
+    languageOptions: {
+      globals: {
+        agent: "readonly",
+        parallel: "readonly",
+        pipeline: "readonly",
+        phase: "readonly",
+        log: "readonly",
+        args: "readonly",
+        budget: "readonly",
+        workflow: "readonly",
+      },
+    },
+  },
   {
     files: ["apps/api/**/*.ts"],
     plugins: { boundaries },

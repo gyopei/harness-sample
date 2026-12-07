@@ -54,9 +54,10 @@
 | [0021](0021-rollback-by-redeploy.md) | stg の切り戻しは、最後に合格したコミットをデプロイし直して行う | Accepted | 運用性 |
 | [0022](0022-just-as-single-entrypoint.md) | コマンドの入口を just にし、完了条件を `just check` にそろえる | Accepted | 保守性 |
 | [0023](0023-tickets-as-stand-in-for-external-tracker.md) | チケットは外部のタスク管理ツールの代わりとして tickets/ に置き、差し替えられるようにする | Accepted（一部を ADR-0024 で変更し、ADR-0026 で元に戻した） | 保守性 |
-| [0024](0024-local-ai-review-before-human-review.md) | 人のレビューの前に、ローカルで AI レビューを通し、報告の原文をチケットに残す | Accepted（一部を ADR-0026 で変更） | 保守性、セキュリティ |
+| [0024](0024-local-ai-review-before-human-review.md) | 人のレビューの前に、ローカルで AI レビューを通し、報告の原文をチケットに残す | Accepted（一部を ADR-0026、ADR-0027 で変更） | 保守性、セキュリティ |
 | [0025](0025-orval-for-zod-and-fetch-client.md) | OpenAPI からの生成は Orval にそろえ、Zod のスキーマと web の fetch のクライアントを出す | Accepted | 保守性、機能適合性 |
 | [0026](0026-keep-ai-review-records-local.md) | AI レビューの記録と作業者とのやり取りは、共有のチケットではなく、作業者のローカルに置く | Accepted | 保守性、セキュリティ |
+| [0027](0027-ticket-implement-workflow.md) | チケットの実装から AI レビューまでを Claude Code のワークフローで回し、チェックポイントのレビューをやめる | Accepted | 保守性 |
 
 ## 新しいADRの作り方
 
