@@ -2,7 +2,7 @@
 id: T-0036
 title: 場面が来たときにエージェントが自分で読むスキルを、pstack からかみくだいて入れる
 type: harness
-status: review
+status: done
 refs: []
 ---
 
