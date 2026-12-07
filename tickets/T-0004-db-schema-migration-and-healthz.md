@@ -43,3 +43,26 @@ refs: []
 `blocked` にした（2026-12-07）。T-0032 の通しの走りを終えた。T-0032 のマージを待ち、main の上に載せ直す。
 
 `doing` に戻した（2026-12-07）。T-0032 が main に入ったので、main の上に載せ直した。
+
+### AI レビュー
+
+- 範囲外で見つけた作業: 起票なし。T-0006、T-0007、T-0008 のメモに書き足した（just dev の形、アダプターの配線の E2E、モジュールの境界）。トランザクションスクリプト層から DB のパッケージへの直接の依存は T-0030 のメモにまとめた。DB の接続と問い合わせのタイムアウト（`apps/api/src/db/client.ts` の `pg.Pool` に上限がない。Lambda のタイムアウトに合わせて決めるので「やらないこと」にかかる）は下書きのまま
+- 実装中に足した観点
+  - スキーマとマイグレーションのずれで `just check` が落ちる（`apps/api/test/integration/migrations.test.ts`）
+  - DB を要素 db（`apps/api/src/db/`）に移し、HTTP層から DB の接続に行けた穴を層の lint で塞いだ（ADR-0029）
+  - 存在しない行を外部キーで参照できない、NULL を許す列と既定値、comments.id の型、一覧の並びの索引で並べ替えを省けること、`/healthz` の 503 と応答に原因を出さないこと、設定の検証
+- 気づいたが手を付けなかった観点
+  - `apps/api/src/adapters/node.ts` の配線を通るテストはない（T-0007 の E2E で守る想定）
+  - 一覧の並び以外の索引5つは、消してもテストが落ちない
+  - SQL やスナップショットを手で書き換えたことは、ずれの検出で捕まえられない（必要になるまで待つ）
+  - `just dev` の起動は手で確かめただけ
+- 判断したこと
+  - `/healthz` は失敗時に 503 `{"status":"unavailable"}` を返し、原因は出さない。`/api` の外に置き、OpenAPI には載せない
+  - 設計書の `DESC` は PostgreSQL の意味とし、降順の索引に `NULLS FIRST` を明記する（data-model.md の「一覧クエリの方針」）
+  - id は `GENERATED ALWAYS`。`article_tags.tag_id` は ON DELETE NO ACTION（タグは消さない）
+  - 設定は `DATABASE_URL` と `PORT` だけ。IdP の設定は認証のチケットで足す。空の `PORT=` は起動を失敗させる
+- 適合の食い違い（人が判断する）
+  - docs/architecture/deployment.md「local / ci」は「web の開発サーバーも `just dev` から起動する」。justfile の `dev` は api だけ（web はまだない。T-0006 で、Compose の起動とマイグレーションを流してから web と api を並列に起動する形にする。T-0006 のメモに書いた）
+  - docs/concepts/operations.md「実装までの決定事項」は IdP の設定も含めるとしている。`apps/api/src/shared/config.ts` は `DATABASE_URL` と `PORT` だけ
+- 見ていない範囲
+  - `apps/api/drizzle/meta/` のスナップショット（生成物）と pnpm-lock.yaml
