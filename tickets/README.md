@@ -101,7 +101,7 @@ AI レビューの約束は [AGENTS.md の「AI レビュー」](../AGENTS.md#ai
 
 ```mermaid
 stateDiagram-v2
-  [*] --> proposed: エージェントが起こす
+  [*] --> proposed: 作業者の指示でエージェントが起こす
   [*] --> todo: 人が起こす
   proposed --> todo: 人が受け入れる
   todo --> doing
