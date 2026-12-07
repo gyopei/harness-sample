@@ -2,7 +2,7 @@
 id: T-0004
 title: Drizzle でスキーマとマイグレーションを作り、GET /healthz を返す
 type: api
-status: blocked
+status: doing
 refs: []
 ---
 
@@ -41,3 +41,5 @@ refs: []
 前提: T-0001, T-0002
 
 `blocked` にした（2026-12-07）。T-0032 の通しの走りを終えた。T-0032 のマージを待ち、main の上に載せ直す。
+
+`doing` に戻した（2026-12-07）。T-0032 が main に入ったので、main の上に載せ直した。
