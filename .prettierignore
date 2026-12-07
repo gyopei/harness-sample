@@ -5,3 +5,5 @@ spec/
 pnpm-lock.yaml
 # OpenAPI から生成したもの。生成し直したときの差分を、生成の道具の出力のままにするため
 packages/api-contract/src/generated/
+# drizzle-kit が生成したマイグレーション（just gen-migration）。生成の道具の出力のまま残すため
+apps/api/drizzle/

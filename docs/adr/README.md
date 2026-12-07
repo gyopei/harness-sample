@@ -47,7 +47,7 @@
 | [0014](0014-authentication-with-cognito.md) | 認証は Cognito（OIDC）に任せ、API がサーバー側セッションを HttpOnly Cookie で発行する | Accepted（一部を変更） | セキュリティ |
 | [0015](0015-lambda-ipv6-egress.md) | VPC の中の Lambda は、IPv6 で Cognito に接続する | Accepted | 運用性 |
 | [0016](0016-docs-structure-by-concern.md) | 設計書は arc42 の章立てではなく、関心事ごとの木構造で持つ | Accepted | 保守性 |
-| [0017](0017-transaction-script-with-pure-domain.md) | 業務ロジックはトランザクションスクリプトで書き、業務のルールは純粋なドメイン関数に集める | Accepted | 保守性 |
+| [0017](0017-transaction-script-with-pure-domain.md) | 業務ロジックはトランザクションスクリプトで書き、業務のルールは純粋なドメイン関数に集める | Accepted（一部を ADR-0029 で変更） | 保守性 |
 | [0018](0018-contract-first-openapi.md) | API 契約は OpenAPI を先に書き、検証のスキーマはそこから生成する | Accepted | 機能適合性、保守性 |
 | [0019](0019-generated-types-and-hand-written-client.md) | OpenAPI からは型と Zod のスキーマだけを生成し、web の API の呼び出しは手で書く | Superseded by ADR-0025 | 保守性、機能適合性 |
 | [0020](0020-function-url-oac.md) | Lambda の関数 URL は、CloudFront の OAC からだけ呼べるようにする | Accepted | セキュリティ、運用性 |
@@ -59,6 +59,7 @@
 | [0026](0026-keep-ai-review-records-local.md) | AI レビューの記録と作業者とのやり取りは、共有のチケットではなく、作業者のローカルに置く | Accepted | 保守性、セキュリティ |
 | [0027](0027-ticket-implement-workflow.md) | チケットの実装から AI レビューまでを Claude Code のワークフローで回し、チェックポイントのレビューをやめる | Accepted | 保守性 |
 | [0028](0028-address-worker-review-workflow.md) | 作業者のローカルのレビューの指摘を、ファイルに書いてワークフローで対応させ、却下せずに仕分ける | Accepted | 保守性 |
+| [0029](0029-db-as-separate-element.md) | DB のスキーマ、接続、マイグレーションを、機能のモジュールの外の要素 db に置き、リポジトリ層とアダプターからだけ使う | Accepted | 保守性、セキュリティ |
 
 ## 新しいADRの作り方
 

@@ -6,7 +6,7 @@
 
 | 環境 | 目的 | 構成 | データ |
 |---|---|---|---|
-| local | 開発、テスト | Docker Compose（PostgreSQL、模擬の OIDC サーバー）＋ pnpm dev（web、api） | シードデータ（[テストと品質ゲート](../concepts/testing.md)） |
+| local | 開発、テスト | Docker Compose（PostgreSQL、模擬の OIDC サーバー）＋ ホストで動かす web と api（`just dev`） | シードデータ（[テストと品質ゲート](../concepts/testing.md)） |
 | ci | PRごとの検証 | GitHub Actions 上で Compose の全サービスを起動 | テストのたびに作り直す |
 | stg | 動かして確かめる | AWS（[ADR-0007](../adr/0007-aws-hosting.md)） | シードデータ。運用開始日: 未定 |
 
@@ -114,7 +114,7 @@ flowchart LR
 
 ### local / ci
 
-- web と api は `pnpm dev` で動かす。
+- web の開発サーバーも `just dev` から起動する（api は起動できる。`just migrate` でマイグレーションを流してから）。
 - mock-oauth2-server のログイン画面で入力したユーザー名が、そのまま `sub` になる。事前にユーザーを登録しなくてよい。
 - Compose の `full` プロファイルでは、api のコンテナと、ビルド済みの web を配信するコンテナも起動する。
 - シードデータは api のスクリプト（`apps/api/seed/`）で投入する。

@@ -18,6 +18,7 @@ const layerFiles = {
   "transaction-script": "modules/sample/transaction-scripts/script.ts",
   domain: "modules/sample/domain/rule.ts",
   repository: "modules/sample/repositories/repository.ts",
+  db: "db/schema.ts",
   shared: "shared/config.ts",
 } as const;
 type Layer = keyof typeof layerFiles;
@@ -29,16 +30,18 @@ const layerOf: Record<Layer, string> = {
   "transaction-script": "transaction-script",
   domain: "domain",
   repository: "repository",
+  db: "db",
   shared: "shared",
 };
 
-// 図の矢印（と、アダプターから組み立てへの依存）。同じ層の中の依存は許す
+// 図の矢印（と、アダプターから組み立て、DB への依存）。同じ層の中の依存は許す
 const arrows: Record<string, string[]> = {
-  adapter: ["http", "shared"],
+  adapter: ["http", "db", "shared"],
   http: ["transaction-script", "shared"],
   "transaction-script": ["domain", "repository", "shared"],
   domain: [],
-  repository: [],
+  repository: ["db"],
+  db: [],
   shared: [],
 };
 
@@ -90,6 +93,21 @@ describe("層の依存の向き", () => {
     const messages = await lint(
       "apps/api/src/modules/sample/domain/rule.ts",
       `import "../../../http/app.ts";\n`,
+    );
+
+    expect(messages).toEqual([
+      expect.objectContaining({
+        ruleId: "boundaries/dependencies",
+        line: 1,
+        severity: 2,
+      }),
+    ]);
+  });
+
+  it("apps/api/src の中でも、HTTP層から DB の接続（src/db）への import で落ちる", async () => {
+    const messages = await lint(
+      "apps/api/src/http/app.ts",
+      `import "../db/client.ts";\n`,
     );
 
     expect(messages).toEqual([
@@ -184,7 +202,14 @@ describe("外部のパッケージへの依存", () => {
     },
   );
 
-  it.each(["adapter", "http", "module-http", "repository", "shared"] as const)(
+  it.each([
+    "adapter",
+    "http",
+    "module-http",
+    "repository",
+    "db",
+    "shared",
+  ] as const)(
     "%s から外部のパッケージと Node.js の組み込みへの import は通る",
     async (from) => {
       const messages = await lint(

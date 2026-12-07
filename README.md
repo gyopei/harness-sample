@@ -26,13 +26,16 @@
 ```sh
 just install   # 依存を入れる
 just up        # PostgreSQL と模擬の IdP（mock-oauth2-server）を Compose で起動する
+just migrate   # DB にマイグレーションを流す
+just dev       # api の開発サーバーを起動する（http://localhost:3000/healthz）
 just check     # 完了条件（整形、lint、型、テスト）
 just down      # 止める
 ```
 
 - Compose を起動せずに `just check` を流すと、DB を使うテストが `just up` を促すメッセージで落ちる。
-- PostgreSQL は `localhost:5432`、mock-oauth2-server は `localhost:8080` で待ち受ける。テストの接続先は `DATABASE_URL` で変えられる。
+- PostgreSQL は `localhost:5432`、mock-oauth2-server は `localhost:8080` で待ち受ける。テスト、`just migrate`、`just dev` の接続先は `DATABASE_URL` で変えられる。api の待ち受けのポートは `PORT` で変えられる。
+- スキーマを変えたら、`just gen-migration` で SQL のマイグレーションを作り、読んでからコミットする（[マイグレーション](docs/architecture/data-model.md#マイグレーション)）。
 
 ## 状態
 
-2026-12-03 時点: 基本設計（ドラフト）。ハーネス（`just check`: 整形、lint（api の層の依存の向きを含む）、型、OpenAPI を読み込めるかのテスト、DB を使うテスト）と、api の骨組みがある。`just check` の前に `just up` で Compose を起動しておく。アプリの機能の実装はまだない。ADRの状態は [ADR の索引](docs/adr/README.md) を参照。
+2026-12-06 時点: 基本設計（ドラフト）。ハーネス（`just check`: 整形、lint（api の層の依存の向きを含む）、型、OpenAPI を読み込めるかのテスト、DB を使うテスト）と、api の骨組み（DB のスキーマとマイグレーション、`GET /healthz`）がある。`just check` の前に `just up` で Compose を起動しておく。アプリの機能の実装はまだない。ADRの状態は [ADR の索引](docs/adr/README.md) を参照。

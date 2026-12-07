@@ -16,6 +16,21 @@ up:
 down:
     docker compose down
 
+# ローカルの DB の接続先。環境変数 DATABASE_URL で差し替えられる。既定は compose.yaml の PostgreSQL
+database_url := env("DATABASE_URL", "postgres://conduit:conduit@localhost:5432/conduit")
+
+# api の開発サーバー（Node.js のアダプター）を起動する。ファイルを変えると再起動する（先に just up と just migrate）
+dev:
+    DATABASE_URL={{quote(database_url)}} node --watch apps/api/src/adapters/node.ts
+
+# DB にマイグレーションを流す（流し済みのものは飛ばす）
+migrate:
+    DATABASE_URL={{quote(database_url)}} node apps/api/src/adapters/node-migrate.ts
+
+# スキーマ（apps/api/src/db/schema.ts）から SQL のマイグレーションを生成する（apps/api/drizzle に足す）。生成した SQL は読んでからコミットする
+gen-migration *args:
+    cd apps/api && pnpm exec drizzle-kit generate {{args}}
+
 # OpenAPI から型と Zod のスキーマを生成する（packages/api-contract/src/generated を書き換える）
 gen:
     node packages/api-contract/scripts/generate.ts

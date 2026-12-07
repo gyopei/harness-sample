@@ -19,18 +19,21 @@ const apiLayers = [
   { type: "domain", pattern: "src/modules/*/domain" },
   // リポジトリ層
   { type: "repository", pattern: "src/modules/*/repositories" },
+  // db: テーブルの定義（スキーマ）、DB への接続、マイグレーションを流す関数
+  { type: "db", pattern: "src/db" },
   // shared: 設定、共通の部品
   { type: "shared", pattern: "src/shared" },
 ];
 
-// 層から層への依存で、許すもの（図の矢印。アダプターは組み立てと設定を使う）。
+// 層から層への依存で、許すもの（図の矢印。アダプターは組み立てと設定を使い、DB の接続を作って渡す）。
 // 同じ層の中の依存は、すべての層で許す
 const apiArrows = {
-  adapter: ["http", "shared"],
+  adapter: ["http", "db", "shared"],
   http: ["transaction-script", "shared"],
   "transaction-script": ["domain", "repository", "shared"],
   domain: [],
-  repository: [],
+  repository: ["db"],
+  db: [],
   shared: [],
 };
 
@@ -101,6 +104,7 @@ export default tseslint.config(
                     "http",
                     "transaction-script",
                     "repository",
+                    "db",
                     "shared",
                   ],
                 },
