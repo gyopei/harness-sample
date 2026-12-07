@@ -2,7 +2,7 @@
 // 制約の置き場所は docs/architecture/data-model.md#制約の置き場所
 import type pg from "pg";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { migrateDatabase } from "../../src/shared/db/migrate.ts";
+import { migrateDatabase } from "../../src/db/migrate.ts";
 import {
   connect,
   createTestDatabase,

@@ -5,7 +5,7 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 import pg from "pg";
 
 const migrationsFolder = fileURLToPath(
-  new URL("../../../drizzle", import.meta.url),
+  new URL("../../drizzle", import.meta.url),
 );
 
 export async function migrateDatabase(url: string): Promise<void> {

@@ -27,7 +27,7 @@ dev:
 migrate:
     DATABASE_URL={{quote(database_url)}} node apps/api/src/adapters/node-migrate.ts
 
-# スキーマ（apps/api/src/shared/db/schema.ts）から SQL のマイグレーションを生成する（apps/api/drizzle に足す）。生成した SQL は読んでからコミットする
+# スキーマ（apps/api/src/db/schema.ts）から SQL のマイグレーションを生成する（apps/api/drizzle に足す）。生成した SQL は読んでからコミットする
 gen-migration *args:
     cd apps/api && pnpm exec drizzle-kit generate {{args}}
 

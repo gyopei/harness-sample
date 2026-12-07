@@ -2,7 +2,7 @@
 import { serve } from "@hono/node-server";
 import { createApp } from "../http/app.ts";
 import { loadConfig } from "../shared/config.ts";
-import { createDatabase } from "../shared/db/client.ts";
+import { createDatabase } from "../db/client.ts";
 
 const config = loadConfig();
 const database = createDatabase(config.databaseUrl);
