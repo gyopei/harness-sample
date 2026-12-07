@@ -2,7 +2,7 @@
 id: T-0034
 title: ワークフローと AI レビューが作業者に出す文脈を、作業の実態に見合う量に減らす
 type: harness
-status: proposed
+status: doing
 refs: []
 ---
 
