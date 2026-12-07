@@ -2,7 +2,7 @@
 id: T-0035
 title: エージェントがいつも守る出力の約束と心構えを、pstack からかみくだいて入れる
 type: harness
-status: doing
+status: review
 refs: []
 ---
 
