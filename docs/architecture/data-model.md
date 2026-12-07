@@ -73,6 +73,8 @@ erDiagram
 - 件数（articlesCount）は別のクエリで数える。
 - `favoritesCount` を articles の列に持つ（非正規化）ことは、一覧が遅いと分かってから検討する。
 
+設計書で書く `DESC` は、PostgreSQL の意味（NULL を先頭に並べる。`NULLS FIRST`）とする。Drizzle の `.desc()` は `NULLS LAST` の索引を作り、`ORDER BY ... DESC` と並びが合わずに並べ替えを省けないので、降順の索引には `NULLS FIRST` を明記する。
+
 ## マイグレーション
 
 - スキーマは Drizzle ORM で TypeScript で定義し（`apps/api/src/db/schema.ts`。列、型、制約、索引の正本）、drizzle-kit で SQL のマイグレーションファイルを作る（`just gen-migration`。出力は `apps/api/drizzle/`）。SQL はレビューしてからコミットする（[ADR-0005](../adr/0005-orm-and-migration.md)）。スキーマを変えてマイグレーションを生成し忘れると、`just check` が落ちる（`apps/api/test/integration/migrations.test.ts`）。
