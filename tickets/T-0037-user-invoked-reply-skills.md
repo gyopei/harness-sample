@@ -2,7 +2,7 @@
 id: T-0037
 title: 作業者が呼んで返事の形を変えるスキルを、pstack からかみくだいて入れる
 type: harness
-status: review
+status: done
 refs: []
 ---
 
