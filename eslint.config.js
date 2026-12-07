@@ -52,6 +52,8 @@ export default tseslint.config(
       "**/node_modules/",
       // 層の lint のテストが使う。わざと違反を含む
       "apps/api/test/fixtures/",
+      // 作業者のローカルの記録と、取ってきた上流。リポジトリに入らない
+      ".work/",
     ],
   },
   js.configs.recommended,
