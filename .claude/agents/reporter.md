@@ -1,6 +1,6 @@
 ---
 name: reporter
-description: チケットの作業の結果を、作業者のために要約する（編集はしない）。ワークフロー ticket-implement の最後の段で使う。実装もレビューもしていない立場で、成果物だけを読む。
+description: チケットの作業の結果を、作業者のために要約する（編集はしない）。ワークフロー ticket-implement と ticket-address-review の最後の段で使う。実装もレビューもしていない立場で、成果物だけを読む。
 tools: Read, Grep, Glob, Bash
 model: inherit
 # 報告の原文を、作業中のチケットのローカルのディレクトリ（.work/T-NNNN/report.md、git の管理外）に上書きする（AGENTS.md の「AI レビュー」）

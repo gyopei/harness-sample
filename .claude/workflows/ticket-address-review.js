@@ -91,7 +91,7 @@ const prepared = await agent(
     "1. `git rev-parse --abbrev-ref HEAD` のブランチ名の先頭から、チケットの ID（T- と4桁の数字）を取る",
     "2. tickets/ にあるそのチケットのファイルの frontmatter が `status: doing` である",
     "3. `git status --porcelain` が空（未コミットの変更がない）",
-    "4. .work/<ID>/worker-review.md の `## ` で始まる見出しのうち、.work/<ID>/notes.md に「## <その見出し> の作業者の指摘への対応」の節がないものが1つ以上ある。それらを、書かれた順に sections に入れる（`## ` は除く）",
+    "4. .work/<ID>/worker-review.md の `## ` で始まる見出しのうち、.work/<ID>/notes.md に「## <その見出し> の作業者の指摘への対応」の節がないものが1つ以上ある。それらを、書かれた順に sections に入れる（`## ` は除く）。worker-review.md に同じ見出しが2つ以上あれば、対応済みかを見分けられないので、ok: false で返す",
     "5. `just install` が成功する",
     "6. `just up` が成功する",
     "7. `git rev-parse HEAD` を base に入れる",
