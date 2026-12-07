@@ -2,6 +2,7 @@
 
 - 状態: Accepted
 - 日付: 2026-12-06
+- 一部を [ADR-0030](0030-one-session-instead-of-workflows.md) で変更: 「チケットの実装から AI レビューと報告までを、ワークフローで回す」と報告役の決定。メインのセッション1つで進め、レビュー役をそこから呼ぶ。ワークフローと報告役は消した
 - [ADR-0024](0024-local-ai-review-before-human-review.md) の「人のレビューの前に、AI のレビュー役に2回レビューさせる」「チェックポイントの承認はレビュー役が行い」と、「範囲外は `proposed`、完了条件との食い違いは `blocked` にする」を変える
 
 ## 背景
@@ -21,7 +22,7 @@ Claude Code のワークフローは、段の順番と分岐をスクリプト�
 
 ## 決定
 
-- チケットの実装から AI レビューと報告までを、ワークフロー（[.claude/workflows/ticket-implement.js](../../.claude/workflows/ticket-implement.js)）で回す。段は、準備、実装、レビュー、仕分けて直す、再レビュー（直したものがあるときだけ、1回まで）、仕分け（直さない）、報告。各段は新しいコンテキストのエージェントにし、段から段へは、作業ブランチのコミットと `.work/<チケットの ID>/` のファイルで受け渡す。プロンプトには、チケットの ID のほかに、前の段の説明を入れない。
+- チケットの実装から AI レビューと報告までを、ワークフロー（`.claude/workflows/ticket-implement.js`）で回す。段は、準備、実装、レビュー、仕分けて直す、再レビュー（直したものがあるときだけ、1回まで）、仕分け（直さない）、報告。各段は新しいコンテキストのエージェントにし、段から段へは、作業ブランチのコミットと `.work/<チケットの ID>/` のファイルで受け渡す。プロンプトには、チケットの ID のほかに、前の段の説明を入れない。
 - チェックポイントのレビューをやめる。テストを先に書き、落ちることを確かめてコミットすることは、実装役への指示にとどめ、ワークフローでは確かめない。チェックポイントのコミットには `Checkpoint: <チケットの ID>` の行を付け、レビュー役が自分で探して、そこからのテストの差分を見る。テストが完了条件を確かめているか、どんな誤った実装が通ってしまうかも、実装の後のレビューで見る。手で回すときも同じにする。
 - レビュー役は、構造化した出力を使わず、文章で返す。報告を記録する hook は、レビュー役の終わり方から報告を取り出すので、構造化した出力にすると記録できない。スクリプトの分岐は、指摘を仕分けた実装役の構造化した返り値（`just check` が通った、通らなかった、完了条件と食い違う、直した数）で行う。
 - `just check` が通ったかの記録は、仕組みにしない。実装役の返り値で分岐し、最後に報告役が HEAD で1回流して、その結果を報告に書く。実装役の申告が偽りでも、push の後の CI で分かる。関係のないテストを書き換えて通したことは、人のレビューで見る。
@@ -49,5 +50,5 @@ Claude Code のワークフローは、段の順番と分岐をスクリプト�
 
 - 作業の流れ、レビュー役の呼び方、指摘の仕分け、ワークフローの入口（[AGENTS.md](../../AGENTS.md)）。
 - 範囲外の作業と、完了条件と食い違うときの扱い（[tickets/README.md](../../tickets/README.md)）。
-- レビュー役と報告役の定義（[.claude/agents/reviewer.md](../../.claude/agents/reviewer.md)、[.claude/agents/reporter.md](../../.claude/agents/reporter.md)）と、両方の報告を記録する hook（[.claude/hooks/record-review.mjs](../../.claude/hooks/record-review.mjs)）。
-- ワークフローのスクリプト（[.claude/workflows/ticket-implement.js](../../.claude/workflows/ticket-implement.js)）と、そこで使う関数を ESLint に宣言する設定（`eslint.config.js`）。
+- レビュー役と報告役の定義（[.claude/agents/reviewer.md](../../.claude/agents/reviewer.md)、`.claude/agents/reporter.md`）と、両方の報告を記録する hook（[.claude/hooks/record-review.mjs](../../.claude/hooks/record-review.mjs)）。
+- ワークフローのスクリプト（`.claude/workflows/ticket-implement.js`）と、そこで使う関数を ESLint に宣言する設定（`eslint.config.js`）。

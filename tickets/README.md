@@ -110,6 +110,11 @@ stateDiagram-v2
   doing --> review: 検査の完了条件と just check が通り、AI レビューの指摘を仕分けた
   review --> doing: レビューで差し戻し
   review --> done: 人がマージする
+  proposed --> dropped: 人が取り下げる
+  todo --> dropped: 人が取り下げる
+  doing --> dropped: 人が取り下げる
+  blocked --> dropped: 人が取り下げる
+  review --> dropped: 人が取り下げる
 ```
 
 | 状態 | 意味 | 変えてよい人 |
@@ -120,6 +125,7 @@ stateDiagram-v2
 | `blocked` | 進められない。理由をメモに書く | エージェント、人 |
 | `review` | 検査の完了条件と `just check` が通り、AI レビューの指摘を仕分け、人のレビュー待ち | エージェント、人 |
 | `done` | 完了。ファイルは消さずに残す | 人 |
+| `dropped` | 取り下げた。理由と、目的を引き継ぐチケットがあればその ID をメモに書く。ファイルは消さずに残す | 人 |
 
 ## 誰が何を変えるか
 
