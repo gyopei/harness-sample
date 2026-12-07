@@ -57,9 +57,10 @@
 | [0024](0024-local-ai-review-before-human-review.md) | 人のレビューの前に、ローカルで AI レビューを通し、報告の原文をチケットに残す | Accepted（一部を ADR-0026、ADR-0027 で変更） | 保守性、セキュリティ |
 | [0025](0025-orval-for-zod-and-fetch-client.md) | OpenAPI からの生成は Orval にそろえ、Zod のスキーマと web の fetch のクライアントを出す | Accepted | 保守性、機能適合性 |
 | [0026](0026-keep-ai-review-records-local.md) | AI レビューの記録と作業者とのやり取りは、共有のチケットではなく、作業者のローカルに置く | Accepted | 保守性、セキュリティ |
-| [0027](0027-ticket-implement-workflow.md) | チケットの実装から AI レビューまでを Claude Code のワークフローで回し、チェックポイントのレビューをやめる | Accepted | 保守性 |
-| [0028](0028-address-worker-review-workflow.md) | 作業者のローカルのレビューの指摘を、ファイルに書いてワークフローで対応させ、却下せずに仕分ける | Accepted | 保守性 |
+| [0027](0027-ticket-implement-workflow.md) | チケットの実装から AI レビューまでを Claude Code のワークフローで回し、チェックポイントのレビューをやめる | Accepted（一部を ADR-0030 で変更） | 保守性 |
+| [0028](0028-address-worker-review-workflow.md) | 作業者のローカルのレビューの指摘を、ファイルに書いてワークフローで対応させ、却下せずに仕分ける | Accepted（一部を ADR-0030 で変更） | 保守性 |
 | [0029](0029-db-as-separate-element.md) | DB のスキーマ、接続、マイグレーションを、機能のモジュールの外の要素 db に置き、リポジトリ層とアダプターからだけ使う | Accepted | 保守性、セキュリティ |
+| [0030](0030-one-session-instead-of-workflows.md) | 作業の流れをワークフローの段に分けず、1つのセッションで進める | Accepted | 保守性 |
 
 ## 新しいADRの作り方
 

@@ -40,7 +40,7 @@ RealWorld（Conduit）を題材にした、ハーネスエンジニアリング�
 - チケットにない作業を見つけたら、手を付けずに、`.work/<チケットの ID>/drafts.md` に `proposed` のチケットの下書きを置く。チケットを起こすのは、作業者の指示があったとき。
 - 完了の定義とコミットの書き方は [作業の約束](CONTRIBUTING.md)。
 
-Claude Code では、1〜6 をメインのセッションで進め、4 と 5 でレビュー役を呼ぶ（[レビュー役の呼び方](#レビュー役の呼び方)）。共有の場（チケットの状態、チケットの起票、push、PR）には、作業者の指示があったときに書く。ワークフロー [`/ticket-implement`](.claude/workflows/ticket-implement.js) と [`/ticket-address-review`](.claude/workflows/ticket-address-review.js) は、PJ が成熟するまで使わない。段ごとにエージェントを替えると、受け渡しの文と作業者が読む量が増えたため。
+Claude Code では、1〜6 をメインのセッションで進め、4 と 5 でレビュー役を呼ぶ（[レビュー役の呼び方](#レビュー役の呼び方)）。共有の場（チケットの状態、チケットの起票、push、PR）には、作業者の指示があったときに書く。ワークフロー [`/ticket-implement`](.claude/workflows/ticket-implement.js) と [`/ticket-address-review`](.claude/workflows/ticket-address-review.js) は、PJ が成熟するまで使わない（[ADR-0030](docs/adr/0030-one-session-instead-of-workflows.md)）。
 
 ## AI レビュー
 
