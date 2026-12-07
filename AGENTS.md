@@ -8,6 +8,16 @@ RealWorld（Conduit）を題材にした、ハーネスエンジニアリング�
 
 - `just check` が通ること。通るまで完了と報告しない。
 
+## いつも守ること
+
+次の場面では、そのスキルを読んでから進める。
+
+- 作業者に返事を書くとき: `reply`
+- 日本語の文（返事、文書、チケット、コミットのメッセージ、PR）を書くとき: `writing-japanese`
+- するかどうかを聞かれたとき、範囲を足すよう誘われたとき、案を見せられたとき: `candid-judgment`
+- 作業を終えたと言う前: `prove-it-works`
+- 何かを足す、作り直す、書き直すとき: `subtract-before-you-add`
+
 ## コマンド
 
 - 必ず `just` から実行する。一覧は `just --list`。
@@ -30,7 +40,7 @@ RealWorld（Conduit）を題材にした、ハーネスエンジニアリング�
 - チケットにない作業を見つけたら、手を付けずに、`.work/<チケットの ID>/drafts.md` に `proposed` のチケットの下書きを置く。チケットを起こすのは、作業者の指示があったとき。
 - 完了の定義とコミットの書き方は [作業の約束](CONTRIBUTING.md)。
 
-Claude Code では、2〜4 をワークフロー [`/ticket-implement`](.claude/workflows/ticket-implement.js) で、5 の対応をワークフロー [`/ticket-address-review`](.claude/workflows/ticket-address-review.js) で回せる。1 と 6 は、ワークフローの外で、作業者の指示で行う。ワークフローは共有の場（チケットの状態、チケットの起票、push、PR）に書かない。段の中身と止める条件は、スクリプトに書いてある。
+Claude Code では、1〜6 をメインのセッションで進め、4 と 5 でレビュー役を呼ぶ（[レビュー役の呼び方](#レビュー役の呼び方)）。共有の場（チケットの状態、チケットの起票、push、PR）には、作業者の指示があったときに書く。ワークフロー [`/ticket-implement`](.claude/workflows/ticket-implement.js) と [`/ticket-address-review`](.claude/workflows/ticket-address-review.js) は、PJ が成熟するまで使わない。段ごとにエージェントを替えると、受け渡しの文と作業者が読む量が増えたため。
 
 ## AI レビュー
 
