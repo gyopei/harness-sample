@@ -37,7 +37,7 @@ flowchart TB
 
 「守り方」が lint のものは、CI の静的検査で止める（[テストと品質ゲート](../concepts/testing.md)）。レビューのものは、機械では判定できないので、人のレビューで見る。
 
-理由は [ADR-0017](../adr/0017-transaction-script-with-pure-domain.md)。
+理由は [ADR-0017](../adr/0017-transaction-script-with-pure-domain.md) と [ADR-0029](../adr/0029-db-as-separate-element.md)。
 
 ## 組み立て方
 
