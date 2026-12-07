@@ -114,6 +114,7 @@ stateDiagram-v2
   todo --> dropped: 人が取り下げる
   doing --> dropped: 人が取り下げる
   blocked --> dropped: 人が取り下げる
+  review --> dropped: 人が取り下げる
 ```
 
 | 状態 | 意味 | 変えてよい人 |
