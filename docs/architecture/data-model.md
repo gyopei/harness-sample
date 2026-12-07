@@ -75,7 +75,7 @@ erDiagram
 
 ## マイグレーション
 
-- スキーマは Drizzle ORM で TypeScript で定義し（`apps/api/src/db/schema.ts`。列、型、制約、索引の正本）、drizzle-kit で SQL のマイグレーションファイルを作る（`just gen-migration`。出力は `apps/api/drizzle/`）。SQL はレビューしてからコミットする（[ADR-0005](../adr/0005-orm-and-migration.md)）。
+- スキーマは Drizzle ORM で TypeScript で定義し（`apps/api/src/db/schema.ts`。列、型、制約、索引の正本）、drizzle-kit で SQL のマイグレーションファイルを作る（`just gen-migration`。出力は `apps/api/drizzle/`）。SQL はレビューしてからコミットする（[ADR-0005](../adr/0005-orm-and-migration.md)）。スキーマを変えてマイグレーションを生成し忘れると、`just check` が落ちる（`apps/api/test/integration/migrations.test.ts`）。
 - ローカルの DB には `just migrate` で流す。制約（一意、削除の連鎖、CHECK）は、マイグレーションを流したデータベースで結合テストが確かめる。
 - Drizzle と drizzle-kit のバージョンは固定し、上げるときは API の結合テストで確かめる。
 - 破壊的な変更（列の削除や名前の変更など）の扱いは、[運用開始](deployment.md#環境の一覧)の前後で変える。
