@@ -2,7 +2,7 @@
 id: T-0038
 title: ハーネスを手入れするスキルを、pstack からかみくだいて入れる
 type: harness
-status: proposed
+status: doing
 refs: []
 ---
 
