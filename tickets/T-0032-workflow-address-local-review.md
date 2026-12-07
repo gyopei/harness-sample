@@ -2,7 +2,7 @@
 id: T-0032
 title: 作業者のローカルのレビューの指摘への対応を、Claude Code のワークフローで定型化する
 type: harness
-status: review
+status: done
 refs: []
 ---
 
