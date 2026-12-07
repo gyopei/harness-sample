@@ -1,26 +1,17 @@
-// レビュー役（.claude/agents/reviewer.md）と報告役（.claude/agents/reporter.md）の frontmatter の Stop の hook。
+// レビュー役（.claude/agents/reviewer.md）の frontmatter の Stop の hook。
 // エージェントの報告の原文を、作業中のチケットのローカルのディレクトリ（.work/T-NNNN/、git の管理外）に残す。
 // 報告をほかのエージェントに書き写させず、機械で取り出すため（AGENTS.md の「AI レビュー」）。
-// 引数: <エージェントの種類> <ファイル名> <append | overwrite>。
-//   append: 時刻とエージェントの ID を見出しにして、原文を囲んで追記する（レビュー役）
-//   overwrite: 原文をそのまま書き、末尾にエージェントの ID を添える（報告役）
+// 引数: <エージェントの種類> <ファイル名>。時刻とエージェントの ID を見出しにして、原文を囲んで追記する。
 // 失敗しても作業は止めず、警告を出す（黙って捨てない）。
 import { execFileSync } from "node:child_process";
-import {
-  readFileSync,
-  appendFileSync,
-  writeFileSync,
-  existsSync,
-  mkdirSync,
-} from "node:fs";
+import { readFileSync, appendFileSync, existsSync, mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
 import { setTimeout as sleep } from "node:timers/promises";
 
 const LOCAL_DIR = ".work";
-const [AGENT = "reviewer", RECORD = "ai-review.md", MODE = "append"] =
-  process.argv.slice(2);
+const [AGENT = "reviewer", RECORD = "ai-review.md"] = process.argv.slice(2);
 
 function warn(message) {
   process.stdout.write(
@@ -73,7 +64,7 @@ function fence(text) {
 const input = JSON.parse(readFileSync(0, "utf8"));
 // エージェントの定義の中でだけ登録しているが、念のため、ほかのエージェントと分かるときは何もしない
 if (input.agent_type && input.agent_type !== AGENT) process.exit(0);
-if (!["append", "overwrite"].includes(MODE) || RECORD.includes("/")) {
+if (RECORD.includes("/")) {
   warn(`引数が正しくない（${process.argv.slice(2).join(" ")}）`);
 }
 
@@ -113,24 +104,20 @@ const meta = [
 
 try {
   mkdirSync(dir, { recursive: true });
-  if (MODE === "overwrite") {
-    writeFileSync(recordPath, `${report.trimEnd()}\n\n---\n\n${meta}\n`);
-  } else {
-    const current = existsSync(recordPath)
-      ? readFileSync(recordPath, "utf8")
-      : "";
-    const f = fence(report);
-    const entry = [
-      current ? "\n" : `# ${id} の AI レビューの記録\n\n`,
-      `## ${new Date().toISOString()}\n\n`,
-      `${meta}\n`,
-      `\n${f}markdown\n${report.trimEnd()}\n${f}\n`,
-    ].join("");
-    appendFileSync(
-      recordPath,
-      (current && !current.endsWith("\n") ? "\n" : "") + entry,
-    );
-  }
+  const current = existsSync(recordPath)
+    ? readFileSync(recordPath, "utf8")
+    : "";
+  const f = fence(report);
+  const entry = [
+    current ? "\n" : `# ${id} の AI レビューの記録\n\n`,
+    `## ${new Date().toISOString()}\n\n`,
+    `${meta}\n`,
+    `\n${f}markdown\n${report.trimEnd()}\n${f}\n`,
+  ].join("");
+  appendFileSync(
+    recordPath,
+    (current && !current.endsWith("\n") ? "\n" : "") + entry,
+  );
 } catch (error) {
   warn(`報告を ${recordPath} に書けなかった（${error.message}）`);
 }

@@ -9,7 +9,7 @@ hooks:
   Stop:
     - hooks:
         - type: command
-          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/record-review.mjs" reviewer ai-review.md append
+          command: node "$CLAUDE_PROJECT_DIR/.claude/hooks/record-review.mjs" reviewer ai-review.md
           timeout: 30
 ---
 
