@@ -92,7 +92,12 @@ if (!prepared?.ok)
   return stop("準備", {
     reason: prepared?.reason ?? "準備の段が結果を返さなかった",
   });
+// ID はプロンプトと .work/ のパスにそのまま入るので、形をスクリプトで確かめる
 const id = prepared.ticket;
+if (!/^T-\d{4}$/.test(id))
+  return stop("準備", {
+    reason: `準備の段が返したチケットの ID が T-NNNN の形でない: ${JSON.stringify(id)}`,
+  });
 const local = LOCAL_ONLY.replaceAll("{id}", id);
 
 // 実装
