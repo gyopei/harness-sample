@@ -123,7 +123,10 @@ export default tseslint.config(
     },
   },
   {
-    files: ["apps/web/**/*.{ts,tsx}"],
+    files: [
+      "apps/web/src/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}",
+      "apps/web/test/fixtures/*/src/**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}",
+    ],
     plugins: { boundaries },
     settings: {
       "boundaries/elements": webBlocks,
@@ -155,9 +158,10 @@ export default tseslint.config(
       "no-restricted-syntax": [
         "error",
         ...[
-          "JSXAttribute[name.name='dangerouslySetInnerHTML']",
-          "Property[key.name='dangerouslySetInnerHTML']",
-          "Property[key.value='dangerouslySetInnerHTML']",
+          "JSXIdentifier[name='dangerouslySetInnerHTML']",
+          "Identifier[name='dangerouslySetInnerHTML']",
+          "Literal[value='dangerouslySetInnerHTML']",
+          "TemplateElement[value.cooked='dangerouslySetInnerHTML']",
         ].map((selector) => ({
           selector,
           message: "HTML の文字列を差し込まない。XSS の入り口になる",

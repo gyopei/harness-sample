@@ -113,6 +113,18 @@ describe("ブロックの依存の向き", () => {
     ).toBe(false);
   });
 
+  it.each(["js", "jsx", "mjs", "cjs", "mts", "cts"])(
+    "拡張子が .%s のファイルでも、components から api/client への import で落ちる",
+    async (ext) => {
+      const messages = await lint(
+        `${fixtureSrc}/components/component.${ext}`,
+        `import "../api/client/client.ts";\n`,
+      );
+
+      expect(ruleIds(messages)).toEqual(["boundaries/dependencies"]);
+    },
+  );
+
   it.each(["apps/web/src/misc.ts", "apps/web/src/api/misc.ts"])(
     "apps/web/src の中で、どのブロックにも入らないファイル（%s）は落ちる",
     async (file) => {
@@ -137,7 +149,33 @@ describe("dangerouslySetInnerHTML", () => {
       name: "文字列のキーで書いたオブジェクト",
       code: `export const props = { "dangerouslySetInnerHTML": { __html: "" } };\n`,
     },
+    {
+      name: "テンプレートリテラルの計算キー",
+      code: "export const C = () => <div {...{ [`dangerouslySetInnerHTML`]: { __html: '' } }} />;\n",
+    },
+    {
+      name: "オブジェクトのメンバーへの代入",
+      code: `const p: Record<string, unknown> = {};\np.dangerouslySetInnerHTML = { __html: "" };\nexport const C = () => <div {...p} />;\n`,
+    },
   ];
+
+  it.each([
+    {
+      ext: "jsx",
+      code: `export const C = () => <div dangerouslySetInnerHTML={{ __html: "" }} />;\n`,
+    },
+    ...["js", "mjs", "cjs", "mts", "cts"].map((ext) => ({
+      ext,
+      code: `export const props = { dangerouslySetInnerHTML: { __html: "" } };\n`,
+    })),
+  ])("拡張子が .$ext のファイルでも落ちる", async ({ ext, code }) => {
+    const messages = await lint(
+      `${fixtureSrc}/components/component.${ext}`,
+      code,
+    );
+
+    expect(ruleIds(messages)).toEqual(["no-restricted-syntax"]);
+  });
 
   it.each(blocks)("%s で JSX の属性に書くと落ちる", async (block) => {
     const messages = await lint(
