@@ -2,7 +2,7 @@
 id: T-0006
 title: apps/web の骨組みを作り、ブロックの依存の向きと dangerouslySetInnerHTML を lint で検査する
 type: harness
-status: todo
+status: doing
 refs: [QS-03]
 ---
 
