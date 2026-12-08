@@ -9,7 +9,6 @@ export default defineConfig({
     },
   },
   test: {
-    // E2E は Playwright で流す（just e2e）
     exclude: [...configDefaults.exclude, "e2e/**"],
   },
 });

@@ -32,7 +32,6 @@ services:
       timeout: 3s
       retries: 30
 
-  # full プロファイル（just e2e）: E2E のために api と web もコンテナで動かす。api はホストの作業ツリーを依存ごと読んで起動する
   api:
     profiles: [full]
     image: node:26.14.0-alpine
@@ -52,7 +51,6 @@ services:
       timeout: 3s
       retries: 30
 
-  # ビルドした web（apps/web/dist）を配信する。stg の CloudFront と同じ振り分けにする
   web:
     profiles: [full]
     image: nginx:1.30.8-alpine

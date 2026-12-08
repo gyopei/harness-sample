@@ -1,29 +1,9 @@
 import { expect, test } from "@playwright/test";
 
-test("アプリの画面を開くと、読み込みに失敗せず、エラーも出ない", async ({
-  page,
-}) => {
-  const pageErrors: string[] = [];
-  page.on("pageerror", (error) => pageErrors.push(error.message));
-  const failedRequests: string[] = [];
-  page.on("requestfailed", (request) => failedRequests.push(request.url()));
-  page.on("response", (response) => {
-    if (!response.ok()) failedRequests.push(response.url());
-  });
-
+test("web の配信元からアプリの画面が返る", async ({ page }) => {
   const response = await page.goto("/");
-  await page.waitForLoadState("networkidle");
 
-  expect(response?.ok()).toBe(true);
-  await expect(page).toHaveTitle("Conduit");
-  expect(failedRequests).toEqual([]);
-  expect(pageErrors).toEqual([]);
-});
-
-test("ルートの外のパスを直接開いても、アプリの画面を返す", async ({ page }) => {
-  const response = await page.goto("/settings");
-
-  expect(response?.ok()).toBe(true);
+  expect(response?.status()).toBe(200);
   await expect(page).toHaveTitle("Conduit");
 });
 

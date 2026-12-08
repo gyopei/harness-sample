@@ -6,7 +6,7 @@
 
 | 環境 | 目的 | 構成 | データ |
 |---|---|---|---|
-| local | 開発、テスト | Docker Compose（PostgreSQL、模擬の OIDC サーバー）＋ ホストで動かす web と api（`just dev`） | シードデータ（[テストと品質ゲート](../concepts/testing.md)） |
+| local | 開発、テスト | Docker Compose（PostgreSQL、模擬の OIDC サーバー。E2E では api と web も）＋ ホストで動かす web と api（`just dev`） | シードデータ（[テストと品質ゲート](../concepts/testing.md)） |
 | ci | PRごとの検証 | GitHub Actions 上で Compose の全サービスを起動 | テストのたびに作り直す |
 | stg | 動かして確かめる | AWS（[ADR-0007](../adr/0007-aws-hosting.md)） | シードデータ。運用開始日: 未定 |
 
@@ -24,16 +24,21 @@ flowchart LR
     subgraph compose[Docker Compose]
       pg[(PostgreSQL)]
       idp[mock-oauth2-server]
+      subgraph full[full プロファイル（E2E）]
+        webc["web<br/>nginx でビルドした web を配信"]
+        apic["api<br/>Node.js のアダプター"]
+      end
     end
   end
   web -- "/api をプロキシ" --> api --> pg
   api -- "OIDC（トークンの交換）" --> idp
+  webc -- "/healthz を転送" --> apic --> pg
 ```
 
 - 開発中は web と api をホストで動かし、PostgreSQL と mock-oauth2-server だけを Compose で動かす（再読み込みを速くするため）。
 - 開発中は Vite の proxy で `/api` を api に転送する。AWS と同じく同一オリジンになるので、CORSの設定はしない。
 - ログインは、Compose の mock-oauth2-server（模擬の OIDC サーバー）で行う。
-- `just check` は、ローカルでも CI でも、Compose の PostgreSQL と mock-oauth2-server を使って APIテスト（Vitest）を流す。そのあと、ビルドした web と api もコンテナで起動し、E2Eを流す。web のコンテナは、`/healthz` を api に転送する（[ADR-0009](../adr/0009-local-environment.md)、[ADR-0011](../adr/0011-api-test-with-vitest.md)）。
+- `just check` は、ローカルでも CI でも、Compose の PostgreSQL と mock-oauth2-server を使って APIテスト（Vitest）を流す。そのあと、Compose の `full` プロファイルで web と api もコンテナで起動し、E2Eを流す。web はビルドしたものを配信し、`/healthz` を api に転送する。api はビルドせず、作業ツリーのソースをそのまま動かす（[ADR-0009](../adr/0009-local-environment.md)、[ADR-0011](../adr/0011-api-test-with-vitest.md)）。
 
 ## stg（AWS）
 

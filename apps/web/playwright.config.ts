@@ -1,9 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// 送り先は、Compose の full プロファイルで起動する web のコンテナ（just e2e が起動する）
 export default defineConfig({
   testDir: "./e2e",
-  // テストどうしが同じ api と DB を使うので、1つずつ流す
   fullyParallel: false,
   workers: 1,
   forbidOnly: !!process.env.CI,
