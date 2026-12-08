@@ -33,7 +33,7 @@ flowchart LR
 - 開発中は web と api をホストで動かし、PostgreSQL と mock-oauth2-server だけを Compose で動かす（再読み込みを速くするため）。
 - 開発中は Vite の proxy で `/api` を api に転送する。AWS と同じく同一オリジンになるので、CORSの設定はしない。
 - ログインは、Compose の mock-oauth2-server（模擬の OIDC サーバー）で行う。
-- `just check` は、ローカルでも CI でも、Compose の PostgreSQL と mock-oauth2-server を使って APIテスト（Vitest）を流す。そのあと、ビルドした web と api もコンテナで起動し、E2Eを流す。web のコンテナは、stg の CloudFront と同じく `/api/*` と `/healthz` を api に転送する（[ADR-0009](../adr/0009-local-environment.md)、[ADR-0011](../adr/0011-api-test-with-vitest.md)）。
+- `just check` は、ローカルでも CI でも、Compose の PostgreSQL と mock-oauth2-server を使って APIテスト（Vitest）を流す。そのあと、ビルドした web と api もコンテナで起動し、E2Eを流す。web のコンテナは、`/healthz` を api に転送する（[ADR-0009](../adr/0009-local-environment.md)、[ADR-0011](../adr/0011-api-test-with-vitest.md)）。
 
 ## stg（AWS）
 
