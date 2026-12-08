@@ -1,14 +1,32 @@
 import { Hono } from "hono";
+import { requestId } from "hono/request-id";
+import type { Logger } from "pino";
+import type { authenticateSession } from "../modules/auth/transaction-scripts/authenticate-session.ts";
+import type { AppEnv } from "./env.ts";
+import { csrf } from "./middleware/csrf.ts";
+import { errorHandler } from "./middleware/error-handler.ts";
+import { requestLogger } from "./middleware/logger.ts";
+import { session } from "./middleware/session.ts";
 
 /** アプリが外から受け取るもの。DB などの実体は、動かす場所ごとのアダプター（src/adapters）が作って渡す。 */
 export interface AppDependencies {
   /** DB に問い合わせられるかを確かめる。できなければ例外を投げる。 */
   pingDatabase: () => Promise<void>;
+  /** リポジトリの関数に渡す DB のクライアント */
+  db: Parameters<typeof authenticateSession>[0];
+  /** 自分のオリジン。更新系のリクエストの Origin ヘッダーと照合する。 */
+  appOrigin: string;
+  logger: Logger;
 }
 
 /** アプリを組み立てる。動かす場所（Node.js、Lambda）には依存しない。 */
-export function createApp(deps: AppDependencies): Hono {
-  const app = new Hono();
+export function createApp(deps: AppDependencies): Hono<AppEnv> {
+  const app = new Hono<AppEnv>();
+
+  app.use(requestId({ headerName: "" }));
+  app.use(requestLogger(deps.logger));
+  app.use("/api/*", csrf(deps.appOrigin), session(deps.db));
+  app.onError(errorHandler(deps.logger));
 
   app.get("/healthz", async (c) => {
     try {

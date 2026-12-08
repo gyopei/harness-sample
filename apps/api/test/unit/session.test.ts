@@ -24,14 +24,17 @@ describe("isSessionActive", () => {
   });
 
   it("有効期限ちょうどなら無効", () => {
-    expect(isSessionActive({ expiresAt: now, lastSeenAt: ago(hour) }, now)).toBe(
-      false,
-    );
+    expect(
+      isSessionActive({ expiresAt: now, lastSeenAt: ago(hour) }, now),
+    ).toBe(false);
   });
 
   it("14日以上使われていなければ、有効期限の前でも無効", () => {
     expect(
-      isSessionActive({ expiresAt: later(day), lastSeenAt: ago(14 * day) }, now),
+      isSessionActive(
+        { expiresAt: later(day), lastSeenAt: ago(14 * day) },
+        now,
+      ),
     ).toBe(false);
   });
 

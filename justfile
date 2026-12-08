@@ -28,7 +28,7 @@ dev: up migrate
     #!/usr/bin/env bash
     set -euo pipefail
     trap 'kill 0' EXIT
-    DATABASE_URL={{quote(database_url)}} PORT={{quote(api_port)}} node --watch apps/api/src/adapters/node.ts &
+    DATABASE_URL={{quote(database_url)}} PORT={{quote(api_port)}} APP_ORIGIN=http://localhost:5173 node --watch apps/api/src/adapters/node.ts &
     API_ORIGIN=http://localhost:{{api_port}} pnpm --filter @conduit/web exec vite &
     wait -n
 

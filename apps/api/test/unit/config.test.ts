@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loadConfig } from "../../src/shared/config.ts";
+import { loadConfig, loadMigrationConfig } from "../../src/shared/config.ts";
 
 const databaseUrl = "postgres://conduit:conduit@localhost:5432/conduit";
 const appOrigin = "http://localhost:4173";
@@ -21,8 +21,9 @@ describe("loadConfig", () => {
   it.each(["DATABASE_URL", "APP_ORIGIN"])(
     "%s がなければ、変数の名前を示して失敗する",
     (name) => {
-      const { [name as keyof typeof env]: _, ...rest } = env;
-      expect(() => loadConfig(rest)).toThrow(new RegExp(name));
+      expect(() => loadConfig({ ...env, [name]: undefined })).toThrow(
+        new RegExp(name),
+      );
     },
   );
 
@@ -41,11 +42,14 @@ describe("loadConfig", () => {
     "http://localhost:4173/",
     "http://localhost:4173/app",
     "ftp://localhost",
-  ])("APP_ORIGIN がオリジン（スキーム、ホスト、ポートだけ）でなければ失敗する（%j）", (value) => {
-    expect(() => loadConfig({ ...env, APP_ORIGIN: value })).toThrow(
-      /APP_ORIGIN/,
-    );
-  });
+  ])(
+    "APP_ORIGIN がオリジン（スキーム、ホスト、ポートだけ）でなければ失敗する（%j）",
+    (value) => {
+      expect(() => loadConfig({ ...env, APP_ORIGIN: value })).toThrow(
+        /APP_ORIGIN/,
+      );
+    },
+  );
 
   it.each(["0", "65536", "abc", "3000.5"])(
     "PORT がポート番号でなければ失敗する（%j）",
@@ -65,5 +69,17 @@ describe("loadConfig", () => {
         message: expect.not.stringMatching(/hunter2/),
       }),
     );
+  });
+});
+
+describe("loadMigrationConfig", () => {
+  it("DATABASE_URL だけを読み、api だけが使う変数（APP_ORIGIN）は求めない", () => {
+    expect(loadMigrationConfig({ DATABASE_URL: databaseUrl })).toEqual({
+      databaseUrl,
+    });
+  });
+
+  it("DATABASE_URL がなければ、変数の名前を示して失敗する", () => {
+    expect(() => loadMigrationConfig({})).toThrow(/DATABASE_URL/);
   });
 });

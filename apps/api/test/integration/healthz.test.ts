@@ -1,5 +1,6 @@
+import { pino } from "pino";
 import { afterEach, describe, expect, it } from "vitest";
-import { createApp } from "../../src/http/app.ts";
+import { createApp as createAppWith } from "../../src/http/app.ts";
 import { createDatabase, type Database } from "../../src/db/client.ts";
 import { databaseUrl } from "../support/db.ts";
 
@@ -9,6 +10,15 @@ function open(url: string): Database {
   const database = createDatabase(url);
   opened.push(database);
   return database;
+}
+
+function createApp(deps: { pingDatabase: () => Promise<void> }) {
+  return createAppWith({
+    ...deps,
+    db: open(databaseUrl).db,
+    appOrigin: "http://localhost:4173",
+    logger: pino({ level: "silent" }),
+  });
 }
 
 afterEach(async () => {

@@ -95,8 +95,6 @@ stateDiagram-v2
 
 ### セッション
 
-- セッションIDは、推測できない32バイトの乱数にする。ハッシュは SHA-256。
-- 認証のたびに最終アクセス日時を更新する（書き込みは1時間に1回まで）。
 - ログインのたびに新しいIDを発行する（セッション固定攻撃への対策）。
 - 期限切れのセッションの行は、定期的に消す。
 - Cookie は `__Host-session=<id>; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=604800`。
@@ -106,5 +104,5 @@ stateDiagram-v2
 
 ### CSRF 対策
 
-- 自分のオリジンは、ローカルでは環境変数で、AWS では CloudFront Function が付ける `X-Forwarded-Host` で決める（独自ドメインを使わないため。[ADR-0007](../adr/0007-aws-hosting.md)）。
+- AWS では、自分のオリジンを CloudFront Function が付ける `X-Forwarded-Host` で決める（独自ドメインを使わないため。[ADR-0007](../adr/0007-aws-hosting.md)）。
 - Lambda の関数 URL は IAM 認証にし、CloudFront の OAC が署名したリクエストだけを受け付ける。署名のない直接の呼び出しは、Lambda が起動する前に AWS が拒否する。そのため SPA は、POST と PUT で本文の SHA-256 を `x-amz-content-sha256` ヘッダーで送る（[ADR-0020](../adr/0020-function-url-oac.md)）。

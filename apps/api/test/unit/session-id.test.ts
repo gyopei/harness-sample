@@ -24,9 +24,7 @@ describe("hashSessionId", () => {
   it("セッションIDの SHA-256 を返す", () => {
     const id = generateSessionId();
 
-    expect(hashSessionId(id)).toEqual(
-      createHash("sha256").update(id).digest(),
-    );
+    expect(hashSessionId(id)).toEqual(createHash("sha256").update(id).digest());
   });
 
   it("同じIDからは同じハッシュを、違うIDからは違うハッシュを返す", () => {

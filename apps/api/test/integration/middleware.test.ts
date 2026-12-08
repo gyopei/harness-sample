@@ -209,7 +209,10 @@ describe("CSRF", () => {
 
     const res = await app.request(
       "/api/required",
-      withSession(sessionId, { method: "POST", headers: { origin: appOrigin } }),
+      withSession(sessionId, {
+        method: "POST",
+        headers: { origin: appOrigin },
+      }),
     );
 
     expect(res.status).toBe(200);
@@ -225,7 +228,9 @@ describe("エラー", () => {
 
     expect(res.status).toBe(500);
     const body = await res.text();
-    expect(JSON.parse(body)).toEqual({ errors: { server: ["internal error"] } });
+    expect(JSON.parse(body)).toEqual({
+      errors: { server: ["internal error"] },
+    });
     expect(body).not.toMatch(/unexpected detail/);
     const errorLine = logLines.find((line) => line.level === 50);
     expect(errorLine).toMatchObject({
@@ -253,6 +258,18 @@ describe("ログ", () => {
         userId: user.id,
       }),
     ]);
+  });
+
+  it("requestId は、リクエストの X-Request-Id ではなく、api が作った値を使う", async () => {
+    const app = createTestApp();
+
+    await app.request("/api/optional", {
+      headers: { "x-request-id": "forged-request-id" },
+    });
+
+    const [line] = logLines.filter((l) => l.msg === "request");
+    expect(line!.requestId).toEqual(expect.any(String));
+    expect(line!.requestId).not.toBe("forged-request-id");
   });
 
   it("Cookie、セッションID、本文をログに出さない", async () => {

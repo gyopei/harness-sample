@@ -12,7 +12,10 @@ describe("toErrorResponse", () => {
   it("入力の誤りは 422 にし、項目ごとのメッセージを返す", () => {
     expect(
       toErrorResponse(
-        new ValidationError({ title: ["can't be blank"], body: ["is too long"] }),
+        new ValidationError({
+          title: ["can't be blank"],
+          body: ["is too long"],
+        }),
       ),
     ).toEqual({
       status: 422,

@@ -69,9 +69,9 @@ describe("parseInput", () => {
       description: ["can't be blank"],
       body: ["can't be blank"],
     });
-    expect(
-      errorsOf(() => parseInput(user, { user: { bio: "  " } })),
-    ).toEqual({ bio: ["can't be blank"] });
+    expect(errorsOf(() => parseInput(user, { user: { bio: "  " } }))).toEqual({
+      bio: ["can't be blank"],
+    });
   });
 
   it("空白だけのタグ名は、キーを tagList にして can't be blank にする", () => {
@@ -96,7 +96,11 @@ describe("parseInput", () => {
   it("最大の長さは、1行の項目では空白を除いたあとの長さで判定する", () => {
     expect(
       parseInput(article, {
-        article: { title: `  ${"a".repeat(10)}  `, description: "d", body: "b" },
+        article: {
+          title: `  ${"a".repeat(10)}  `,
+          description: "d",
+          body: "b",
+        },
       }).article.title,
     ).toBe("a".repeat(10));
   });
