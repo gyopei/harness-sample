@@ -3,8 +3,8 @@ import { expect, test } from "@playwright/test";
 test("アプリの画面を開くと、読み込みに失敗せず、エラーも出ない", async ({
   page,
 }) => {
-  const pageErrors: Error[] = [];
-  page.on("pageerror", (error) => pageErrors.push(error));
+  const pageErrors: string[] = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
   const failedRequests: string[] = [];
   page.on("requestfailed", (request) => failedRequests.push(request.url()));
   page.on("response", (response) => {

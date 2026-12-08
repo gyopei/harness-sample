@@ -6,7 +6,7 @@
 | 単体テスト | Vitest | DB やブラウザを使わない純粋なロジック。api はドメイン関数が中心。web は、API のエラーの正規化、お気に入りとフォローのあとのキャッシュの書き換え、URL のクエリの検証 | 必須 |
 | API契約テスト | Vitest ＋ `app.request()` ＋ 実際の PostgreSQL | OpenAPI の契約（ステータス、応答の形、エラーの文言、認可、Cookie、CSRF）。すべての応答を OpenAPI のスキーマと照合する。OpenAPI のすべての操作に置く。Hurl から移植する（`apps/api/test/contract/`） | 必須・全件合格 |
 | API結合テスト | 同上 | SQL の振る舞い（集約、制約、カスケード、冪等性）（`apps/api/test/integration/`） | 必須 |
-| E2E | Playwright ＋ mock-oauth2-server | 画面を通した主要な流れ、SPA の約束事、XSS。API の応答を差し替える（`page.route()`）テストは、画面の部品の結合テストの役割を持つ | 必須・全件合格 |
+| E2E | Playwright ＋ mock-oauth2-server | 画面を通した主要な流れ、SPA の約束事、XSS。API の応答を差し替える（`page.route()`）テストは、画面の部品の結合テストの役割を持つ（`apps/web/e2e/`） | 必須・全件合格 |
 | スモーク | Vitest（`BASE_URL` で stg に送る） | デプロイ後の stg で、ログインせずに確かめられること（`/healthz`、読み取りの API、CloudFront の OAC を通る更新の操作、CSP のヘッダー） | デプロイのたび。失敗したら切り戻す |
 | ログインの確認 | Playwright | スモークに合格した stg で、Cognito を通したログイン | デプロイのたび。失敗しても切り戻さず、知らせる |
 

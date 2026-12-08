@@ -4,17 +4,18 @@ set shell := ["bash", "-cu"]
 default:
     @just --list
 
-# 依存を入れる（lockfile は書き換えない）
+# 依存と、E2E で使う Chromium を入れる（lockfile は書き換えない）。CI では Chromium が要る OS のパッケージも入れる
 install:
     pnpm install --frozen-lockfile
+    pnpm --filter @conduit/web exec playwright install {{ if env("CI", "") != "" { "--with-deps" } else { "" } }} chromium
 
 # ローカル環境（PostgreSQL と模擬の IdP）を起動し、使えるようになるまで待つ
 up:
     docker compose up -d --wait
 
-# ローカル環境を止める（データは残す）
+# ローカル環境を止める（データは残す）。E2E の api と web のコンテナも止める
 down:
-    docker compose down
+    docker compose --profile full down
 
 # ローカルの DB の接続先。環境変数 DATABASE_URL で差し替えられる。既定は compose.yaml の PostgreSQL
 database_url := env("DATABASE_URL", "postgres://conduit:conduit@localhost:5432/conduit")
@@ -59,9 +60,11 @@ lint:
 test *args:
     pnpm exec vitest run {{args}}
 
-# E2E（引数で絞り込み可: just e2e health）
-e2e *args:
+# E2E（引数で絞り込み可: just e2e health）。web をビルドし、Compose の full プロファイルで api と web のコンテナを起動し直してから流す
+e2e *args: migrate
+    pnpm --filter @conduit/web exec vite build
+    docker compose --profile full up -d --wait --force-recreate api web
     pnpm --filter @conduit/web exec playwright test {{args}}
 
 # 完了条件。これが通れば終わり（DB を使うテストがあるので、先に just up で起動しておく）
-check: lint test
+check: lint test e2e
