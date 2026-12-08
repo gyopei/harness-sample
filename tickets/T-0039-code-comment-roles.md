@@ -63,18 +63,13 @@ T-0005 の作業中に、作業者の指摘から起こした。
 
 - コメントからの参照は、更新し続ける設計書を指さず、ADR だけにした（作業者の判断）。設計書を参照すると、設計書を直すたびにコメントも見直すことになり、二重管理を生む。ADR は書き換えない記録なので、参照しても管理する範囲が増えない。「やること」は「設計書や ADR へのリンク」だが、それより狭めた。
 - ADR への参照は、遠回りに見える実装や定石から外れた実装にだけ付ける（作業者の判断）。残したのは、生成した Zod ではなく `openapi.yml` と照合すること（`apps/api/test/support/openapi.ts`）、ログイン済みの状態を DB に直接作ること（`apps/api/test/support/session.ts`）、AI レビューの記録を共有しないこと（`.gitignore`）の3つ。
-- ignore の設定とファイルで外す理由のコメントは、lint と整形の抑止の理由に含めて残した（`.prettierignore`、`.remarkignore`、`eslint.config.js` の `ignores`）。
+- ignore の設定とファイルで外す理由のコメントは、lint と整形の抑止の理由に含めて残した（`.prettierignore`、`.remarkignore`、`eslint.config.js` の `ignores`）。`node_modules/` や `dist/` のように名前から理由が分かるものには書かない（作業者の判断）。
 - 消すコメントのうち「消したり変えたりしてはいけない理由」を書いていたものは、同じ中身のテストがあることを確かめてから消した。名前で表せるものは名前を変えた（`toPointerToken`、`followRefs`、`nothingListening` など）。
 
 気づいたが手を付けなかった観点
 
 - sessions の2つの索引（`sessions_user_id_idx`、`sessions_expires_at_idx`）を置いた理由は、コードにも設計書にも残っていない。テストもない。使う処理がまだないので、その処理を書くチケット（T-0009 以降）で、ほかの索引と同じく索引で引けることを確かめるテストを足す。
 - ID を JavaScript の number で扱う前提（2^53 を超えない）は、`bigint(..., { mode: "number" })` に入っているだけで、テストも文書もない。
-
-作業者が決めきれなかった適合の食い違い
-
-- [コードのコメント](../docs/concepts/code-comments.md)の「書くもの」の5は、ignore の設定とファイルで外すときも理由を書く、としている。理由のない行が残っている: `eslint.config.js` の `spec/`、`**/dist/`、`**/node_modules/`、`.prettierignore` の `pnpm-lock.yaml`、`.remarkignore` の `spec/`。誰にでも分かるものを例外にするか、`.gitignore`（lint と整形ではない）も入るかは決めていない。
-- `.remarkignore` は ADR を「（ADR-0023）」と ID で書いていて、「書くもの」の2のパスで書く形と違う。
 
 見ていない範囲
 
