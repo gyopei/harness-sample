@@ -114,7 +114,6 @@ flowchart LR
 
 ### local / ci
 
-- web の開発サーバーも `just dev` から起動する（api は起動できる。`just migrate` でマイグレーションを流してから）。
 - mock-oauth2-server のログイン画面で入力したユーザー名が、そのまま `sub` になる。事前にユーザーを登録しなくてよい。
 - Compose の `full` プロファイルでは、api のコンテナと、ビルド済みの web を配信するコンテナも起動する。
 - シードデータは api のスクリプト（`apps/api/seed/`）で投入する。

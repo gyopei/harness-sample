@@ -19,9 +19,17 @@ down:
 # ローカルの DB の接続先。環境変数 DATABASE_URL で差し替えられる。既定は compose.yaml の PostgreSQL
 database_url := env("DATABASE_URL", "postgres://conduit:conduit@localhost:5432/conduit")
 
-# api の開発サーバー（Node.js のアダプター）を起動する。ファイルを変えると再起動する（先に just up と just migrate）
-dev:
-    DATABASE_URL={{quote(database_url)}} node --watch apps/api/src/adapters/node.ts
+# api の待ち受けのポート。環境変数 PORT で差し替えられる
+api_port := env("PORT", "3000")
+
+# Compose を起動してマイグレーションを流し、web と api の開発サーバーを並べて起動する。どちらもファイルを変えると反映する。片方が止まると両方止める
+dev: up migrate
+    #!/usr/bin/env bash
+    set -euo pipefail
+    trap 'kill 0' EXIT
+    DATABASE_URL={{quote(database_url)}} PORT={{quote(api_port)}} node --watch apps/api/src/adapters/node.ts &
+    API_ORIGIN=http://localhost:{{api_port}} pnpm --filter @conduit/web exec vite &
+    wait -n
 
 # DB にマイグレーションを流す（流し済みのものは飛ばす）
 migrate:
