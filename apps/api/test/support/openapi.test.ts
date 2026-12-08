@@ -35,7 +35,7 @@ describe("assertMatchesOpenApi", () => {
         { method: "GET", path: "/api/user" },
         json(200, { user: { ...user, bio: 1 } }),
       ),
-    ).rejects.toThrow(/bio/);
+    ).rejects.toThrow(/user\/bio/);
   });
 
   it("形式（format）が違う応答なら失敗する", async () => {
@@ -44,7 +44,7 @@ describe("assertMatchesOpenApi", () => {
         { method: "GET", path: "/api/user" },
         json(200, { user: { ...user, email: "not-an-email" } }),
       ),
-    ).rejects.toThrow(/email/);
+    ).rejects.toThrow(/user\/email/);
   });
 
   it("操作に書いていないステータスなら失敗する", async () => {

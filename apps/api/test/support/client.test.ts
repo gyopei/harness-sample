@@ -172,19 +172,37 @@ describe.each(targets)("テストのクライアント（$name）", ({ target })
 });
 
 describe("テストのクライアントが付けるヘッダー", () => {
-  // 受け取ったヘッダーを残し、OpenAPI どおりの GET /api/user の応答を返すアプリ
-  function createRecordingApp() {
+  // 受け取ったヘッダーを残し、respond の応答を返すアプリ。既定は OpenAPI どおりの GET /api/user と PUT /api/user の応答
+  function createRecordingApp(
+    respond: () => Response = () =>
+      Response.json({
+        user: { email: "alice@example.com", username: "alice", bio: null },
+      }),
+  ) {
     const received: Headers[] = [];
     const app = {
       request(_path: string, init?: RequestInit) {
         received.push(new Headers(init?.headers));
-        return Response.json({
-          user: { email: "alice@example.com", username: "alice", bio: null },
-        });
+        return respond();
       },
     };
     return { app, received };
   }
+
+  it("PUT と DELETE に Origin を付ける", async () => {
+    const { app, received } = createRecordingApp();
+    const request = createClient({ app, origin });
+    await request("/api/user", { method: "PUT" });
+
+    const deleted = createRecordingApp(
+      () => new Response(null, { status: 204 }),
+    );
+    const requestDelete = createClient({ app: deleted.app, origin });
+    await requestDelete("/api/articles/a-1", { method: "DELETE" });
+
+    expect(received[0]!.get("origin")).toBe(origin);
+    expect(deleted.received[0]!.get("origin")).toBe(origin);
+  });
 
   it("GET には Origin を付けない", async () => {
     const { app, received } = createRecordingApp();
