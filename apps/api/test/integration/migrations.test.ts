@@ -1,4 +1,3 @@
-// 生成し忘れの検出: docs/architecture/data-model.md#マイグレーション
 // drizzle-kit はスキーマとマイグレーションのスナップショット（drizzle/meta）を比べる。SQL を手で書き換えたことは見ない
 import { execFile } from "node:child_process";
 import { cp, mkdtemp, readdir, rm } from "node:fs/promises";

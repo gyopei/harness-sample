@@ -17,6 +17,7 @@ type Target =
       baseUrl: string;
     };
 
+/** テストのクライアントの送り先と、すべての呼び出しに付ける Cookie と Origin。 */
 export type ClientOptions = Target & {
   /** セッションの Cookie（__Host-session）に入れるID（session.ts の createSession） */
   sessionId?: string;

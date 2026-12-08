@@ -1,4 +1,3 @@
-// 設定の読み方と検証: docs/concepts/operations.md#設定とシークレット
 import { z } from "zod";
 
 const schema = z.object({

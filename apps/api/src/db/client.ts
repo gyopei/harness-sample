@@ -3,6 +3,7 @@ import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import pg from "pg";
 import * as schema from "./schema.ts";
 
+/** DB への接続。drizzle のクライアント（db）と、接続のプールを閉じる close を持つ。 */
 export interface Database {
   db: NodePgDatabase<typeof schema>;
   /** DB に問い合わせられるかを確かめる。できなければ例外を投げる。 */

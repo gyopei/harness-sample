@@ -1,4 +1,3 @@
-// GET /healthz の約束: docs/concepts/operations.md#ログと可観測性
 import { afterEach, describe, expect, it } from "vitest";
 import { createApp } from "../../src/http/app.ts";
 import { createDatabase, type Database } from "../../src/db/client.ts";

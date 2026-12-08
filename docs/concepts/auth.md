@@ -98,6 +98,7 @@ stateDiagram-v2
 - セッションIDは、推測できない32バイトの乱数にする。ハッシュは SHA-256。
 - 認証のたびに最終アクセス日時を更新する（書き込みは1時間に1回まで）。
 - ログインのたびに新しいIDを発行する（セッション固定攻撃への対策）。
+- 期限切れのセッションの行は、定期的に消す。
 - Cookie は `__Host-session=<id>; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=604800`。
 - ログアウト（`POST /api/auth/logout`）では、DB のセッションを削除して Cookie を失効させ、Cognito のログアウトの URL を返す。SPA はその URL に移り、Cognito 側のログインの状態も終わらせる。
 - ログインを始めてから IdP から戻るまでの照合値（`state`、`nonce`、PKCE の `code_verifier`）は DB に保存する。ブラウザには、それを引くためのランダムなIDだけを、`__Host-login` の Cookie（`SameSite=Lax`、10分）で渡す。コールバックで使った行は消し、期限切れの行は定期的に消す。

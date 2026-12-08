@@ -1,9 +1,7 @@
-# ローカルと CI の環境: docs/architecture/deployment.md#local--ci
 name: conduit
 
 services:
   postgres:
-    # 版は stg の Aurora にそろえる: docs/architecture/deployment.md#stg
     image: postgres:17.12-alpine
     environment:
       POSTGRES_USER: conduit

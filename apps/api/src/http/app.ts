@@ -6,11 +6,10 @@ export interface AppDependencies {
   pingDatabase: () => Promise<void>;
 }
 
-/** アプリを組み立てる。動かす場所（Node.js、Lambda）には依存しない（docs/architecture/api.md#組み立て方）。 */
+/** アプリを組み立てる。動かす場所（Node.js、Lambda）には依存しない（docs/adr/0004-api-framework.md）。 */
 export function createApp(deps: AppDependencies): Hono {
   const app = new Hono();
 
-  // GET /healthz の約束: docs/concepts/operations.md#ログと可観測性
   app.get("/healthz", async (c) => {
     try {
       await deps.pingDatabase();

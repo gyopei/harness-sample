@@ -41,7 +41,6 @@ function createStubApp(): Hono {
       .where(
         and(
           eq(sessions.idHash, hashSessionId(id)),
-          // 有効なセッションの条件: docs/concepts/auth.md#方針
           gt(sessions.expiresAt, sql`now()`),
           gt(sessions.lastSeenAt, sql`now() - interval '14 days'`),
         ),

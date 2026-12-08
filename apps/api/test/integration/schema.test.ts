@@ -1,4 +1,3 @@
-// 制約の置き場所: docs/architecture/data-model.md#制約の置き場所
 import type pg from "pg";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { migrateDatabase } from "../../src/db/migrate.ts";
@@ -400,7 +399,6 @@ describe("列の定義", () => {
 });
 
 describe("一覧の並びの索引", () => {
-  // 降順の索引の NULLS FIRST: docs/architecture/data-model.md#一覧クエリの方針
   it.each([
     {
       name: "記事の一覧（created_at DESC, id DESC）",

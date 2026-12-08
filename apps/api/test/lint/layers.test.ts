@@ -1,4 +1,4 @@
-// 層の依存の向き: docs/architecture/api.md#層
+// 層の分け方: docs/adr/0017-transaction-script-with-pure-domain.md、docs/adr/0029-db-as-separate-element.md
 import { fileURLToPath } from "node:url";
 import { ESLint, type Linter } from "eslint";
 import { describe, expect, it } from "vitest";
@@ -31,7 +31,6 @@ const layerOf: Record<Layer, string> = {
   shared: "shared",
 };
 
-// 層の図の矢印: docs/architecture/api.md#層
 const arrows: Record<string, string[]> = {
   adapter: ["http", "db", "shared"],
   http: ["transaction-script", "shared"],

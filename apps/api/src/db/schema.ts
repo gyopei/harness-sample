@@ -1,4 +1,3 @@
-// テーブルの関係、制約の置き場所、索引を置く理由: docs/architecture/data-model.md
 import { sql } from "drizzle-orm";
 import {
   bigint,
@@ -36,7 +35,6 @@ export const users = pgTable("users", {
   updatedAt: updatedAt(),
 });
 
-// 保存する値と有効期限: docs/concepts/auth.md#方針
 export const sessions = pgTable(
   "sessions",
   {
@@ -56,7 +54,6 @@ export const sessions = pgTable(
   ],
 );
 
-// ログインの照合値の扱い: docs/concepts/auth.md
 export const loginAttempts = pgTable("login_attempts", {
   idHash: bytea("id_hash").primaryKey(),
   state: text("state").notNull(),
@@ -97,7 +94,7 @@ export const articles = pgTable(
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  // drizzle の desc() は NULLS LAST の索引を作るので、NULLS FIRST を明記する（docs/architecture/data-model.md#一覧クエリの方針）
+  // drizzle の desc() は NULLS LAST の索引を作り、ORDER BY ... DESC（NULLS FIRST）と並びが合わないので、NULLS FIRST を明記する
   (t) => [
     index("articles_created_at_id_idx").on(
       t.createdAt.desc().nullsFirst(),

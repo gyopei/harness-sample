@@ -67,6 +67,7 @@ function followRefs(pointer: string): string {
   return ref === undefined ? pointer : followRefs(ref.slice(1));
 }
 
+/** 照合する応答を返したリクエストのメソッドとパス。どの操作の応答として照合するかを決める。 */
 export interface RequestLine {
   method: string;
   /** /api から始まるパス。クエリを含んでよい */

@@ -1,9 +1,8 @@
-// ログイン済みの状態の作り方: docs/concepts/testing.md
+// ログイン済みの状態は、ログインの API を通さず DB に直接作る: docs/adr/0011-api-test-with-vitest.md
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { Database } from "../../src/db/client.ts";
 import { sessions, users } from "../../src/db/schema.ts";
 
-// セッションの有効期限: docs/concepts/auth.md#方針
 const sessionLifetimeMs = 7 * 24 * 60 * 60 * 1000;
 
 /** セッションIDの SHA-256 を返す。DB にはセッションIDそのものではなく、これを保存する。 */
@@ -39,7 +38,6 @@ export async function createSession(
       bio: users.bio,
     });
 
-  // セッションIDの作り方: docs/concepts/auth.md
   const sessionId = randomBytes(32).toString("base64url");
   await database.db.insert(sessions).values({
     idHash: hashSessionId(sessionId),

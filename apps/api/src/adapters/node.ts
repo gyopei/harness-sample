@@ -1,4 +1,4 @@
-// 動かす場所ごとのアダプター: docs/architecture/api.md#組み立て方
+// 動かす場所ごとのアダプター: docs/adr/0004-api-framework.md
 import { serve } from "@hono/node-server";
 import { createApp } from "../http/app.ts";
 import { loadConfig } from "../shared/config.ts";

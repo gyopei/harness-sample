@@ -1,4 +1,3 @@
-// テストごとのデータベース: docs/concepts/testing.md
 import { randomUUID } from "node:crypto";
 import pg from "pg";
 
@@ -31,6 +30,7 @@ function isConnectionRefused(error: unknown): boolean {
   return (error as { code?: unknown } | null)?.code === "ECONNREFUSED";
 }
 
+/** テストのために作ったデータベース。テストが終わったら drop で消す。 */
 export interface TestDatabase {
   /** 作ったデータベースへの接続 URL */
   url: string;

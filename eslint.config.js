@@ -2,10 +2,9 @@ import js from "@eslint/js";
 import boundaries from "eslint-plugin-boundaries";
 import tseslint from "typescript-eslint";
 
-// 層と依存の向き: docs/architecture/api.md#層
+// 層の分け方: docs/adr/0017-transaction-script-with-pure-domain.md、docs/adr/0029-db-as-separate-element.md
 // eslint-plugin-boundaries はパターンをパスの右側と照合するので、テストの fixtures の同じ構成にも当たる
 const apiLayers = [
-  // 動かす場所ごとのアダプター: docs/architecture/api.md#組み立て方
   { type: "adapter", pattern: "src/adapters" },
   { type: "http", pattern: ["src/http", "src/modules/*/http"] },
   {
@@ -18,7 +17,6 @@ const apiLayers = [
   { type: "shared", pattern: "src/shared" },
 ];
 
-// 層の図の矢印。同じ層の中の依存は、すべての層で許す
 const apiArrows = {
   adapter: ["http", "db", "shared"],
   http: ["transaction-script", "shared"],
@@ -44,7 +42,7 @@ export default tseslint.config(
       "**/node_modules/",
       // 層の lint のテストが使う。わざと違反を含む
       "apps/api/test/fixtures/",
-      // 作業者のローカルの記録: AGENTS.md#共有の場とローカル
+      // 作業者のローカルの記録: docs/adr/0026-keep-ai-review-records-local.md
       ".work/",
     ],
   },
@@ -73,7 +71,6 @@ export default tseslint.config(
               from: { element: { type: from } },
               allow: { to: { element: { types: [from, ...to] } } },
             })),
-            // 外部のパッケージと Node.js の組み込みは、ドメイン層のほかは許す
             {
               from: {
                 element: {
@@ -89,14 +86,12 @@ export default tseslint.config(
               },
               allow: { to: { module: { origin: ["external", "core"] } } },
             },
-            // トランザクションスクリプト層は HTTP の部品（Hono）に依存しない
             {
               from: { element: { type: "transaction-script" } },
               disallow: {
                 to: { module: { source: ["hono", "hono/**", "@hono/**"] } },
               },
             },
-            // HTTP層は DB に直接アクセスしない
             {
               from: { element: { type: "http" } },
               disallow: {
@@ -109,7 +104,6 @@ export default tseslint.config(
     },
   },
   {
-    // ドメイン層は時刻、乱数、HTTP に触れない。必要な値は引数で受け取る
     files: apiDomainFiles,
     rules: {
       "no-restricted-globals": [
