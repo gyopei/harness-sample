@@ -44,6 +44,17 @@ const webArrows = {
   "api-client": [],
 };
 
+const webFilesOutsideApiClient = [
+  "app",
+  "auth",
+  "pages",
+  "features",
+  "components",
+].flatMap((block) => [
+  `apps/web/src/${block}/**`,
+  `apps/web/test/fixtures/*/src/${block}/**`,
+]);
+
 const apiDomainFiles = [
   "apps/api/src/modules/*/domain/**",
   "apps/api/test/fixtures/*/src/modules/*/domain/**",
@@ -165,6 +176,24 @@ export default tseslint.config(
         ].map((selector) => ({
           selector,
           message: "HTML の文字列を差し込まない。XSS の入り口になる",
+        })),
+      ],
+    },
+  },
+  {
+    files: webFilesOutsideApiClient,
+    rules: {
+      "no-restricted-globals": [
+        "error",
+        { name: "fetch", message: "API への通信は api/client を通す" },
+        { name: "XMLHttpRequest", message: "API への通信は api/client を通す" },
+      ],
+      "no-restricted-properties": [
+        "error",
+        ...["window", "globalThis", "self"].map((object) => ({
+          object,
+          property: "fetch",
+          message: "API への通信は api/client を通す",
         })),
       ],
     },

@@ -210,3 +210,45 @@ describe("dangerouslySetInnerHTML", () => {
     expect(ruleIds(messages)).toEqual(["no-restricted-syntax"]);
   });
 });
+
+describe("api/client の外からの通信", () => {
+  const forbidden = [
+    { name: "fetch()", code: `export const f = () => fetch("/api/user");\n` },
+    {
+      name: "window.fetch()",
+      code: `export const f = () => window.fetch("/api/user");\n`,
+    },
+    {
+      name: "globalThis.fetch()",
+      code: `export const f = () => globalThis.fetch("/api/user");\n`,
+    },
+    {
+      name: "new XMLHttpRequest()",
+      code: `export const f = () => new XMLHttpRequest();\n`,
+    },
+  ];
+  const others = blocks.filter((b) => b !== "api/client");
+  const cases = others.flatMap((block) =>
+    forbidden.map((f) => ({ block, ...f })),
+  );
+
+  it.each(cases)("$block で $name を使うと落ちる", async ({ block, code }) => {
+    const messages = await lint(`${fixtureSrc}/${blockFiles[block]}`, code);
+
+    expect(messages).toEqual([
+      expect.objectContaining({ line: 1, severity: 2 }),
+    ]);
+    expect(["no-restricted-globals", "no-restricted-properties"]).toContain(
+      messages[0]?.ruleId,
+    );
+  });
+
+  it.each(forbidden)("api/client で $name を使うのは通る", async ({ code }) => {
+    const messages = await lint(
+      `${fixtureSrc}/${blockFiles["api/client"]}`,
+      code,
+    );
+
+    expect(messages).toEqual([]);
+  });
+});

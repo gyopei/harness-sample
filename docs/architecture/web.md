@@ -30,8 +30,11 @@ flowchart TB
 | pages | 画面単位の組み立て。URL のクエリ（`page`、`feed`）と表示状態を同期する | API を直接呼ぶ | lint |
 | features | API の呼び出しとキャッシュの更新（お気に入りやフォローの反映） | | |
 | components | 再利用する表示部品 | API を呼ぶ | lint |
-| | | HTML の文字列を差し込む（`dangerouslySetInnerHTML`。[XSS 対策](../concepts/xss.md)） | lint |
 | api/client | 同一オリジンへの通信。API のエラー（422 と 409 の `errors`、401、403、404、5xx、通信エラー）を1つの型にそろえる（[エラー処理と入力検証](../concepts/errors.md)） | | |
+
+どのブロックでも、HTML の文字列を差し込まない（`dangerouslySetInnerHTML`。[XSS 対策](../concepts/xss.md)）。lint で止める。
+
+api/client のほかのブロックは、`fetch` などで直接通信しない。通信は api/client を通す。これも lint で止める。
 
 「守り方」が lint のものは、CI の静的検査で止める（[テストと品質ゲート](../concepts/testing.md)）。
 
