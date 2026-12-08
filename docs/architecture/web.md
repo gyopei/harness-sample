@@ -34,7 +34,7 @@ flowchart TB
 
 どのブロックでも、HTML の文字列を差し込まない（`dangerouslySetInnerHTML`。[XSS 対策](../concepts/xss.md)）。lint は、この名前が識別子、文字列、テンプレートリテラルとして書かれたものを止める。文字列をつないで名前を作る書き方は lint では止めない。XSS の E2E で確かめる。
 
-api/client のほかのブロックは、ブラウザの通信の機能を直接使わない。通信は api/client を通す。lint は、`fetch` と `XMLHttpRequest` を、そのまま、または `window`、`globalThis`、`self` のプロパティとして参照したものを止める。別名を通した参照、ほかの通信の機能（`WebSocket` など）、通信のライブラリは lint では止めない。レビューで見る。
+api/client のほかのブロックは、ブラウザの通信の機能を直接使わない。通信は api/client を通す。lint は、`fetch` と `XMLHttpRequest` を、そのまま、または `window`、`globalThis`、`self` のすぐ下のプロパティとして参照したものを止める。別名を通した参照、`globalThis.window.fetch` のようにオブジェクトを2段以上たどった参照、ほかの通信の機能（`WebSocket` など）、通信のライブラリは lint では止めない。レビューで見る。
 
 「守り方」が lint のものは、CI の静的検査で止める（[テストと品質ゲート](../concepts/testing.md)）。
 

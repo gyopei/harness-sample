@@ -224,6 +224,11 @@ describe("api/client の外からの通信", () => {
       },
       {
         name,
+        form: `${object}["${name}"]`,
+        code: `export const g = ${object}["${name}"];\n`,
+      },
+      {
+        name,
         form: `${object} からの分割代入`,
         code: `const { ${name}: g } = ${object};\nexport { g };\n`,
       },
