@@ -2,7 +2,7 @@
 id: T-0007
 title: E2E の土台を作り、web と api と DB を通した health の E2E を通す
 type: harness
-status: review
+status: done
 refs: []
 ---
 
