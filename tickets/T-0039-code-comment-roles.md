@@ -2,7 +2,7 @@
 id: T-0039
 title: コードのコメントの役割を決めて書き、今あるコメントをそれに合わせる
 type: docs
-status: review
+status: done
 refs: []
 ---
 
