@@ -223,6 +223,10 @@ describe("api/client の外からの通信", () => {
       code: `export const f = () => globalThis.fetch("/api/user");\n`,
     },
     {
+      name: "self.fetch()",
+      code: `export const f = () => self.fetch("/api/user");\n`,
+    },
+    {
       name: "new XMLHttpRequest()",
       code: `export const f = () => new XMLHttpRequest();\n`,
     },
@@ -251,4 +255,25 @@ describe("api/client の外からの通信", () => {
 
     expect(messages).toEqual([]);
   });
+
+  it("apps/web/src の pages でも落ちる", async () => {
+    const messages = await lint(
+      "apps/web/src/pages/Home.tsx",
+      forbidden[0]!.code,
+    );
+
+    expect(ruleIds(messages)).toEqual(["no-restricted-globals"]);
+  });
+
+  it.each(others)(
+    "%s で、fetch のほかの window と globalThis の使い方は通る",
+    async (block) => {
+      const messages = await lint(
+        `${fixtureSrc}/${blockFiles[block]}`,
+        `export const f = () => [window.location.href, globalThis.scrollY, self.origin];\n`,
+      );
+
+      expect(messages).toEqual([]);
+    },
+  );
 });

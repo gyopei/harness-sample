@@ -34,7 +34,7 @@ flowchart TB
 
 どのブロックでも、HTML の文字列を差し込まない（`dangerouslySetInnerHTML`。[XSS 対策](../concepts/xss.md)）。lint で止める。
 
-api/client のほかのブロックは、`fetch` などで直接通信しない。通信は api/client を通す。これも lint で止める。
+api/client のほかのブロックは、`fetch` と `XMLHttpRequest` で直接通信しない。通信は api/client を通す。これも lint で止める。
 
 「守り方」が lint のものは、CI の静的検査で止める（[テストと品質ゲート](../concepts/testing.md)）。
 
