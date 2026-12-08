@@ -59,5 +59,9 @@ lint:
 test *args:
     pnpm exec vitest run {{args}}
 
+# E2E（引数で絞り込み可: just e2e health）
+e2e *args:
+    pnpm --filter @conduit/web exec playwright test {{args}}
+
 # 完了条件。これが通れば終わり（DB を使うテストがあるので、先に just up で起動しておく）
 check: lint test
