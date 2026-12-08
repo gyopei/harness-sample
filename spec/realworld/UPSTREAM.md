@@ -16,7 +16,7 @@
 | [`packages/api-contract/openapi.yml`](../../packages/api-contract/openapi.yml) | `specs/api/openapi.yml` | API契約の正本として、本PJで保守する。2026-12-01 に、認証を IdP（OIDC）と Cookie セッションに変更（[ADR-0014](../../docs/adr/0014-authentication-with-cognito.md)）し、プロフィール画像（`image`）を削除（[ADR-0012](../../docs/adr/0012-no-external-resources.md)） |
 | `api/hurl/` | `specs/api/hurl/` | Vitest に移植したら削除する（[ADR-0011](../../docs/adr/0011-api-test-with-vitest.md)） |
 | `api/bruno/`、`api/*.sh`、`api/hurl-to-bruno.js` | `specs/api/` | Hurl と一緒に削除する |
-| `e2e/` | `specs/e2e/` | 本PJのE2Eとして保守する。実装が始まったら `apps/web/e2e/` に移す |
+| `e2e/` | `specs/e2e/` | 本PJのE2Eとして保守する。画面を作るチケットで1つずつ `apps/web/e2e/` に移し、移したものはここから消す |
 | `docs/` | `docs/src/content/docs/{specifications,implementation-creation}/` | 参考資料。設計書（`docs/`）と食い違ったら設計書が優先 |
 | [`apps/web/src/app/styles.css`](../../apps/web/src/app/styles.css) | `assets/theme/styles.css` | SPA の見た目の土台として、本PJで保守する |
 | [`apps/web/public/default-avatar.svg`](../../apps/web/public/default-avatar.svg) | `assets/media/default-avatar.svg` | 全ユーザー共通のアバター。SPA から自前で配信する（[ADR-0012](../../docs/adr/0012-no-external-resources.md)） |
