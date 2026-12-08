@@ -33,7 +33,8 @@ export function createClient(options: ClientOptions): ApiRequest {
   const send = async (path: string, init: RequestInit): Promise<Response> =>
     "app" in options
       ? options.app.request(path, init)
-      : fetch(new URL(path, options.baseUrl), init);
+      : // リダイレクトはたどらない。たどると、app.request() と違う応答を照合することになる
+        fetch(new URL(path, options.baseUrl), { ...init, redirect: "manual" });
 
   return async (path, init = {}) => {
     const method = (init.method ?? "GET").toUpperCase();

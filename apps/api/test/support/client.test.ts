@@ -2,7 +2,7 @@
 // アプリを直接呼ぶ形と起動済みのサーバーに送る形のどちらでも同じに動くこと、応答を OpenAPI と照合することを確かめる。
 // 相手のアプリは、ここで組み立てる模擬のもの（本物のルートはまだない）
 import { serve, type ServerType } from "@hono/node-server";
-import { eq } from "drizzle-orm";
+import { and, eq, gt, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { getCookie } from "hono/cookie";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -42,7 +42,14 @@ function createStubApp(): Hono {
       .select({ email: users.email, username: users.username, bio: users.bio })
       .from(sessions)
       .innerJoin(users, eq(users.id, sessions.userId))
-      .where(eq(sessions.idHash, hashSessionId(id)));
+      .where(
+        and(
+          eq(sessions.idHash, hashSessionId(id)),
+          // 有効なセッションだけ（docs/concepts/auth.md）
+          gt(sessions.expiresAt, sql`now()`),
+          gt(sessions.lastSeenAt, sql`now() - interval '14 days'`),
+        ),
+      );
     if (row === undefined) {
       return c.json({ errors: { session: ["is invalid"] } }, 401);
     }
@@ -55,6 +62,9 @@ function createStubApp(): Hono {
     }
     return c.json({ logoutUrl: "http://localhost:8080/logout" });
   });
+
+  // 302 で同じサーバーの別のパスに向ける。たどると GET /api/user の 401 が返る
+  app.get("/api/auth/login", (c) => c.redirect("/api/user", 302));
 
   // OpenAPI と違う形の応答（username がない）
   app.get("/api/profiles/:username", (c) =>
@@ -115,6 +125,7 @@ describe.each(targets)("テストのクライアント（$name）", ({ target })
     const res = await request("/api/user");
 
     expect(res.status).toBe(401);
+    expect(await res.json()).toEqual({ errors: { session: ["is missing"] } });
   });
 
   it("更新系の操作に Origin を付ける", async () => {
@@ -144,9 +155,54 @@ describe.each(targets)("テストのクライアント（$name）", ({ target })
     expect(res.status).toBe(403);
   });
 
+  it("リダイレクトをたどらず、302 のまま照合して返す", async () => {
+    const request = createClient(await target(createStubApp()));
+
+    const res = await request("/api/auth/login");
+
+    expect(res.status).toBe(302);
+    expect(res.headers.get("location")).toBe("/api/user");
+  });
+
   it("OpenAPI と違う形の応答なら失敗する", async () => {
     const request = createClient(await target(createStubApp()));
 
     await expect(request("/api/profiles/alice")).rejects.toThrow(/username/);
+  });
+});
+
+describe("テストのクライアントが付けるヘッダー", () => {
+  // 受け取ったヘッダーを残し、OpenAPI どおりの GET /api/user の応答を返すアプリ
+  function createRecordingApp() {
+    const received: Headers[] = [];
+    const app = {
+      request(_path: string, init?: RequestInit) {
+        received.push(new Headers(init?.headers));
+        return Response.json({
+          user: { email: "alice@example.com", username: "alice", bio: null },
+        });
+      },
+    };
+    return { app, received };
+  }
+
+  it("GET には Origin を付けない", async () => {
+    const { app, received } = createRecordingApp();
+    const request = createClient({ app, origin });
+
+    await request("/api/user");
+
+    expect(received[0]!.has("origin")).toBe(false);
+  });
+
+  it("呼び出しで渡した Cookie を、sessionId より優先する", async () => {
+    const { app, received } = createRecordingApp();
+    const request = createClient({ app, sessionId: "mine" });
+
+    await request("/api/user", {
+      headers: { cookie: "__Host-session=theirs" },
+    });
+
+    expect(received[0]!.get("cookie")).toBe("__Host-session=theirs");
   });
 });
