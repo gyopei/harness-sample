@@ -6,3 +6,9 @@ packages:
 allowBuilds:
   # Orval 経由。バイナリは optionalDependencies のプラットフォーム別のパッケージから入るので、postinstall は要らない
   esbuild: false
+
+# 依存のパッケージが入れるエージェント向けのスキル。既定では入れず、ここで1つずつ決める
+permissions:
+  # 依存を上げるたびに、AGENTS.md の外からエージェントへの指示が入る経路になるため入れない
+  "@tanstack/react-router":
+    skills: false
