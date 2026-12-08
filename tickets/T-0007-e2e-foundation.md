@@ -38,4 +38,6 @@ refs: []
 
 機能（[機能一覧](../docs/requirements/features.md) の F-xx）とテストの対応を、どちらの側に書くかを決める。`features.md` に E2E の列を足すと、要求が実装を参照する向きになる（`features.md` は、設計を変えても直さずに済むように、画面や API を参照しない）。テストの側が F-ID を持つ形（Playwright のタグ `@F-05` など）なら、[画面](../docs/architecture/screens.md) が機能の列を持つのと同じ向きになる。どちらにするかは、人が決める。
 
+テストの側（Playwright のタグ）に書くと決めた（作業者、2026-12-08）。このチケットで移す health の E2E は、どの機能にも当たらないので、タグは書かない。タグの書き方（1つのテストに複数の機能を付けてよいかなど）は、最初の `feature` のチケットで決める。
+
 T-0004 では、`GET /healthz` のテストは `createApp` に DB の ping を直接渡していて、Node.js のアダプター（`apps/api/src/adapters/node.ts`）の配線を通らない。配線を何もしない ping に変えても `just check` は通る。この E2E で、api のコンテナを起動して `/healthz`（DB まで通る）を叩き、DB を止めると落ちることも確かめると、配線の誤りを捕まえられる。T-0004 の作業者のレビュー（2026-12-07）から。
