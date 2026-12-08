@@ -2,7 +2,7 @@
 id: T-0005
 title: 契約テストの土台を作る（app.request()、OpenAPI との照合、DB に直接ユーザーとセッションを作る準備）
 type: harness
-status: doing
+status: review
 refs: [D-01, D-06]
 ---
 
