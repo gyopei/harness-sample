@@ -4,7 +4,7 @@ import type { Logger } from "pino";
 import type { authenticateSession } from "../modules/auth/transaction-scripts/authenticate-session.ts";
 import type { AppEnv } from "./env.ts";
 import { csrf } from "./middleware/csrf.ts";
-import { errorHandler } from "./middleware/error-handler.ts";
+import { errorHandler, wrapNonErrors } from "./middleware/error-handler.ts";
 import { requestLogger } from "./middleware/logger.ts";
 import { session } from "./middleware/session.ts";
 
@@ -25,6 +25,7 @@ export function createApp(deps: AppDependencies): Hono<AppEnv> {
 
   app.use(requestId({ headerName: "" }));
   app.use(requestLogger(deps.logger));
+  app.use(wrapNonErrors());
   app.use("/api/*", csrf(deps.appOrigin), session(deps.db));
   app.onError(errorHandler(deps.logger));
 

@@ -1,4 +1,4 @@
-import type { ErrorHandler } from "hono";
+import type { ErrorHandler, MiddlewareHandler } from "hono";
 import { setCookie } from "hono/cookie";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import type { Logger } from "pino";
@@ -61,5 +61,18 @@ export function errorHandler(logger: Logger): ErrorHandler<AppEnv> {
       );
     }
     return c.json(body, status);
+  };
+}
+
+/** Error でない値が投げられたら Error に包み直す。Hono 4.13 は Error でないものを onError に渡さず、アプリの外へ投げ直すため。 */
+export function wrapNonErrors(): MiddlewareHandler {
+  return async (_c, next) => {
+    try {
+      await next();
+    } catch (thrown) {
+      throw thrown instanceof Error
+        ? thrown
+        : new Error(String(thrown), { cause: thrown });
+    }
   };
 }

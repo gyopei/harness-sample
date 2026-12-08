@@ -13,6 +13,7 @@ import { createSession } from "../support/session.ts";
 
 const appOrigin = "http://localhost:4173";
 const day = 24 * 60 * 60 * 1000;
+const updateMethods = ["POST", "PUT", "DELETE", "PATCH"];
 
 let testDatabase: TestDatabase;
 let database: Database;
@@ -56,9 +57,14 @@ function createTestApp() {
     if (userId === null) throw new UnauthorizedError("is missing");
     return c.json({ userId });
   });
-  app.post("/api/required", (c) => c.json({ userId: c.get("userId") }));
+  app.on(updateMethods, "/api/required", (c) =>
+    c.json({ userId: c.get("userId") }),
+  );
   app.get("/api/boom", () => {
     throw new Error("unexpected detail");
+  });
+  app.get("/api/boom-non-error", () => {
+    throw "unexpected detail";
   });
   return app;
 }
@@ -88,11 +94,11 @@ async function lastSeenAt(sessionId: string): Promise<Date> {
 }
 
 function expectSessionCookieCleared(res: Response): void {
-  const cookie = res.headers.get("set-cookie") ?? "";
-  expect(cookie).toMatch(/^__Host-session=;/);
-  expect(cookie).toMatch(/Max-Age=0/);
-  expect(cookie).toMatch(/Path=\//);
-  expect(cookie).toMatch(/Secure/);
+  const attributes = (res.headers.get("set-cookie") ?? "").split("; ");
+  expect(attributes[0]).toBe("__Host-session=");
+  expect(attributes.slice(1).sort()).toEqual(
+    ["HttpOnly", "Max-Age=0", "Path=/", "SameSite=Strict", "Secure"].sort(),
+  );
 }
 
 describe("セッション", () => {
@@ -187,57 +193,73 @@ describe("セッション", () => {
 });
 
 describe("CSRF", () => {
-  it("更新系は Origin が自分のオリジンと違えば 403 を返す", async () => {
-    const { sessionId } = await createSession(database);
-    const app = createTestApp();
+  it.each(updateMethods)(
+    "%s は Origin が自分のオリジンと違えば 403 を返す",
+    async (method) => {
+      const { sessionId } = await createSession(database);
+      const app = createTestApp();
 
-    const res = await app.request(
-      "/api/required",
-      withSession(sessionId, {
-        method: "POST",
-        headers: { origin: "http://evil.example" },
-      }),
-    );
+      const res = await app.request(
+        "/api/required",
+        withSession(sessionId, {
+          method,
+          headers: { origin: "http://evil.example" },
+        }),
+      );
 
-    expect(res.status).toBe(403);
-    expect(await res.json()).toEqual({ errors: { origin: ["is invalid"] } });
-  });
+      expect(res.status).toBe(403);
+      expect(await res.json()).toEqual({ errors: { origin: ["is invalid"] } });
+    },
+  );
 
-  it("更新系は Origin が自分のオリジンと一致すれば通す", async () => {
-    const { user, sessionId } = await createSession(database);
-    const app = createTestApp();
+  it.each(updateMethods)(
+    "%s は Origin が自分のオリジンと一致すれば通す",
+    async (method) => {
+      const { user, sessionId } = await createSession(database);
+      const app = createTestApp();
 
-    const res = await app.request(
-      "/api/required",
-      withSession(sessionId, {
-        method: "POST",
-        headers: { origin: appOrigin },
-      }),
-    );
+      const res = await app.request(
+        "/api/required",
+        withSession(sessionId, {
+          method,
+          headers: { origin: appOrigin },
+        }),
+      );
 
-    expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ userId: user.id });
-  });
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({ userId: user.id });
+    },
+  );
 });
 
 describe("エラー", () => {
-  it("想定外のエラーは 500 にし、詳細を返さず、requestId とともにログに出す", async () => {
-    const app = createTestApp();
+  it.each([
+    ["Error", "/api/boom"],
+    ["Error でない値", "/api/boom-non-error"],
+  ])(
+    "想定外のエラー（%s）は 500 にし、詳細を返さず、同じリクエストの requestId とともにログに出す",
+    async (_, path) => {
+      const app = createTestApp();
 
-    const res = await app.request("/api/boom");
+      const res = await app.request(path);
 
-    expect(res.status).toBe(500);
-    const body = await res.text();
-    expect(JSON.parse(body)).toEqual({
-      errors: { server: ["internal error"] },
-    });
-    expect(body).not.toMatch(/unexpected detail/);
-    const errorLine = logLines.find((line) => line.level === 50);
-    expect(errorLine).toMatchObject({
-      requestId: expect.any(String),
-      err: expect.objectContaining({ message: "unexpected detail" }),
-    });
-  });
+      expect(res.status).toBe(500);
+      const body = await res.text();
+      expect(JSON.parse(body)).toEqual({
+        errors: { server: ["internal error"] },
+      });
+      expect(body).not.toMatch(/unexpected detail/);
+      const requestLine = logLines.find((line) => line.msg === "request");
+      const errorLine = logLines.find((line) => line.level === 50);
+      expect(requestLine).toMatchObject({ status: 500 });
+      expect(errorLine).toMatchObject({
+        requestId: requestLine!.requestId,
+        err: expect.objectContaining({
+          message: expect.stringContaining("unexpected detail"),
+        }),
+      });
+    },
+  );
 });
 
 describe("ログ", () => {
