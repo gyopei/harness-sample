@@ -1,6 +1,3 @@
-// テストのクライアント自体のテスト。DB に直接作ったセッションの Cookie と Origin を付けて送ること、
-// アプリを直接呼ぶ形と起動済みのサーバーに送る形のどちらでも同じに動くこと、応答を OpenAPI と照合することを確かめる。
-// 相手のアプリは、ここで組み立てる模擬のもの（本物のルートはまだない）
 import { serve, type ServerType } from "@hono/node-server";
 import { and, eq, gt, sql } from "drizzle-orm";
 import { Hono } from "hono";
@@ -29,7 +26,6 @@ afterEach(async () => {
   await testDatabase.drop();
 });
 
-// Cookie のセッションIDから、DB のセッションとユーザーを引く模擬のアプリ
 function createStubApp(): Hono {
   const app = new Hono();
 
@@ -45,7 +41,6 @@ function createStubApp(): Hono {
       .where(
         and(
           eq(sessions.idHash, hashSessionId(id)),
-          // 有効なセッションだけ（docs/concepts/auth.md）
           gt(sessions.expiresAt, sql`now()`),
           gt(sessions.lastSeenAt, sql`now() - interval '14 days'`),
         ),
@@ -63,10 +58,8 @@ function createStubApp(): Hono {
     return c.json({ logoutUrl: "http://localhost:8080/logout" });
   });
 
-  // 302 で同じサーバーの別のパスに向ける。たどると GET /api/user の 401 が返る
   app.get("/api/auth/login", (c) => c.redirect("/api/user", 302));
 
-  // OpenAPI と違う形の応答（username がない）
   app.get("/api/profiles/:username", (c) =>
     c.json({ profile: { bio: null, following: false } }),
   );
@@ -84,7 +77,6 @@ afterEach(async () => {
   );
 });
 
-// 模擬のアプリを空いているポートで起動し、その URL を返す
 async function startServer(app: Hono): Promise<string> {
   return new Promise((resolve) => {
     const server = serve({ fetch: app.fetch, port: 0 }, (info) => {
@@ -94,7 +86,6 @@ async function startServer(app: Hono): Promise<string> {
   });
 }
 
-// アプリを直接呼ぶ形と、起動済みのサーバーに送る形の両方で流す
 const targets = [
   { name: "app.request()", target: async (app: Hono) => ({ app }) },
   {
@@ -172,7 +163,6 @@ describe.each(targets)("テストのクライアント（$name）", ({ target })
 });
 
 describe("テストのクライアントが付けるヘッダー", () => {
-  // 受け取ったヘッダーを残し、respond の応答を返すアプリ。既定は OpenAPI どおりの GET /api/user と PUT /api/user の応答
   function createRecordingApp(
     respond: () => Response = () =>
       Response.json({

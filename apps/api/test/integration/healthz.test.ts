@@ -1,5 +1,3 @@
-// GET /healthz が、DB まで通っているかを返すことを確かめる（docs/concepts/operations.md）。
-// アプリは app.request() で直接呼び、DB は Compose の PostgreSQL を使う
 import { afterEach, describe, expect, it } from "vitest";
 import { createApp } from "../../src/http/app.ts";
 import { createDatabase, type Database } from "../../src/db/client.ts";
@@ -29,8 +27,8 @@ describe("GET /healthz", () => {
   });
 
   it("DB に接続できなければ 503 を返し、接続先や原因を応答に出さない", async () => {
-    // 何も待ち受けていないポート
-    const database = open("postgres://conduit:secret@127.0.0.1:1/conduit");
+    const nothingListening = "postgres://conduit:secret@127.0.0.1:1/conduit";
+    const database = open(nothingListening);
     const app = createApp({ pingDatabase: database.ping });
 
     const res = await app.request("/healthz");

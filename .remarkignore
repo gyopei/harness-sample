@@ -1,5 +1,6 @@
+# RealWorld から取り込んだもののうち、まだ移していないもの。今は参考の資料として残している
 spec/
-# 本来は外部のタスク管理ツールの中身なので、検査しない（ADR-0023）
+# 本来は外部のタスク管理ツールの中身なので、検査しない（docs/adr/0023-tickets-as-stand-in-for-external-tracker.md）
 tickets/
 # 作業者のローカルの記録。リポジトリに入らない
 .work/

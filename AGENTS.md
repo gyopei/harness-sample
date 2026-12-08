@@ -107,6 +107,7 @@ AI レビューのあと、作業者がローカルで生成物を見て返す�
 
 - 設計書の地図と書き方の約束: [docs/README.md](docs/README.md)。全体像は [概要](docs/overview.md)
 - 設計判断の理由: [docs/adr/](docs/adr/README.md)
+- コードにコメントを書くとき: [コードのコメント](docs/concepts/code-comments.md)
 - API 契約の正本: [packages/api-contract/openapi.yml](packages/api-contract/openapi.yml)
 - 取り込んだテストと資料（まだ移していないもの）: [spec/realworld/](spec/realworld/UPSTREAM.md)
 

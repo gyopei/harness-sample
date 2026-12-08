@@ -1,5 +1,3 @@
-// マイグレーションで作ったスキーマの制約（一意、外部キーの削除の連鎖、CHECK）を、実際の PostgreSQL で確かめる。
-// 制約の置き場所は docs/architecture/data-model.md#制約の置き場所
 import type pg from "pg";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { migrateDatabase } from "../../src/db/migrate.ts";
@@ -9,7 +7,7 @@ import {
   type TestDatabase,
 } from "../support/db.ts";
 
-// PostgreSQL のエラーコード
+// PostgreSQL のエラーコード: https://www.postgresql.org/docs/current/errcodes-appendix.html
 const uniqueViolation = "23505";
 const foreignKeyViolation = "23503";
 const checkViolation = "23514";
@@ -98,7 +96,6 @@ describe("一意制約", () => {
         ),
       ),
     ).toBe(uniqueViolation);
-    // 大文字と小文字の違いは別のユーザー名として扱う
     await expect(insertUser("Alice")).resolves.toBeTypeOf("number");
   });
 
@@ -195,7 +192,6 @@ describe("外部キーの削除の連鎖", () => {
       "insert into comments (article_id, author_id, body) values ($1, $2, 'by alice'), ($1, $3, 'by bob')",
       [bobArticle, alice, bob],
     );
-    // alice の記事への、ほかの人のコメントとお気に入り
     await client.query(
       "insert into comments (article_id, author_id, body) values ($1, $2, 'on alice')",
       [aliceArticle, bob],
@@ -363,7 +359,6 @@ describe("既定値", () => {
 });
 
 describe("列の定義", () => {
-  // 挿入のテストは値を入れるので、NULL を許す列や既定値を足しても気づけない。定義そのものを確かめる
   it("NULL を許す列は users.bio だけ", async () => {
     const { rows } = await client.query<{ col: string }>(
       `select table_name || '.' || column_name as col from information_schema.columns
@@ -404,7 +399,6 @@ describe("列の定義", () => {
 });
 
 describe("一覧の並びの索引", () => {
-  // 降順の索引の NULLS の向きが ORDER BY ... DESC の既定と食い違うと、索引で並べ替えを省けない
   it.each([
     {
       name: "記事の一覧（created_at DESC, id DESC）",
@@ -422,7 +416,7 @@ describe("一覧の並びの索引", () => {
       index: "comments_article_id_created_at_idx",
     },
   ])("$name は、並べ替えをせずに索引で並べられる", async ({ sql, index }) => {
-    // 行がなくても索引を選ばせるため、ほかの手段を使わせない
+    // PostgreSQL は行が少ないと索引を使わないので、ほかの手段を止めて索引を選ばせる
     await client.query("set enable_seqscan = off");
     await client.query("set enable_sort = off");
     await client.query("set enable_bitmapscan = off");

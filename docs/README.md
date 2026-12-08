@@ -20,6 +20,7 @@ Conduit（RealWorld）の設計書。関心事ごとにファイルを分けて�
 | ログ、設定、シークレット | [ログ、設定、シークレット](concepts/operations.md) |
 | テスト | [テストと品質ゲート](concepts/testing.md) |
 | 日時 | [日時](concepts/datetime.md) |
+| コードのコメント | [コードのコメント](concepts/code-comments.md) |
 | 設計判断の理由 | [ADR](adr/README.md) |
 | 分かっているリスクと負債 | [リスクと技術的負債](risks.md) |
 | ドメインの用語 | [用語集](glossary.md) |

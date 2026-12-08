@@ -1,16 +1,12 @@
-// api の層の依存の向き（docs/architecture/api.md#層）を、リポジトリの ESLint の設定が守るかを確かめる。
-// fixtures/layers/src は apps/api/src と同じ構成で、層ごとに1つずつファイルを置いている。
 import { fileURLToPath } from "node:url";
 import { ESLint, type Linter } from "eslint";
 import { describe, expect, it } from "vitest";
 
 const repoRoot = fileURLToPath(new URL("../../../../", import.meta.url));
-// fixtures は just lint からは除いているので、ignore を切って読む
-const eslint = new ESLint({ cwd: repoRoot, ignore: false });
+const eslintIncludingFixtures = new ESLint({ cwd: repoRoot, ignore: false });
 
 const fixtureSrc = "apps/api/test/fixtures/layers/src";
 
-// 層ごとの代表のファイル（src からの相対）
 const layerFiles = {
   adapter: "adapters/node.ts",
   http: "http/app.ts",
@@ -34,7 +30,6 @@ const layerOf: Record<Layer, string> = {
   shared: "shared",
 };
 
-// 図の矢印（と、アダプターから組み立て、DB への依存）。同じ層の中の依存は許す
 const arrows: Record<string, string[]> = {
   adapter: ["http", "db", "shared"],
   http: ["transaction-script", "shared"],
@@ -48,7 +43,7 @@ const arrows: Record<string, string[]> = {
 const layers = Object.keys(layerFiles) as Layer[];
 
 async function lint(file: string, code: string): Promise<Linter.LintMessage[]> {
-  const [result] = await eslint.lintText(code, {
+  const [result] = await eslintIncludingFixtures.lintText(code, {
     filePath: `${repoRoot}${file}`,
   });
   return result?.messages ?? [];
@@ -78,7 +73,6 @@ describe("層の依存の向き", () => {
     if (allowed) {
       expect(messages).toEqual([]);
     } else {
-      // 違反の場所（import の行）を示して落ちる
       expect(messages).toEqual([
         expect.objectContaining({
           ruleId: "boundaries/dependencies",
@@ -120,7 +114,6 @@ describe("層の依存の向き", () => {
   });
 
   it("just lint は apps/api/src を検査の対象から除かない", async () => {
-    // 上のテストは ignore を切っているので、ignore の設定で src が除かれても通ってしまう
     const linted = new ESLint({ cwd: repoRoot });
 
     expect(
@@ -171,7 +164,6 @@ describe("層の依存の向き", () => {
 });
 
 describe("外部のパッケージへの依存", () => {
-  // 既定で拒否していることを、拒否リストに載りそうにないものでも確かめる
   it.each(["hono", "node:crypto", "crypto", "zod", "@conduit/api-contract"])(
     "ドメイン層から %s への import で落ちる",
     async (source) => {

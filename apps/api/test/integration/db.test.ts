@@ -1,4 +1,3 @@
-// DB を使うテストの土台（test/support/db.ts）を確かめる。スキーマの制約は schema.test.ts で確かめる。
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   connect,
@@ -35,14 +34,12 @@ describe("DB への接続", () => {
   });
 
   it("接続できないときは、Compose を起動するように伝えるメッセージで落ちる", async () => {
-    // 何も待ち受けていないポート
-    const url = "postgres://conduit:conduit@127.0.0.1:1/conduit";
+    const nothingListening = "postgres://conduit:conduit@127.0.0.1:1/conduit";
 
-    await expect(connect(url)).rejects.toThrow(/just up/);
+    await expect(connect(nothingListening)).rejects.toThrow(/just up/);
   });
 
   it("既定の接続先に接続できないときも、接続とデータベースの作成が同じメッセージで落ちる", async () => {
-    // Compose を止めたときと同じく、既定の接続先が待ち受けていない状態にする
     // localhost は IPv4 と IPv6 の両方を試すので、失敗がまとめて返る経路も通る
     vi.stubEnv(
       "DATABASE_URL",

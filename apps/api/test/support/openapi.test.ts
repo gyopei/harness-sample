@@ -1,5 +1,3 @@
-// 応答を OpenAPI（packages/api-contract/openapi.yml）と照合するヘルパー自体のテスト。
-// 契約と違う応答で失敗しなければ、契約テストはどれも契約からのずれを見逃す
 import { describe, expect, it } from "vitest";
 import { assertMatchesOpenApi } from "./openapi.ts";
 
@@ -84,8 +82,7 @@ describe("assertMatchesOpenApi", () => {
     );
   });
 
-  it("引数のないパスを、引数のあるパスより先に当てはめる", async () => {
-    // /articles/{slug} に当てはめると、article がないので失敗する
+  it("引数のないパスを、引数のあるパスより先に当てはめる（/articles/{slug} なら失敗する本文で確かめる）", async () => {
     await assertMatchesOpenApi(
       { method: "GET", path: "/api/articles/feed" },
       json(200, { articles: [], articlesCount: 0 }),
