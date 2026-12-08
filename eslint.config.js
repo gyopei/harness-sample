@@ -2,7 +2,6 @@ import js from "@eslint/js";
 import boundaries from "eslint-plugin-boundaries";
 import tseslint from "typescript-eslint";
 
-// 層の分け方: docs/adr/0017-transaction-script-with-pure-domain.md、docs/adr/0029-db-as-separate-element.md
 // eslint-plugin-boundaries はパターンをパスの右側と照合するので、テストの fixtures の同じ構成にも当たる
 const apiLayers = [
   { type: "adapter", pattern: "src/adapters" },
@@ -36,13 +35,13 @@ export default tseslint.config(
   {
     ignores: [
       "spec/",
-      // 生成物は lint しない: docs/adr/0025-orval-for-zod-and-fetch-client.md
+      // OpenAPI から生成したもの。道具の出力のまま置く
       "packages/api-contract/src/generated/",
       "**/dist/",
       "**/node_modules/",
       // 層の lint のテストが使う。わざと違反を含む
       "apps/api/test/fixtures/",
-      // 作業者のローカルの記録: docs/adr/0026-keep-ai-review-records-local.md
+      // 作業者のローカルの記録。リポジトリに入らない
       ".work/",
     ],
   },

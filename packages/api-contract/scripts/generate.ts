@@ -1,4 +1,3 @@
-// 生成の道具と生成するもの: docs/adr/0025-orval-for-zod-and-fetch-client.md
 import { execFile } from "node:child_process";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";

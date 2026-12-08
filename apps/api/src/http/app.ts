@@ -6,7 +6,7 @@ export interface AppDependencies {
   pingDatabase: () => Promise<void>;
 }
 
-/** アプリを組み立てる。動かす場所（Node.js、Lambda）には依存しない（docs/adr/0004-api-framework.md）。 */
+/** アプリを組み立てる。動かす場所（Node.js、Lambda）には依存しない。 */
 export function createApp(deps: AppDependencies): Hono {
   const app = new Hono();
 

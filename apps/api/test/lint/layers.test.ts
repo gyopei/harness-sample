@@ -1,4 +1,3 @@
-// 層の分け方: docs/adr/0017-transaction-script-with-pure-domain.md、docs/adr/0029-db-as-separate-element.md
 import { fileURLToPath } from "node:url";
 import { ESLint, type Linter } from "eslint";
 import { describe, expect, it } from "vitest";

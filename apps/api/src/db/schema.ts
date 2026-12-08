@@ -94,7 +94,7 @@ export const articles = pgTable(
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  // drizzle の desc() は NULLS LAST の索引を作り、ORDER BY ... DESC（NULLS FIRST）と並びが合わないので、NULLS FIRST を明記する
+  // drizzle-orm 0.45 の desc() は NULLS LAST の索引を作り、ORDER BY ... DESC（NULLS FIRST）と並びが合わないので、NULLS FIRST を明記する
   (t) => [
     index("articles_created_at_id_idx").on(
       t.createdAt.desc().nullsFirst(),
