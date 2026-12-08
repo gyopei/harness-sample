@@ -88,7 +88,7 @@ async function startServer(app: Hono): Promise<string> {
 const targets = [
   { name: "app.request()", target: async (app: Hono) => ({ app }) },
   {
-    name: "BASE_URL",
+    name: "baseUrl",
     target: async (app: Hono) => ({ baseUrl: await startServer(app) }),
   },
 ];

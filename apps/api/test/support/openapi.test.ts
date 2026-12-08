@@ -21,12 +21,10 @@ describe("assertMatchesOpenApi", () => {
   });
 
   it("必須の項目が欠けた応答なら失敗する", async () => {
-    const { username: _, ...withoutUsername } = user;
-
     await expect(
       assertMatchesOpenApi(
         { method: "GET", path: "/api/user" },
-        json(200, { user: withoutUsername }),
+        json(200, { user: { email: user.email, bio: user.bio } }),
       ),
     ).rejects.toThrow(/username/);
   });
