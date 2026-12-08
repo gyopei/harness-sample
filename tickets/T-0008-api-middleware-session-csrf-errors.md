@@ -2,7 +2,7 @@
 id: T-0008
 title: セッションの認証、CSRF、エラーの共通ハンドラーの middleware を作る
 type: api
-status: todo
+status: doing
 refs: [QS-07]
 ---
 
