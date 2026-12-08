@@ -212,61 +212,65 @@ describe("dangerouslySetInnerHTML", () => {
 });
 
 describe("api/client の外からの通信", () => {
-  const forbidden = [
-    { name: "fetch()", code: `export const f = () => fetch("/api/user");\n` },
-    {
-      name: "window.fetch()",
-      code: `export const f = () => window.fetch("/api/user");\n`,
-    },
-    {
-      name: "globalThis.fetch()",
-      code: `export const f = () => globalThis.fetch("/api/user");\n`,
-    },
-    {
-      name: "self.fetch()",
-      code: `export const f = () => self.fetch("/api/user");\n`,
-    },
-    {
-      name: "new XMLHttpRequest()",
-      code: `export const f = () => new XMLHttpRequest();\n`,
-    },
-  ];
+  const names = ["fetch", "XMLHttpRequest"];
+  const globalObjects = ["window", "globalThis", "self"];
+  const references = names.flatMap((name) => [
+    { name, form: "そのまま", code: `export const g = ${name};\n` },
+    ...globalObjects.flatMap((object) => [
+      {
+        name,
+        form: `${object}.${name}`,
+        code: `export const g = ${object}.${name};\n`,
+      },
+      {
+        name,
+        form: `${object} からの分割代入`,
+        code: `const { ${name}: g } = ${object};\nexport { g };\n`,
+      },
+    ]),
+  ]);
   const others = blocks.filter((b) => b !== "api/client");
   const cases = others.flatMap((block) =>
-    forbidden.map((f) => ({ block, ...f })),
+    references.map((r) => ({ block, ...r })),
   );
 
-  it.each(cases)("$block で $name を使うと落ちる", async ({ block, code }) => {
-    const messages = await lint(`${fixtureSrc}/${blockFiles[block]}`, code);
+  it.each(cases)(
+    "$block で $name を $form で参照すると落ちる",
+    async ({ block, code }) => {
+      const messages = await lint(`${fixtureSrc}/${blockFiles[block]}`, code);
 
-    expect(messages).toEqual([
-      expect.objectContaining({ line: 1, severity: 2 }),
-    ]);
-    expect(["no-restricted-globals", "no-restricted-properties"]).toContain(
-      messages[0]?.ruleId,
-    );
-  });
+      expect(messages).toEqual([
+        expect.objectContaining({ line: 1, severity: 2 }),
+      ]);
+      expect(["no-restricted-globals", "no-restricted-properties"]).toContain(
+        messages[0]?.ruleId,
+      );
+    },
+  );
 
-  it.each(forbidden)("api/client で $name を使うのは通る", async ({ code }) => {
+  it.each(references)(
+    "api/client で $name を $form で参照するのは通る",
+    async ({ code }) => {
+      const messages = await lint(
+        `${fixtureSrc}/${blockFiles["api/client"]}`,
+        code,
+      );
+
+      expect(messages).toEqual([]);
+    },
+  );
+
+  it.each(others)("apps/web/src の %s でも落ちる", async (block) => {
     const messages = await lint(
-      `${fixtureSrc}/${blockFiles["api/client"]}`,
-      code,
-    );
-
-    expect(messages).toEqual([]);
-  });
-
-  it("apps/web/src の pages でも落ちる", async () => {
-    const messages = await lint(
-      "apps/web/src/pages/Home.tsx",
-      forbidden[0]!.code,
+      `apps/web/src/${block}/X.tsx`,
+      `export const g = fetch;\n`,
     );
 
     expect(ruleIds(messages)).toEqual(["no-restricted-globals"]);
   });
 
   it.each(others)(
-    "%s で、fetch のほかの window と globalThis の使い方は通る",
+    "%s で、通信のほかの window、globalThis、self の使い方は通る",
     async (block) => {
       const messages = await lint(
         `${fixtureSrc}/${blockFiles[block]}`,

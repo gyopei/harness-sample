@@ -55,6 +55,8 @@ const webFilesOutsideApiClient = [
   `apps/web/test/fixtures/*/src/${block}/**`,
 ]);
 
+const webNetworkGlobals = ["fetch", "XMLHttpRequest"];
+
 const apiDomainFiles = [
   "apps/api/src/modules/*/domain/**",
   "apps/api/test/fixtures/*/src/modules/*/domain/**",
@@ -185,16 +187,20 @@ export default tseslint.config(
     rules: {
       "no-restricted-globals": [
         "error",
-        { name: "fetch", message: "API への通信は api/client を通す" },
-        { name: "XMLHttpRequest", message: "API への通信は api/client を通す" },
+        ...webNetworkGlobals.map((name) => ({
+          name,
+          message: "API への通信は api/client を通す",
+        })),
       ],
       "no-restricted-properties": [
         "error",
-        ...["window", "globalThis", "self"].map((object) => ({
-          object,
-          property: "fetch",
-          message: "API への通信は api/client を通す",
-        })),
+        ...["window", "globalThis", "self"].flatMap((object) =>
+          webNetworkGlobals.map((property) => ({
+            object,
+            property,
+            message: "API への通信は api/client を通す",
+          })),
+        ),
       ],
     },
   },

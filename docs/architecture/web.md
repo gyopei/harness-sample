@@ -27,14 +27,14 @@ flowchart TB
 |---|---|---|---|
 | app | ルーティング（[画面設計](screens.md)の URL）、全体の設定 | | |
 | auth | 認証状態（`loading` / `authenticated` / `unauthenticated` / `unavailable`）の管理（[起動時の認証状態の決定](../concepts/auth.md#起動時の認証状態の決定)） | pages に依存する | lint |
-| pages | 画面単位の組み立て。URL のクエリ（`page`、`feed`）と表示状態を同期する | API を直接呼ぶ | lint |
+| pages | 画面単位の組み立て。URL のクエリ（`page`、`feed`）と表示状態を同期する | API を直接呼ぶ | lint（api/client を import できない） |
 | features | API の呼び出しとキャッシュの更新（お気に入りやフォローの反映） | | |
-| components | 再利用する表示部品 | API を呼ぶ | lint |
+| components | 再利用する表示部品 | API を呼ぶ | lint（api/client を import できない） |
 | api/client | 同一オリジンへの通信。API のエラー（422 と 409 の `errors`、401、403、404、5xx、通信エラー）を1つの型にそろえる（[エラー処理と入力検証](../concepts/errors.md)） | | |
 
-どのブロックでも、HTML の文字列を差し込まない（`dangerouslySetInnerHTML`。[XSS 対策](../concepts/xss.md)）。lint で止める。
+どのブロックでも、HTML の文字列を差し込まない（`dangerouslySetInnerHTML`。[XSS 対策](../concepts/xss.md)）。lint は、この名前が識別子、文字列、テンプレートリテラルとして書かれたものを止める。文字列をつないで名前を作る書き方は lint では止めない。XSS の E2E で確かめる。
 
-api/client のほかのブロックは、`fetch` と `XMLHttpRequest` で直接通信しない。通信は api/client を通す。これも lint で止める。
+api/client のほかのブロックは、ブラウザの通信の機能を直接使わない。通信は api/client を通す。lint は、`fetch` と `XMLHttpRequest` を、そのまま、または `window`、`globalThis`、`self` のプロパティとして参照したものを止める。別名を通した参照、ほかの通信の機能（`WebSocket` など）、通信のライブラリは lint では止めない。レビューで見る。
 
 「守り方」が lint のものは、CI の静的検査で止める（[テストと品質ゲート](../concepts/testing.md)）。
 
