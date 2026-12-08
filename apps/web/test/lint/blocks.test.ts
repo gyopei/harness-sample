@@ -18,7 +18,7 @@ const blockFiles = {
 type Block = keyof typeof blockFiles;
 
 const arrows: Record<Block, Block[]> = {
-  app: ["auth", "pages"],
+  app: ["auth", "pages", "features"],
   auth: ["api/client"],
   pages: ["auth", "features", "components"],
   features: ["api/client"],

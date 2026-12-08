@@ -36,7 +36,7 @@ const webBlocks = [
 ];
 
 const webArrows = {
-  app: ["auth", "pages"],
+  app: ["auth", "pages", "features"],
   auth: ["api-client"],
   pages: ["auth", "features", "components"],
   features: ["api-client"],

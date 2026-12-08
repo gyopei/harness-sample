@@ -14,6 +14,7 @@ flowchart TB
   client["api/client<br/>API との通信"]
   app --> auth
   app --> pages
+  app --> features
   pages --> auth
   pages --> features
   pages --> ui
@@ -25,7 +26,7 @@ flowchart TB
 
 | ブロック | 責務 | してはいけないこと | 守り方 |
 |---|---|---|---|
-| app | ルーティング（[画面設計](screens.md)の URL）、全体の設定 | | |
+| app | ルーティング（[画面設計](screens.md)の URL）とルートの loader、全体の設定 | | |
 | auth | 認証状態（`loading` / `authenticated` / `unauthenticated` / `unavailable`）の管理（[起動時の認証状態の決定](../concepts/auth.md#起動時の認証状態の決定)） | pages に依存する | lint |
 | pages | 画面単位の組み立て。URL のクエリ（`page`、`feed`）と表示状態を同期する | API を直接呼ぶ | lint（api/client を import できない） |
 | features | API の呼び出しとキャッシュの更新（お気に入りやフォローの反映） | | |
