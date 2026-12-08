@@ -20,7 +20,6 @@ const homeRoute = createRoute({
   component: () => null,
 });
 
-/** ルートを組み立てる。loader は context の queryClient で先に読み始める。 */
 export function createRouter(queryClient: QueryClient) {
   return createTanStackRouter({
     routeTree: rootRoute.addChildren([homeRoute]),
