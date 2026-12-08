@@ -1,4 +1,4 @@
-// 設定を環境変数から読み、起動時に検証することを確かめる（docs/concepts/operations.md#設定とシークレット）
+// 設定の読み方と検証: docs/concepts/operations.md#設定とシークレット
 import { describe, expect, it } from "vitest";
 import { loadConfig } from "../../src/shared/config.ts";
 

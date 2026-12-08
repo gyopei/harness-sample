@@ -1,5 +1,4 @@
-// 応答を OpenAPI（packages/api-contract/openapi.yml）と照合する。契約テストのクライアント（client.ts）が、すべての応答に使う。
-// 生成した Zod ではなく openapi.yml そのものと照合する。生成の道具の誤りに引きずられないため（ADR-0018）
+// 生成した Zod ではなく openapi.yml と照合する: docs/adr/0018-contract-first-openapi.md
 import { readFileSync } from "node:fs";
 import { Ajv2020 } from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
@@ -12,11 +11,9 @@ const spec = parse(
   ),
 );
 
-// パスは servers の url（/api）からの相対で書いてある
 const basePath: string = spec.servers[0].url;
 
-// OpenAPI の文書全体を1つのスキーマとして登録し、その中を JSON Pointer で指して照合する。
-// description や example のような、JSON Schema にないキーワードは無視する（strict: false）
+// OpenAPI の description や example は JSON Schema のキーワードではないので、Ajv の strict モードでは例外になる
 const ajv = new Ajv2020({ strict: false, allErrors: true });
 addFormats.default(ajv);
 ajv.addSchema(spec, "openapi");
@@ -36,21 +33,19 @@ for (const [template, item] of Object.entries<Record<string, unknown>>(
     (operations[method.toUpperCase()] ??= []).push({
       template,
       pattern,
-      pointer: `/paths/${escape(template)}/${method}`,
+      pointer: `/paths/${toPointerToken(template)}/${method}`,
     });
   }
 }
-// /articles/feed を /articles/{slug} より先に当てはめるように、引数の少ないパスを先にする
 for (const list of Object.values(operations)) {
-  list.sort((a, b) => params(a.template) - params(b.template));
+  list.sort((a, b) => countParams(a.template) - countParams(b.template));
 }
 
-function params(template: string): number {
+function countParams(template: string): number {
   return template.split("{").length - 1;
 }
 
-// JSON Pointer の1つの区切りに入れる
-function escape(token: string): string {
+function toPointerToken(token: string): string {
   return token.replaceAll("~", "~0").replaceAll("/", "~1");
 }
 
@@ -67,20 +62,21 @@ function resolve(pointer: string): unknown {
     );
 }
 
-// $ref をたどり、たどった先の JSON Pointer を返す
-function follow(pointer: string): string {
+function followRefs(pointer: string): string {
   const ref = (resolve(pointer) as { $ref?: string }).$ref;
-  return ref === undefined ? pointer : follow(ref.slice(1));
+  return ref === undefined ? pointer : followRefs(ref.slice(1));
 }
 
 export interface RequestLine {
   method: string;
-  // /api から始まるパス。クエリを含んでよい
+  /** /api から始まるパス。クエリを含んでよい */
   path: string;
 }
 
-// 応答が、OpenAPI のその操作に書いたステータス、Content-Type、本文のスキーマに合っていなければ例外を投げる。
-// 本文を読むので、呼び出し側で本文を使うなら clone() したものを渡す
+/**
+ * 応答が、OpenAPI のその操作に書いたステータス、Content-Type、本文のスキーマに合っていなければ例外を投げる。
+ * 応答の本文を読むので、呼び出し側で本文を使うなら clone() したものを渡す。
+ */
 export async function assertMatchesOpenApi(
   request: RequestLine,
   response: Response,
@@ -108,7 +104,9 @@ export async function assertMatchesOpenApi(
       `${label}: ステータス ${status} は OpenAPI に書いていない（${Object.keys(responses).join(", ")}）`,
     );
   }
-  const responsePointer = follow(`${operation.pointer}/responses/${status}`);
+  const responsePointer = followRefs(
+    `${operation.pointer}/responses/${status}`,
+  );
   const content = (resolve(responsePointer) as { content?: object }).content;
 
   const body = await response.text();
@@ -125,7 +123,7 @@ export async function assertMatchesOpenApi(
       `${label} ${status}: Content-Type ${mediaType} は OpenAPI に書いていない（${Object.keys(content).join(", ")}）`,
     );
   }
-  const schemaPointer = `${responsePointer}/content/${escape(mediaType)}/schema`;
+  const schemaPointer = `${responsePointer}/content/${toPointerToken(mediaType)}/schema`;
   const validate = ajv.getSchema(`openapi#${schemaPointer}`);
   if (validate === undefined) {
     throw new Error(`${label} ${status}: スキーマ ${schemaPointer} がない`);

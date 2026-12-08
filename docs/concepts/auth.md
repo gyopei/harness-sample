@@ -100,7 +100,7 @@ stateDiagram-v2
 - ログインのたびに新しいIDを発行する（セッション固定攻撃への対策）。
 - Cookie は `__Host-session=<id>; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=604800`。
 - ログアウト（`POST /api/auth/logout`）では、DB のセッションを削除して Cookie を失効させ、Cognito のログアウトの URL を返す。SPA はその URL に移り、Cognito 側のログインの状態も終わらせる。
-- ログインを始めてから IdP から戻るまでの照合値（`state`、`nonce`、PKCE の `code_verifier`）は DB に保存する。ブラウザには、それを引くためのランダムなIDだけを、`__Host-login` の Cookie（`SameSite=Lax`、10分）で渡す。
+- ログインを始めてから IdP から戻るまでの照合値（`state`、`nonce`、PKCE の `code_verifier`）は DB に保存する。ブラウザには、それを引くためのランダムなIDだけを、`__Host-login` の Cookie（`SameSite=Lax`、10分）で渡す。コールバックで使った行は消し、期限切れの行は定期的に消す。
 - ローカル開発は `http://localhost` で動かす。主要なブラウザは localhost を安全なコンテキストとして扱うので、`Secure` と `__Host-` の Cookie を使える。
 
 ### CSRF 対策

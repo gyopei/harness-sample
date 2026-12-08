@@ -1,4 +1,4 @@
-// ローカルと CI で動かす、Node.js のアダプター（just dev）
+// 動かす場所ごとのアダプター: docs/architecture/api.md#組み立て方
 import { serve } from "@hono/node-server";
 import { createApp } from "../http/app.ts";
 import { loadConfig } from "../shared/config.ts";

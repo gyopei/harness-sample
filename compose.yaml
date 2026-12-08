@@ -1,11 +1,9 @@
-# ローカルと CI の環境（docs/architecture/deployment.md#local--ci）。
-# web と api はホストで動かし、ここでは PostgreSQL と模擬の IdP だけを動かす。
-# 起動と停止は just up / just down で行う。
+# ローカルと CI の環境: docs/architecture/deployment.md#local--ci
 name: conduit
 
 services:
   postgres:
-    # stg の Aurora に版をそろえる
+    # 版は stg の Aurora にそろえる: docs/architecture/deployment.md#stg
     image: postgres:17.12-alpine
     environment:
       POSTGRES_USER: conduit

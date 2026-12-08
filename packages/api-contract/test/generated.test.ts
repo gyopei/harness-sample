@@ -1,5 +1,3 @@
-// OpenAPI から生成した型と Zod のスキーマ（コミットしたもの）が、今の openapi.yml と合っているかを確かめる。
-// openapi.yml を変えて生成し直さないと、このテストが落ちる。直すには just gen を流す。
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -53,7 +51,6 @@ describe("生成物", () => {
     const dir = await tempDir();
     const changedSpec = join(dir, "openapi.yml");
     const original = await readFile(specPath, "utf8");
-    // 項目の名前を変える。型と Zod のスキーマの両方に出る
     const changed = original.replaceAll("tagList", "tags");
     expect(changed).not.toBe(original);
     await writeFile(changedSpec, changed);
@@ -70,8 +67,7 @@ describe("生成物", () => {
   });
 });
 
-describe("生成物を使う", () => {
-  // パッケージの名前で読む。exports と、zod の依存が解決できることも確かめる
+describe("生成物を、パッケージの名前（@conduit/api-contract/zod）で読んで使う", () => {
   it("Zod のスキーマで、OpenAPI の制約（maxLength、必須）どおりに入力を検証できる", () => {
     const article = { title: "t", description: "d", body: "b" };
 

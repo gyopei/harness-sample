@@ -1,4 +1,3 @@
-// DB への接続。接続のプールを持ち、終わったら close で閉じる
 import { sql } from "drizzle-orm";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import pg from "pg";
@@ -6,14 +5,15 @@ import * as schema from "./schema.ts";
 
 export interface Database {
   db: NodePgDatabase<typeof schema>;
-  // DB に問い合わせられるかを確かめる。できなければ例外を投げる
+  /** DB に問い合わせられるかを確かめる。できなければ例外を投げる。 */
   ping(): Promise<void>;
   close(): Promise<void>;
 }
 
+/** DB への接続のプールを作る。使い終わったら close で閉じる。 */
 export function createDatabase(url: string): Database {
   const pool = new pg.Pool({ connectionString: url });
-  // 待機中の接続が切れたときのエラーで、プロセスを落とさない。次の問い合わせで接続し直す
+  // pg.Pool は待機中の接続が切れると error を出し、受け手がないと Node.js のプロセスが落ちる。次の問い合わせで接続し直す
   pool.on("error", () => {});
   const db = drizzle(pool, { schema });
   return {

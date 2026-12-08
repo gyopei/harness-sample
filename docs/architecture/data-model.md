@@ -63,6 +63,15 @@ erDiagram
 
 - 列の長さの上限は、DB では持たず（`text` にする）、API の入力検証で制限する。上限の値は [OpenAPI](../../packages/api-contract/openapi.yml) の `maxLength` を正とする。
 - 一意性、外部キー、削除の連鎖（ON DELETE CASCADE）は DB の制約で守る。
+- ID は bigint の identity にし、api では JavaScript の number で扱う（2^53 を超えない前提）。comments の ID だけは、OpenAPI の `Comment.id` に合わせて integer にする。
+
+## 索引
+
+外部キーで逆から引くための索引のほかに、一覧の並びと、定期的な削除のための索引を置く。
+
+- articles: 一覧の並び（`created_at DESC, id DESC`）と、著者での絞り込みとフィード（`author_id, created_at DESC`）
+- comments: 記事ごとのコメントの一覧（`article_id, created_at DESC`）
+- sessions: ユーザーのセッションをまとめて消すため（`user_id`）と、期限切れの行を定期的に消すため（`expires_at`）
 
 ## 一覧クエリの方針
 
@@ -88,6 +97,8 @@ erDiagram
 ## 実装までの決定事項
 
 実装の前に決めておくこと。実装したら、正本はコードとテストに移るので、この節からは消す。
+
+- 記事の作成、更新とタグの付け替え（`article_tags` の `position` は tagList の順）は、1つのトランザクションで行う。
 
 ### APIのフィールドとの対応
 

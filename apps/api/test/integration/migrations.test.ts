@@ -1,7 +1,5 @@
-// スキーマ（src/db/schema.ts）とコミット済みのマイグレーション（apps/api/drizzle）がずれていないことを確かめる。
-// スキーマを変えて just gen-migration を流し忘れると、結合テストは古い SQL のまま通ってしまうため。
-// drizzle-kit generate を、マイグレーションの写しに向けて流し、新しいマイグレーションが生成されないことを見る。
-// drizzle-kit はスキーマとマイグレーションのスナップショット（drizzle/meta）を比べる。SQL を手で書き換えたことは見ない（SQL はレビューで見る）
+// 生成し忘れの検出: docs/architecture/data-model.md#マイグレーション
+// drizzle-kit はスキーマとマイグレーションのスナップショット（drizzle/meta）を比べる。SQL を手で書き換えたことは見ない
 import { execFile } from "node:child_process";
 import { cp, mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -22,9 +20,8 @@ afterEach(async () => {
   );
 });
 
-// schema（apps/api からの相対）から生成すると、コミット済みのマイグレーションに足されるファイルの名前と、drizzle-kit の出力を返す
 async function generate(
-  schema: string,
+  schemaFromApiRoot: string,
 ): Promise<{ added: string[]; output: string }> {
   const dir = await mkdtemp(path.join(tmpdir(), "conduit-migrations-"));
   temporaries.push(dir);
@@ -41,7 +38,7 @@ async function generate(
       "--dialect",
       "postgresql",
       "--schema",
-      schema,
+      schemaFromApiRoot,
       "--out",
       path.relative(apiRoot, out),
     ],

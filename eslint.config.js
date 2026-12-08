@@ -2,31 +2,23 @@ import js from "@eslint/js";
 import boundaries from "eslint-plugin-boundaries";
 import tseslint from "typescript-eslint";
 
-// api の層（docs/architecture/api.md#層）と、apps/api/src のディレクトリの対応。
-// パターンは src からの相対で、パスの右側と照合する（テストの fixtures も同じ構成にしている）。
-// modules/<モジュール>/ の下に、層ごとのディレクトリを置く。
+// 層と依存の向き: docs/architecture/api.md#層
+// eslint-plugin-boundaries はパターンをパスの右側と照合するので、テストの fixtures の同じ構成にも当たる
 const apiLayers = [
-  // アダプター: 動かす場所ごとのエントリー（docs/architecture/api.md#組み立て方）
+  // 動かす場所ごとのアダプター: docs/architecture/api.md#組み立て方
   { type: "adapter", pattern: "src/adapters" },
-  // HTTP層: アプリの組み立てと middleware は src/http、モジュールのルートは modules/*/http
   { type: "http", pattern: ["src/http", "src/modules/*/http"] },
-  // トランザクションスクリプト層
   {
     type: "transaction-script",
     pattern: "src/modules/*/transaction-scripts",
   },
-  // ドメイン層
   { type: "domain", pattern: "src/modules/*/domain" },
-  // リポジトリ層
   { type: "repository", pattern: "src/modules/*/repositories" },
-  // db: テーブルの定義（スキーマ）、DB への接続、マイグレーションを流す関数
   { type: "db", pattern: "src/db" },
-  // shared: 設定、共通の部品
   { type: "shared", pattern: "src/shared" },
 ];
 
-// 層から層への依存で、許すもの（図の矢印。アダプターは組み立てと設定を使い、DB の接続を作って渡す）。
-// 同じ層の中の依存は、すべての層で許す
+// 層の図の矢印。同じ層の中の依存は、すべての層で許す
 const apiArrows = {
   adapter: ["http", "db", "shared"],
   http: ["transaction-script", "shared"],
@@ -46,13 +38,13 @@ export default tseslint.config(
   {
     ignores: [
       "spec/",
-      // OpenAPI から生成したもの（just gen）
+      // 生成物は lint しない: docs/adr/0025-orval-for-zod-and-fetch-client.md
       "packages/api-contract/src/generated/",
       "**/dist/",
       "**/node_modules/",
       // 層の lint のテストが使う。わざと違反を含む
       "apps/api/test/fixtures/",
-      // 作業者のローカルの記録と、取ってきた上流。リポジトリに入らない
+      // 作業者のローカルの記録: AGENTS.md#共有の場とローカル
       ".work/",
     ],
   },
@@ -135,7 +127,6 @@ export default tseslint.config(
           message: "ドメイン層では HTTP に触れない",
         },
         {
-          // globalThis.Date のように、グローバルのオブジェクトを経由して上の禁止を抜けられるため
           name: "globalThis",
           message: "ドメイン層ではグローバルのオブジェクトに触れない",
         },
@@ -155,13 +146,11 @@ export default tseslint.config(
       "no-restricted-syntax": [
         "error",
         {
-          // Math.random と Math["random"]
           selector:
             "MemberExpression[object.name='Math']:matches([property.name='random'], [property.value='random'])",
           message: "ドメイン層では乱数に触れない。引数で受け取る",
         },
         {
-          // const { random } = Math
           selector:
             "VariableDeclarator[init.name='Math'] > ObjectPattern > Property[key.name='random']",
           message: "ドメイン層では乱数に触れない。引数で受け取る",

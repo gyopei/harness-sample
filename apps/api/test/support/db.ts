@@ -1,19 +1,18 @@
-// テストから DB に接続するための部品。接続先は Compose の PostgreSQL（compose.yaml）。
-// テストのデータは、テストごとに作るデータベースで分ける（createTestDatabase）。
+// テストごとのデータベース: docs/concepts/testing.md
 import { randomUUID } from "node:crypto";
 import pg from "pg";
 
-// DATABASE_URL で差し替えられる。既定は compose.yaml の PostgreSQL
+/** テストが接続する PostgreSQL。環境変数 DATABASE_URL で差し替えられる。既定は compose.yaml の PostgreSQL。 */
 export const databaseUrl =
   process.env.DATABASE_URL ??
   "postgres://conduit:conduit@localhost:5432/conduit";
 
+/** 接続する。待ち受けがない（Compose が止まっている）ときは、just up を促す例外を投げる。 */
 export async function connect(url: string = databaseUrl): Promise<pg.Client> {
   const client = new pg.Client({ connectionString: url });
   try {
     await client.connect();
   } catch (cause) {
-    // 待ち受けがない（Compose が止まっている）ときだけ言い換える。認証やデータベース名の誤りは、元の原因のまま返す
     if (!isConnectionRefused(cause)) throw cause;
     const target = new URL(url);
     throw new Error(
@@ -33,13 +32,13 @@ function isConnectionRefused(error: unknown): boolean {
 }
 
 export interface TestDatabase {
-  // 作ったデータベースへの接続 URL
+  /** 作ったデータベースへの接続 URL */
   url: string;
-  // データベースを消す。残った接続は切る
+  /** データベースを消す。残った接続は切る。 */
   drop(): Promise<void>;
 }
 
-// 空のデータベースを作る。テストどうしでデータが混ざらないように、テストごとに作って消す
+/** 空のデータベースを作る。テストどうしでデータが混ざらないように、テストごとに作って消す。 */
 export async function createTestDatabase(): Promise<TestDatabase> {
   const name = `test_${randomUUID().replaceAll("-", "")}`;
   const admin = await connect();

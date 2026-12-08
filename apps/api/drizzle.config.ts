@@ -1,4 +1,4 @@
-// drizzle-kit の設定。スキーマ（src/db/schema.ts）から SQL のマイグレーションを drizzle/ に生成する（just gen-migration）
+// マイグレーションの作り方: docs/architecture/data-model.md#マイグレーション
 import { defineConfig } from "drizzle-kit";
 
 export default defineConfig({

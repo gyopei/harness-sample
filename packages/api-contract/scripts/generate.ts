@@ -1,5 +1,4 @@
-// OpenAPI（openapi.yml）から、型と Zod のスキーマを生成する。just gen から流す。
-// 道具は Orval。版は package.json で固定している。
+// 生成の道具と生成するもの: docs/adr/0025-orval-for-zod-and-fetch-client.md
 import { execFile } from "node:child_process";
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
@@ -8,7 +7,7 @@ import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
 
-// 生成物の置き場所。手で書き換えない
+/** 生成物の置き場所。手で書き換えず、just gen で出し直す。 */
 export const generatedDir = fileURLToPath(
   new URL("../src/generated/", import.meta.url),
 );
@@ -18,15 +17,13 @@ const orval = fileURLToPath(
   new URL("../node_modules/.bin/orval", import.meta.url),
 );
 
+/** OpenAPI から Zod のスキーマを outDir に生成する。前の生成物は消してから出し直す。 */
 export async function generate(options: {
   input: string;
   outDir: string;
 }): Promise<void> {
-  // OpenAPI から消えたものが残らないように、生成し直す前に消す
   await rm(options.outDir, { recursive: true, force: true });
 
-  // 入力の検証に使う Zod のスキーマ（操作ごとの本文、パスの引数、クエリ、応答）。
-  // 型は z.infer で取り出す。web の fetch のクライアントの生成は、web の api/client を作るときに足す
   await execFileAsync(orval, [
     "--input",
     options.input,
