@@ -26,6 +26,24 @@ const apiArrows = {
   shared: [],
 };
 
+const webBlocks = [
+  { type: "app", pattern: "src/app" },
+  { type: "auth", pattern: "src/auth" },
+  { type: "pages", pattern: "src/pages" },
+  { type: "features", pattern: "src/features" },
+  { type: "components", pattern: "src/components" },
+  { type: "api-client", pattern: "src/api/client" },
+];
+
+const webArrows = {
+  app: ["auth", "pages"],
+  auth: ["api-client"],
+  pages: ["auth", "features", "components"],
+  features: ["api-client"],
+  components: [],
+  "api-client": [],
+};
+
 const apiDomainFiles = [
   "apps/api/src/modules/*/domain/**",
   "apps/api/test/fixtures/*/src/modules/*/domain/**",
@@ -40,8 +58,9 @@ export default tseslint.config(
       "packages/api-contract/src/generated/",
       "**/dist/",
       "**/node_modules/",
-      // 層の lint のテストが使う。わざと違反を含む
+      // 層とブロックの lint のテストが使う。わざと違反を含む
       "apps/api/test/fixtures/",
+      "apps/web/test/fixtures/",
       // 作業者のローカルの記録。リポジトリに入らない
       ".work/",
     ],
@@ -100,6 +119,49 @@ export default tseslint.config(
             },
           ],
         },
+      ],
+    },
+  },
+  {
+    files: ["apps/web/**/*.{ts,tsx}"],
+    plugins: { boundaries },
+    settings: {
+      "boundaries/elements": webBlocks,
+      "boundaries/include": [
+        "apps/web/src/**",
+        "apps/web/test/fixtures/*/src/**",
+      ],
+    },
+    rules: {
+      "boundaries/no-unknown-files": "error",
+      "boundaries/no-unknown-dependencies": "error",
+      "boundaries/dependencies": [
+        "error",
+        {
+          default: "disallow",
+          checkAllOrigins: true,
+          policies: [
+            ...Object.entries(webArrows).map(([from, to]) => ({
+              from: { element: { type: from } },
+              allow: { to: { element: { types: [from, ...to] } } },
+            })),
+            {
+              from: { element: { types: Object.keys(webArrows) } },
+              allow: { to: { module: { origin: ["external", "core"] } } },
+            },
+          ],
+        },
+      ],
+      "no-restricted-syntax": [
+        "error",
+        ...[
+          "JSXAttribute[name.name='dangerouslySetInnerHTML']",
+          "Property[key.name='dangerouslySetInnerHTML']",
+          "Property[key.value='dangerouslySetInnerHTML']",
+        ].map((selector) => ({
+          selector,
+          message: "HTML の文字列を差し込まない。XSS の入り口になる",
+        })),
       ],
     },
   },

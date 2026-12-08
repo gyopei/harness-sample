@@ -18,5 +18,5 @@
 | `api/bruno/`、`api/*.sh`、`api/hurl-to-bruno.js` | `specs/api/` | Hurl と一緒に削除する |
 | `e2e/` | `specs/e2e/` | 本PJのE2Eとして保守する。実装が始まったら `apps/web/e2e/` に移す |
 | `docs/` | `docs/src/content/docs/{specifications,implementation-creation}/` | 参考資料。設計書（`docs/`）と食い違ったら設計書が優先 |
-| `styles.css` | `assets/theme/styles.css` | SPA の見た目の土台 |
-| `assets/default-avatar.svg` | `assets/media/default-avatar.svg` | 全ユーザー共通のアバター。SPA から自前で配信する（[ADR-0012](../../docs/adr/0012-no-external-resources.md)） |
+| [`apps/web/src/app/styles.css`](../../apps/web/src/app/styles.css) | `assets/theme/styles.css` | SPA の見た目の土台として、本PJで保守する |
+| [`apps/web/public/default-avatar.svg`](../../apps/web/public/default-avatar.svg) | `assets/media/default-avatar.svg` | 全ユーザー共通のアバター。SPA から自前で配信する（[ADR-0012](../../docs/adr/0012-no-external-resources.md)） |
