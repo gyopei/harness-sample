@@ -63,7 +63,7 @@ T-0005 の作業中に、作業者の指摘から起こした。
 
 - コメントからの参照は、更新し続ける設計書を指さず、ADR だけにした（作業者の判断）。設計書を参照すると、設計書を直すたびにコメントも見直すことになり、二重管理を生む。ADR は書き換えない記録なので、参照しても管理する範囲が増えない。「やること」は「設計書や ADR へのリンク」だが、それより狭めた。
 - ADR への参照は、遠回りに見える実装や定石から外れた実装にだけ付ける（作業者の判断）。残したのは、生成した Zod ではなく `openapi.yml` と照合すること（`apps/api/test/support/openapi.ts`）、ログイン済みの状態を DB に直接作ること（`apps/api/test/support/session.ts`）、AI レビューの記録を共有しないこと（`.gitignore`）の3つ。
-- ignore の設定とファイルで外す理由のコメントは、lint と整形の抑止の理由に含めて残した（`.prettierignore`、`.remarkignore`、`eslint.config.js` の `ignores`）。`node_modules/` や `dist/` のように名前から理由が分かるものには書かない（作業者の判断）。
+- ignore の設定とファイルで外す理由のコメントは、lint と整形の抑止の理由に含めて残した（`.prettierignore`、`.remarkignore`、`eslint.config.js` の `ignores`）。`node_modules/`、`dist/`、`pnpm-lock.yaml` のように名前から理由が分かるものには書かない（作業者の判断）。`.gitignore` がこの規則に入るかは決めていない。今の行は、名前から分かるか理由が書いてあるので、どちらでも変えるものはない。
 - 消すコメントのうち「消したり変えたりしてはいけない理由」を書いていたものは、同じ中身のテストがあることを確かめてから消した。名前で表せるものは名前を変えた（`toPointerToken`、`followRefs`、`nothingListening` など）。
 
 気づいたが手を付けなかった観点
