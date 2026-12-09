@@ -12,7 +12,6 @@ import { createTestDatabase, type TestDatabase } from "../support/db.ts";
 import { createSession } from "../support/session.ts";
 
 const appOrigin = "http://localhost:4173";
-const day = 24 * 60 * 60 * 1000;
 const updateMethods = ["POST", "PUT", "DELETE", "PATCH"];
 
 let testDatabase: TestDatabase;
@@ -126,23 +125,6 @@ describe("セッション", () => {
   it("有効期限を過ぎたセッションなら 401 を返し、Cookie を失効させる", async () => {
     const { sessionId } = await createSession(database);
     await setSession(sessionId, { expiresAt: new Date(Date.now() - 1000) });
-    const app = createTestApp();
-
-    for (const path of ["/api/required", "/api/optional"]) {
-      const res = await app.request(path, withSession(sessionId));
-
-      expect(res.status).toBe(401);
-      expect(await res.json()).toEqual({ errors: { session: ["is invalid"] } });
-      expectSessionCookieCleared(res);
-    }
-  });
-
-  it("14日以上使われていないセッションは、ログインから7日の有効期限も過ぎているので 401 を返し、Cookie を失効させる", async () => {
-    const { sessionId } = await createSession(database);
-    await setSession(sessionId, {
-      createdAt: new Date(Date.now() - 15 * day),
-      expiresAt: new Date(Date.now() - 8 * day),
-    });
     const app = createTestApp();
 
     for (const path of ["/api/required", "/api/optional"]) {
