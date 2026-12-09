@@ -182,7 +182,7 @@ describe("外部のパッケージへの依存", () => {
     },
   );
 
-  it.each(["hono", "hono/http-exception"])(
+  it.each(["hono", "hono/http-exception", "@hono/node-server"])(
     "トランザクションスクリプト層から %s への import で落ちる",
     async (source) => {
       const messages = await lint(
