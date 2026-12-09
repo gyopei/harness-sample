@@ -28,6 +28,7 @@ export function createApp(deps: AppDependencies): Hono<AppEnv> {
   app.use(wrapNonErrors());
   app.use("/api/*", csrf(deps.appOrigin), session(deps.db));
   app.onError(errorHandler(deps.logger));
+  app.notFound((c) => c.json({ errors: { route: ["not found"] } }, 404));
 
   app.get("/healthz", async (c) => {
     try {

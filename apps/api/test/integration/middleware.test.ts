@@ -262,6 +262,23 @@ describe("エラー", () => {
   );
 });
 
+describe("どのルートにも当たらないパス", () => {
+  it.each(["GET", "POST"])(
+    "%s は 404 を GenericErrorModel の形で返す",
+    async (method) => {
+      const app = createTestApp();
+
+      const res = await app.request("/api/no-such-route", {
+        method,
+        headers: { origin: appOrigin },
+      });
+
+      expect(res.status).toBe(404);
+      expect(await res.json()).toEqual({ errors: { route: ["not found"] } });
+    },
+  );
+});
+
 describe("ログ", () => {
   it("1リクエストにつき1行、requestId、ルート、ステータス、処理時間、ユーザーIDを出す", async () => {
     const { user, sessionId } = await createSession(database);
