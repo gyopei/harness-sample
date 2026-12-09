@@ -105,4 +105,4 @@ stateDiagram-v2
 ### CSRF 対策
 
 - AWS では、自分のオリジンを CloudFront Function が付ける `X-Forwarded-Host` で決める（独自ドメインを使わないため。[ADR-0007](../adr/0007-aws-hosting.md)）。
-- Lambda の関数 URL は IAM 認証にし、CloudFront の OAC が署名したリクエストだけを受け付ける。署名のない直接の呼び出しは、Lambda が起動する前に AWS が拒否する。そのため SPA は、POST と PUT で本文の SHA-256 を `x-amz-content-sha256` ヘッダーで送る（[ADR-0020](../adr/0020-function-url-oac.md)）。
+- Lambda の関数 URL は IAM 認証にし、CloudFront の OAC が署名したリクエストだけを受け付ける。署名のない直接の呼び出しは、Lambda が起動する前に AWS が拒否する。そのため SPA は、POST と PUT でリクエストボディの SHA-256 を `x-amz-content-sha256` ヘッダーで送る（[ADR-0020](../adr/0020-function-url-oac.md)）。
