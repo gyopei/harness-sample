@@ -1,6 +1,6 @@
 import { Hono, type Context } from "hono";
 import { UpdateCurrentUserBody } from "@conduit/api-contract/zod";
-import { UnauthorizedError, ValidationError } from "../../../shared/errors.ts";
+import { UnauthorizedError } from "../../../shared/errors.ts";
 import type { AppEnv } from "../../../http/env.ts";
 import { parseInput, readJsonBody } from "../../../http/input.ts";
 import { getCurrentUser } from "../transaction-scripts/get-current-user.ts";
@@ -23,10 +23,6 @@ export function userRoutes(deps: {
       UpdateCurrentUserBody,
       await readJsonBody(c),
     );
-    // orval 8.51.0 は OpenAPI の minProperties を Zod のスキーマに写さないので、少なくとも1つの項目があることをここで確かめる
-    if (Object.keys(changes).length === 0) {
-      throw new ValidationError({ user: ["can't be blank"] });
-    }
     const user = await updateCurrentUser(deps.db, userId, changes);
     return c.json({ user });
   });
