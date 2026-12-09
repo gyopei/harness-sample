@@ -145,10 +145,12 @@ describe("セッション", () => {
     }
   });
 
-  it("14日以上使われていないセッションなら、有効期限の前でも 401 を返し、Cookie を失効させる", async () => {
+  it("14日以上使われていないセッションは、ログインから7日の有効期限も過ぎているので 401 を返し、Cookie を失効させる", async () => {
     const { sessionId } = await createSession(database);
     await setSession(sessionId, {
-      lastSeenAt: new Date(Date.now() - 14 * day - 1000),
+      createdAt: new Date(Date.now() - 15 * day),
+      lastSeenAt: new Date(Date.now() - 15 * day),
+      expiresAt: new Date(Date.now() - 8 * day),
     });
     const app = createTestApp();
 
