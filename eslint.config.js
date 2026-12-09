@@ -130,6 +130,20 @@ export default tseslint.config(
                 to: { module: { source: ["drizzle-orm", "drizzle-orm/**"] } },
               },
             },
+            {
+              from: {
+                element: {
+                  types: [
+                    "http",
+                    "transaction-script",
+                    "repository",
+                    "db",
+                    "shared",
+                  ],
+                },
+              },
+              disallow: { to: { module: { source: ["pino", "pino/**"] } } },
+            },
           ],
         },
       ],
