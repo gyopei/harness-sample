@@ -2,7 +2,7 @@
 id: T-0010
 title: 自分のユーザー情報の参照と更新（/user）を作る
 type: api
-status: review
+status: done
 refs: [F-04, D-01, D-04, D-06]
 ---
 
