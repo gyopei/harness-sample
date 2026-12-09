@@ -1,4 +1,3 @@
-// auth.hurl の /user の部分を移したもの。移さなかったアサーションと理由は T-0010 の PR に書く（docs/risks.md の R-01）
 import { eq } from "drizzle-orm";
 import { pino } from "pino";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
@@ -122,7 +121,6 @@ describe("PUT /api/user", () => {
     expect((await userRow(user.id)).bio).toBeNull();
   });
 
-  // auth.hurl は空の文字列を null にするとしていたが、OpenAPI の共通の約束では空白だけの文字列は can't be blank になる
   it.each(["", "  \n"])(
     "bio に空白だけの文字列（%j）を送ると 422 を返し、変えない",
     async (bio) => {

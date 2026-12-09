@@ -57,7 +57,7 @@ export function errorHandler(logger: Logger): ErrorHandler<AppEnv> {
   };
 }
 
-// 秘密（OIDC の state、nonce、code_verifier）を持つテーブル。HTTP 層は db を import できないので、名前で持つ
+// 秘密（OIDC の state、nonce、code_verifier）を持つテーブル
 const tablesWithSecrets = ["login_attempts"];
 
 /**

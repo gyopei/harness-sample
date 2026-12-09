@@ -13,7 +13,6 @@ export async function updateCurrentUser(
 ): Promise<CurrentUser> {
   const user = await updateUser(db, userId, changes);
   if (user === "username_taken") throw new ConflictError("username");
-  // getCurrentUser と同じく、有効なセッションのユーザーは必ずいる
   if (user === null) throw new Error(`user ${userId} not found`);
   return user;
 }
