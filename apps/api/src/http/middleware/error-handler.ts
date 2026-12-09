@@ -1,7 +1,7 @@
 import type { ErrorHandler, MiddlewareHandler } from "hono";
 import { setCookie } from "hono/cookie";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
-import type { Logger } from "pino";
+import type { Logger } from "../../shared/logger.ts";
 import {
   ConflictError,
   ForbiddenError,

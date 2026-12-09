@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { requestId } from "hono/request-id";
-import type { Logger } from "pino";
+import type { Logger } from "../shared/logger.ts";
 import type { authenticateSession } from "../modules/auth/transaction-scripts/authenticate-session.ts";
 import type { AppEnv } from "./env.ts";
 import { csrf } from "./middleware/csrf.ts";

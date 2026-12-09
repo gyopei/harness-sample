@@ -1,5 +1,5 @@
 import type { MiddlewareHandler } from "hono";
-import type { Logger } from "pino";
+import type { Logger } from "../../shared/logger.ts";
 import type { AppEnv } from "../env.ts";
 
 /** 1リクエストにつき1行、requestId、ルート、ステータス、処理時間、ユーザーIDをログに出す。ヘッダーと本文は出さない。 */
