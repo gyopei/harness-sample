@@ -58,31 +58,17 @@ export const GetCurrentUserResponse = zod.object({
  * ログインしているユーザーの情報を更新する。
  * @summary 自分のユーザー情報を更新する
  */
-export const updateCurrentUserBodyUserOneUsernameMax = 50;
+export const updateCurrentUserBodyUserUsernameMax = 50;
 
-export const updateCurrentUserBodyUserOneBioMax = 1000;
-
-export const updateCurrentUserBodyUserTwoUsernameMax = 50;
-
-export const updateCurrentUserBodyUserTwoBioMax = 1000;
-
-export const updateCurrentUserBodyUserThreeUsernameMax = 50;
-
-export const updateCurrentUserBodyUserThreeBioMax = 1000;
+export const updateCurrentUserBodyUserBioMax = 1000;
 
 
 
 export const UpdateCurrentUserBody = zod.object({
-  "user": zod.union([zod.object({
-  "username": zod.string().max(updateCurrentUserBodyUserOneUsernameMax),
-  "bio": zod.string().max(updateCurrentUserBodyUserOneBioMax).nullish().describe('消すときは null を送る。空の文字列や空白だけの文字列は `can\'t be blank` になる（共通の約束）。')
-}),zod.object({
-  "username": zod.string().max(updateCurrentUserBodyUserTwoUsernameMax).optional(),
-  "bio": zod.string().max(updateCurrentUserBodyUserTwoBioMax).nullable().describe('消すときは null を送る。空の文字列や空白だけの文字列は `can\'t be blank` になる（共通の約束）。')
-})]).and(zod.object({
-  "username": zod.string().max(updateCurrentUserBodyUserThreeUsernameMax).optional(),
-  "bio": zod.string().max(updateCurrentUserBodyUserThreeBioMax).nullish().describe('消すときは null を送る。空の文字列や空白だけの文字列は `can\'t be blank` になる（共通の約束）。')
-})).describe('メールアドレスとパスワードは IdP で管理するので、ここでは変えられない。User の `email` は、ログインのたびに ID トークンから写す。')
+  "user": zod.object({
+  "username": zod.string().max(updateCurrentUserBodyUserUsernameMax).optional(),
+  "bio": zod.string().max(updateCurrentUserBodyUserBioMax).nullish().describe('消すときは null を送る。空の文字列や空白だけの文字列は `can\'t be blank` になる（共通の約束）。')
+}).describe('メールアドレスとパスワードは IdP で管理するので、ここでは変えられない。User の `email` は、ログインのたびに ID トークンから写す。')
 })
 
 export const UpdateCurrentUserResponse = zod.object({

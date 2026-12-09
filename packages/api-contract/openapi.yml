@@ -539,11 +539,6 @@ components:
     UpdateUser:
       description: メールアドレスとパスワードは IdP で管理するので、ここでは変えられない。User の `email` は、ログインのたびに ID トークンから写す。
       type: object
-      anyOf:
-        - required:
-            - username
-        - required:
-            - bio
       properties:
         username:
           type: string
@@ -869,7 +864,7 @@ components:
   requestBodies:
     UpdateUserRequest:
       required: true
-      description: 更新するユーザー情報。少なくとも **1つ** の項目が必要。
+      description: 更新するユーザー情報。username か bio の少なくとも **1つ** が必要。ほかの項目は無視し、数に入れない。
       content:
         application/json:
           schema:

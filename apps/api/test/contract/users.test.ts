@@ -243,16 +243,17 @@ describe("PUT /api/user", () => {
       { bio: "a".repeat(1001) },
       { bio: ["is too long"] },
     ],
+    ["username が文字列でない", { username: 1 }, { username: ["is invalid"] }],
     [
-      "username が文字列でない",
-      { username: 1 },
-      { user: ["is invalid"], username: ["is invalid"] },
+      "username と bio を送り、username が50文字を超える",
+      { username: "a".repeat(51), bio: "b" },
+      { username: ["is too long"] },
     ],
-    ["項目が1つもない", {}, { user: ["is invalid"] }],
+    ["項目が1つもない", {}, { user: ["can't be blank"] }],
     [
       "変えられない項目（email）しかない",
       { email: "x@example.com" },
-      { user: ["is invalid"] },
+      { user: ["can't be blank"] },
     ],
   ])("%s なら 422 を返し、変えない", async (_, input, errors) => {
     const { user, request } = await signedIn({ username: "alice" });
