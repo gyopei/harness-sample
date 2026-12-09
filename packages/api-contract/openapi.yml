@@ -864,7 +864,7 @@ components:
   requestBodies:
     UpdateUserRequest:
       required: true
-      description: 更新するユーザー情報。username か bio の少なくとも **1つ** が必要。ほかの項目は無視し、数に入れない。
+      description: 更新するユーザー情報。username か bio の少なくとも **1つ** が必要。ほかの項目は無視し、数に入れない。1つもなければ、エラーのキーが `user`（`can't be blank`）になる。
       content:
         application/json:
           schema:
