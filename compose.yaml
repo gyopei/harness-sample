@@ -41,6 +41,9 @@ services:
       DATABASE_URL: postgres://conduit:conduit@postgres:5432/conduit
       PORT: "3000"
       APP_ORIGIN: http://localhost:4173
+      OIDC_ISSUER: http://mock-oauth2-server:8080/default
+      OIDC_CLIENT_ID: conduit
+      OIDC_CLIENT_SECRET: conduit
     volumes:
       - .:/app:ro
     depends_on:

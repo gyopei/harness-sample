@@ -88,18 +88,9 @@ stateDiagram-v2
 
 実装の前に決めておくこと。実装したら、正本はコードとテストに移るので、この節からは消す。
 
-### ユーザー
-
-- 初めてログインしたユーザーは、ID トークンの `sub` をキーにして作る。ユーザー名は意味のない名前を自動で作り、設定画面で変えられる（作り方は [api の構造](../architecture/api.md#業務のルール)）。
-- `email` は ID トークンの値の写しで、ログインのたびに更新する。
-
 ### セッション
 
-- ログインのたびに新しいIDを発行する（セッション固定攻撃への対策）。
-- 期限切れのセッションの行は、定期的に消す。
-- Cookie は `__Host-session=<id>; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age=604800`。
-- ログアウト（`POST /api/auth/logout`）では、DB のセッションを削除して Cookie を失効させ、Cognito のログアウトの URL を返す。SPA はその URL に移り、Cognito 側のログインの状態も終わらせる。
-- ログインを始めてから IdP から戻るまでの照合値（`state`、`nonce`、PKCE の `code_verifier`）は DB に保存する。ブラウザには、それを引くためのランダムなIDだけを、`__Host-login` の Cookie（`SameSite=Lax`、10分）で渡す。コールバックで使った行は消し、期限切れの行は定期的に消す。
+- 期限切れのセッションの行と、ログインの照合値（`login_attempts`）の行は、定期的に消す。
 - ローカル開発は `http://localhost` で動かす。主要なブラウザは localhost を安全なコンテキストとして扱うので、`Secure` と `__Host-` の Cookie を使える。
 
 ### CSRF 対策

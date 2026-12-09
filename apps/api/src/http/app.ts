@@ -2,6 +2,8 @@ import { Hono } from "hono";
 import { requestId } from "hono/request-id";
 import { NotFoundError } from "../shared/errors.ts";
 import type { Logger } from "../shared/logger.ts";
+import type { OidcClient } from "../shared/oidc.ts";
+import { authRoutes } from "../modules/auth/http/routes.ts";
 import type { authenticateSession } from "../modules/auth/transaction-scripts/authenticate-session.ts";
 import type { AppEnv } from "./env.ts";
 import { csrf } from "./middleware/csrf.ts";
@@ -17,6 +19,8 @@ export interface AppDependencies {
   db: Parameters<typeof authenticateSession>[0];
   /** 自分のオリジン。更新系のリクエストの Origin ヘッダーと照合する。 */
   appOrigin: string;
+  /** ログインで IdP とやり取りする OIDC のクライアント */
+  oidc: OidcClient;
   logger: Logger;
 }
 
@@ -32,6 +36,8 @@ export function createApp(deps: AppDependencies): Hono<AppEnv> {
   app.notFound(() => {
     throw new NotFoundError("route");
   });
+
+  app.route("/api/auth", authRoutes(deps));
 
   app.get("/healthz", async (c) => {
     try {

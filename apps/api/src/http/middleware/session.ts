@@ -1,10 +1,8 @@
 import type { MiddlewareHandler } from "hono";
-import { getCookie } from "hono/cookie";
 import { authenticateSession } from "../../modules/auth/transaction-scripts/authenticate-session.ts";
 import { UnauthorizedError } from "../../shared/errors.ts";
+import { getSessionCookie } from "../cookies.ts";
 import type { AppEnv } from "../env.ts";
-
-export const sessionCookieName = "__Host-session";
 
 /**
  * セッションの Cookie からユーザーを決め、userId に置く。Cookie がなければ null（閲覧者なし）にする。
@@ -14,7 +12,7 @@ export function session(
   db: Parameters<typeof authenticateSession>[0],
 ): MiddlewareHandler<AppEnv> {
   return async (c, next) => {
-    const sessionId = getCookie(c, sessionCookieName);
+    const sessionId = getSessionCookie(c);
     c.set("userId", null);
     if (sessionId !== undefined) {
       const userId = await authenticateSession(db, sessionId, new Date());

@@ -8,6 +8,7 @@ import { sessions } from "../../src/db/schema.ts";
 import { createApp } from "../../src/http/app.ts";
 import { UnauthorizedError } from "../../src/shared/errors.ts";
 import { hashSessionId } from "../../src/shared/session-id.ts";
+import { createTestOidcClient } from "../support/idp.ts";
 import { createTestDatabase, type TestDatabase } from "../support/db.ts";
 import { createSession } from "../support/session.ts";
 
@@ -48,6 +49,7 @@ function createTestApp() {
     pingDatabase: database.ping,
     db: database.db,
     appOrigin,
+    oidc: createTestOidcClient(appOrigin),
     logger: captureLogger(),
   });
   app.get("/api/optional", (c) => c.json({ userId: c.get("userId") }));

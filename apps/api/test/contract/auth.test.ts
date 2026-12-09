@@ -14,6 +14,8 @@ import { createSession } from "../support/session.ts";
 
 const appOrigin = "http://localhost:4173";
 const loginFailed = "/login?error=login_failed";
+// 失敗のテストで IdP にログインする利用者。email を持たせ、email がないことで失敗しないようにする
+const alice = { sub: "alice", claims: { email: "alice@example.com" } };
 
 let testDatabase: TestDatabase;
 let database: Database;
@@ -129,6 +131,28 @@ describe("GET /api/auth/login", () => {
     expect(cookieOf(res, "__Host-session")).toBeUndefined();
   });
 
+  it("照合値は10分で切れる", async () => {
+    const before = Date.now();
+    const res = await request("/api/auth/login");
+
+    const [row] = await database.db
+      .select()
+      .from(loginAttempts)
+      .where(
+        eq(
+          loginAttempts.idHash,
+          hashSessionId(cookieOf(res, "__Host-login")!.value),
+        ),
+      );
+    const tenMinutes = 10 * 60 * 1000;
+    expect(row!.expiresAt.getTime()).toBeGreaterThanOrEqual(
+      before + tenMinutes,
+    );
+    expect(row!.expiresAt.getTime()).toBeLessThanOrEqual(
+      Date.now() + tenMinutes,
+    );
+  });
+
   it("呼ぶたびに、別の state、nonce、ログイン用の Cookie を作る", async () => {
     const first = await request("/api/auth/login");
     const second = await request("/api/auth/login");
@@ -234,7 +258,7 @@ describe("GET /api/auth/callback", () => {
     it("state がログイン用の Cookie の照合値と合わない", async () => {
       const mine = await startLogin();
       const theirs = await startLogin();
-      const path = await signInAtIdp(theirs.authorizeUrl, { sub: "alice" });
+      const path = await signInAtIdp(theirs.authorizeUrl, alice);
 
       const res = await callback(path, mine.loginId);
 
@@ -244,7 +268,7 @@ describe("GET /api/auth/callback", () => {
 
     it("ログイン用の照合値が期限切れ", async () => {
       const { authorizeUrl, loginId } = await startLogin();
-      const path = await signInAtIdp(authorizeUrl, { sub: "alice" });
+      const path = await signInAtIdp(authorizeUrl, alice);
       await database.db
         .update(loginAttempts)
         .set({ expiresAt: new Date(Date.now() - 1000) });
@@ -255,21 +279,27 @@ describe("GET /api/auth/callback", () => {
       expect(await countRows(sessions)).toBe(0);
     });
 
-    it("同じコールバックを2回使う", async () => {
+    it("使い済みの照合値で、もう一度コールバックを呼ぶ", async () => {
       const { authorizeUrl, loginId } = await startLogin();
-      const path = await signInAtIdp(authorizeUrl, { sub: "alice" });
+      const path = await signInAtIdp(authorizeUrl, alice);
       const first = await callback(path, loginId);
       expect(first.headers.get("location")).toBe("/");
 
-      const second = await callback(path, loginId);
+      const again = await callback(path, loginId);
+      // IdP は同じ state で新しい認可コードを出すので、使い済みかどうかは api の照合値でしか止まらない
+      const fresh = await callback(
+        await signInAtIdp(authorizeUrl, alice),
+        loginId,
+      );
 
-      expectLoginFailed(second);
+      expectLoginFailed(again);
+      expectLoginFailed(fresh);
       expect(await countRows(sessions)).toBe(1);
     });
 
     it("ログイン用の Cookie がない", async () => {
       const { authorizeUrl } = await startLogin();
-      const path = await signInAtIdp(authorizeUrl, { sub: "alice" });
+      const path = await signInAtIdp(authorizeUrl, alice);
 
       const res = await callback(path, undefined);
 
@@ -279,7 +309,7 @@ describe("GET /api/auth/callback", () => {
 
     it("DB にないログイン用の Cookie", async () => {
       const { authorizeUrl } = await startLogin();
-      const path = await signInAtIdp(authorizeUrl, { sub: "alice" });
+      const path = await signInAtIdp(authorizeUrl, alice);
 
       const res = await callback(path, "not-a-known-login");
 
@@ -326,7 +356,7 @@ describe("GET /api/auth/callback", () => {
     it("失敗しても、照合値の行を消す", async () => {
       const mine = await startLogin();
       const theirs = await startLogin();
-      const path = await signInAtIdp(theirs.authorizeUrl, { sub: "alice" });
+      const path = await signInAtIdp(theirs.authorizeUrl, alice);
 
       await callback(path, mine.loginId);
 
