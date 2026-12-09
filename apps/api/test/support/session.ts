@@ -1,14 +1,13 @@
 // ログイン済みの状態は、ログインの API を通さず DB に直接作る: docs/adr/0011-api-test-with-vitest.md
-import { createHash, randomBytes, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import type { Database } from "../../src/db/client.ts";
 import { sessions, users } from "../../src/db/schema.ts";
+import {
+  generateSessionId,
+  hashSessionId,
+} from "../../src/shared/session-id.ts";
 
 const sessionLifetimeMs = 7 * 24 * 60 * 60 * 1000;
-
-/** セッションIDの SHA-256 を返す。DB にはセッションIDそのものではなく、これを保存する。 */
-export function hashSessionId(id: string): Buffer {
-  return createHash("sha256").update(id).digest();
-}
 
 export interface TestUser {
   id: number;
@@ -38,7 +37,7 @@ export async function createSession(
       bio: users.bio,
     });
 
-  const sessionId = randomBytes(32).toString("base64url");
+  const sessionId = generateSessionId();
   await database.db.insert(sessions).values({
     idHash: hashSessionId(sessionId),
     userId: created!.id,

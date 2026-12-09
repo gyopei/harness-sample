@@ -45,7 +45,7 @@
 | [0011](0011-api-test-with-vitest.md) | APIのテストは Vitest で書き、取り込んだHurlテストは移植してから削除する | Accepted | 機能適合性、保守性 |
 | [0012](0012-no-external-resources.md) | ブラウザに外部のリソースを読み込ませない（プロフィール画像は持たない） | Accepted | セキュリティ、保守性 |
 | [0013](0013-harness-and-docs-in-one-repo.md) | 設計書とコードを1つのリポジトリで持ち、ハーネスで正しさを確かめながら開発する | Accepted | 保守性 |
-| [0014](0014-authentication-with-cognito.md) | 認証は Cognito（OIDC）に任せ、API がサーバー側セッションを HttpOnly Cookie で発行する | Accepted（一部を変更） | セキュリティ |
+| [0014](0014-authentication-with-cognito.md) | 認証は Cognito（OIDC）に任せ、API がサーバー側セッションを HttpOnly Cookie で発行する | Accepted（一部を変更し、一部を ADR-0031 で変更） | セキュリティ |
 | [0015](0015-lambda-ipv6-egress.md) | VPC の中の Lambda は、IPv6 で Cognito に接続する | Accepted | 運用性 |
 | [0016](0016-docs-structure-by-concern.md) | 設計書は arc42 の章立てではなく、関心事ごとの木構造で持つ | Accepted | 保守性 |
 | [0017](0017-transaction-script-with-pure-domain.md) | 業務ロジックはトランザクションスクリプトで書き、業務のルールは純粋なドメイン関数に集める | Accepted（一部を ADR-0029 で変更） | 保守性 |
@@ -62,6 +62,7 @@
 | [0028](0028-address-worker-review-workflow.md) | 作業者のローカルのレビューの指摘を、ファイルに書いてワークフローで対応させ、却下せずに仕分ける | Accepted（一部を ADR-0030 で変更） | 保守性 |
 | [0029](0029-db-as-separate-element.md) | DB のスキーマ、接続、マイグレーションを、機能のモジュールの外の要素 db に置き、リポジトリ層とアダプターからだけ使う | Accepted | 保守性、セキュリティ |
 | [0030](0030-one-session-instead-of-workflows.md) | 作業の流れをワークフローの段に分けず、1つのセッションで進め、ワークフローを消す | Accepted | 保守性 |
+| [0031](0031-fixed-session-lifetime.md) | セッションの有効期限をログインから7日に固定し、使われていない期間では切らない | Accepted | セキュリティ |
 
 ## 新しいADRの作り方
 

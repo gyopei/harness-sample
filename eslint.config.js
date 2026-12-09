@@ -121,14 +121,28 @@ export default tseslint.config(
             {
               from: { element: { type: "transaction-script" } },
               disallow: {
-                to: { module: { source: ["hono", "hono/**", "@hono/**"] } },
+                to: { module: { source: ["hono", "@hono/**"] } },
               },
             },
             {
               from: { element: { type: "http" } },
               disallow: {
-                to: { module: { source: ["drizzle-orm", "drizzle-orm/**"] } },
+                to: { module: { source: ["drizzle-orm"] } },
               },
+            },
+            {
+              from: {
+                element: {
+                  types: [
+                    "http",
+                    "transaction-script",
+                    "repository",
+                    "db",
+                    "shared",
+                  ],
+                },
+              },
+              disallow: { to: { module: { source: ["pino"] } } },
             },
           ],
         },

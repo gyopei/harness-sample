@@ -367,7 +367,7 @@ describe("列の定義", () => {
     expect(rows.map((r) => r.col)).toEqual(["users.bio"]);
   });
 
-  it("既定値を持つ列は、作成日時、更新日時、セッションの最終利用日時だけ（期限には既定値を持たせない）", async () => {
+  it("既定値を持つ列は、作成日時と更新日時だけ（期限には既定値を持たせない）", async () => {
     const { rows } = await client.query<{ col: string; def: string }>(
       `select table_name || '.' || column_name as col, column_default as def
        from information_schema.columns
@@ -382,7 +382,6 @@ describe("列の定義", () => {
         "favorites.created_at",
         "follows.created_at",
         "sessions.created_at",
-        "sessions.last_seen_at",
         "users.created_at",
         "users.updated_at",
       ].map((col) => ({ col, def: "now()" })),

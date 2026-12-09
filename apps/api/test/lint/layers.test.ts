@@ -182,7 +182,7 @@ describe("外部のパッケージへの依存", () => {
     },
   );
 
-  it.each(["hono", "hono/http-exception"])(
+  it.each(["hono", "hono/http-exception", "@hono/node-server"])(
     "トランザクションスクリプト層から %s への import で落ちる",
     async (source) => {
       const messages = await lint(
@@ -235,6 +235,37 @@ describe("外部のパッケージへの依存", () => {
       }
     },
   );
+
+  it.each([
+    "http",
+    "module-http",
+    "transaction-script",
+    "repository",
+    "db",
+    "shared",
+  ] as const)(
+    "%s から pino への import で落ちる（ロガーは shared の型で受け取る）",
+    async (from) => {
+      for (const code of [
+        `import "pino";\n`,
+        `import "pino/file";\n`,
+        `import type { Logger } from "pino";\nexport type X = Logger;\n`,
+      ]) {
+        const messages = await lint(`${fixtureSrc}/${layerFiles[from]}`, code);
+
+        expect(ruleIds(messages)).toEqual(["boundaries/dependencies"]);
+      }
+    },
+  );
+
+  it("アダプターから pino への import は通る", async () => {
+    const messages = await lint(
+      `${fixtureSrc}/${layerFiles.adapter}`,
+      `import "pino";\n`,
+    );
+
+    expect(messages).toEqual([]);
+  });
 
   it("リポジトリ層から drizzle-orm への import は通る", async () => {
     const messages = await lint(

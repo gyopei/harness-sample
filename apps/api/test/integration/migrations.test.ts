@@ -69,7 +69,7 @@ describe("スキーマとマイグレーション", () => {
     async () => {
       const { added } = await generate("./test/fixtures/drift/schema.ts");
 
-      expect(added).toEqual([expect.stringMatching(/^0001_.*\.sql$/)]);
+      expect(added).toEqual([expect.stringMatching(/^\d{4}_.*\.sql$/)]);
     },
   );
 });

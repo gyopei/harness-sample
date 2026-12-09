@@ -62,7 +62,7 @@ HTTP層からリポジトリ層までを、機能単位のモジュールに分�
 | comments | コメントの一覧、投稿、削除 | Comments |
 | tags | タグ一覧 | Tags |
 
-middleware は requestId、logger、csrf、session、error handler。shared には config、session-id、oidc、errors を置く。
+OIDC のクライアントは shared に置く。
 
 ### 業務のルール
 

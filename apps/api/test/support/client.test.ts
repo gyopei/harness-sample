@@ -8,7 +8,8 @@ import { migrateDatabase } from "../../src/db/migrate.ts";
 import { sessions, users } from "../../src/db/schema.ts";
 import { createClient } from "./client.ts";
 import { createTestDatabase, type TestDatabase } from "./db.ts";
-import { createSession, hashSessionId } from "./session.ts";
+import { hashSessionId } from "../../src/shared/session-id.ts";
+import { createSession } from "./session.ts";
 
 const origin = "http://localhost:5173";
 
@@ -42,7 +43,6 @@ function createStubApp(): Hono {
         and(
           eq(sessions.idHash, hashSessionId(id)),
           gt(sessions.expiresAt, sql`now()`),
-          gt(sessions.lastSeenAt, sql`now() - interval '14 days'`),
         ),
       );
     if (row === undefined) {
