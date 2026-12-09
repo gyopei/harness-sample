@@ -12,6 +12,9 @@ const schema = migrationSchema.extend({
       message:
         "スキーム、ホスト、ポートだけを書く（末尾の / やパスは付けない）",
     }),
+  OIDC_ISSUER: z.url({ protocol: /^https?$/ }),
+  OIDC_CLIENT_ID: z.string().min(1),
+  OIDC_CLIENT_SECRET: z.string().min(1),
 });
 
 export interface Config {
@@ -19,6 +22,8 @@ export interface Config {
   port: number;
   /** 自分のオリジン。更新系のリクエストの Origin ヘッダーと照合する。 */
   appOrigin: string;
+  /** ログインに使う IdP の、発行者の URL と、IdP に登録したクライアント */
+  oidc: { issuer: string; clientId: string; clientSecret: string };
 }
 
 /** api の設定を環境変数から読んで検証する。足りないか正しくなければ、変数の名前と理由を示して例外を投げる。 */
@@ -30,6 +35,11 @@ export function loadConfig(
     databaseUrl: data.DATABASE_URL,
     port: data.PORT,
     appOrigin: data.APP_ORIGIN,
+    oidc: {
+      issuer: data.OIDC_ISSUER,
+      clientId: data.OIDC_CLIENT_ID,
+      clientSecret: data.OIDC_CLIENT_SECRET,
+    },
   };
 }
 

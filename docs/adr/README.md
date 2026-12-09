@@ -63,6 +63,7 @@
 | [0029](0029-db-as-separate-element.md) | DB のスキーマ、接続、マイグレーションを、機能のモジュールの外の要素 db に置き、リポジトリ層とアダプターからだけ使う | Accepted | 保守性、セキュリティ |
 | [0030](0030-one-session-instead-of-workflows.md) | 作業の流れをワークフローの段に分けず、1つのセッションで進め、ワークフローを消す | Accepted | 保守性 |
 | [0031](0031-fixed-session-lifetime.md) | セッションの有効期限をログインから7日に固定し、使われていない期間では切らない | Accepted | セキュリティ |
+| [0032](0032-sessions-in-postgresql-without-cleanup.md) | セッションとログインの照合値は PostgreSQL に置き、期限切れの行は消さない | Accepted | 運用性、保守性 |
 
 ## 新しいADRの作り方
 

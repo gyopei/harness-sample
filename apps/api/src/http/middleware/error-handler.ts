@@ -1,5 +1,4 @@
 import type { ErrorHandler, MiddlewareHandler } from "hono";
-import { setCookie } from "hono/cookie";
 import type { ContentfulStatusCode } from "hono/utils/http-status";
 import type { Logger } from "../../shared/logger.ts";
 import {
@@ -10,7 +9,7 @@ import {
   ValidationError,
 } from "../../shared/errors.ts";
 import type { AppEnv } from "../env.ts";
-import { sessionCookieName } from "./session.ts";
+import { clearSessionCookie } from "../cookies.ts";
 
 type ErrorBody = { errors: Record<string, string[]> };
 
@@ -46,13 +45,7 @@ export function errorHandler(logger: Logger): ErrorHandler<AppEnv> {
   return (error, c) => {
     const { status, body } = toErrorResponse(error);
     if (status === 401) {
-      setCookie(c, sessionCookieName, "", {
-        path: "/",
-        secure: true,
-        httpOnly: true,
-        sameSite: "Strict",
-        maxAge: 0,
-      });
+      clearSessionCookie(c);
     }
     if (status === 500) {
       logger.error(

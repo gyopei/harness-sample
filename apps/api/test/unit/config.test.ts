@@ -3,7 +3,18 @@ import { loadConfig, loadMigrationConfig } from "../../src/shared/config.ts";
 
 const databaseUrl = "postgres://conduit:conduit@localhost:5432/conduit";
 const appOrigin = "http://localhost:4173";
-const env = { DATABASE_URL: databaseUrl, APP_ORIGIN: appOrigin };
+const oidc = {
+  issuer: "http://localhost:8080/default",
+  clientId: "conduit",
+  clientSecret: "conduit",
+};
+const env = {
+  DATABASE_URL: databaseUrl,
+  APP_ORIGIN: appOrigin,
+  OIDC_ISSUER: oidc.issuer,
+  OIDC_CLIENT_ID: oidc.clientId,
+  OIDC_CLIENT_SECRET: oidc.clientSecret,
+};
 
 describe("loadConfig", () => {
   it("環境変数から設定を読む", () => {
@@ -11,6 +22,7 @@ describe("loadConfig", () => {
       databaseUrl,
       port: 4000,
       appOrigin,
+      oidc,
     });
   });
 
@@ -18,14 +30,17 @@ describe("loadConfig", () => {
     expect(loadConfig(env).port).toBe(3000);
   });
 
-  it.each(["DATABASE_URL", "APP_ORIGIN"])(
-    "%s がなければ、変数の名前を示して失敗する",
-    (name) => {
-      expect(() => loadConfig({ ...env, [name]: undefined })).toThrow(
-        new RegExp(name),
-      );
-    },
-  );
+  it.each([
+    "DATABASE_URL",
+    "APP_ORIGIN",
+    "OIDC_ISSUER",
+    "OIDC_CLIENT_ID",
+    "OIDC_CLIENT_SECRET",
+  ])("%s がなければ、変数の名前を示して失敗する", (name) => {
+    expect(() => loadConfig({ ...env, [name]: undefined })).toThrow(
+      new RegExp(name),
+    );
+  });
 
   it.each(["", "not a url", "mysql://localhost/conduit"])(
     "DATABASE_URL が PostgreSQL の URL でなければ失敗する（%j）",

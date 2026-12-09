@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { createApp as createAppWith } from "../../src/http/app.ts";
 import { createDatabase, type Database } from "../../src/db/client.ts";
 import { databaseUrl } from "../support/db.ts";
+import { createTestOidcClient } from "../support/idp.ts";
 
 const opened: Database[] = [];
 
@@ -17,6 +18,7 @@ function createApp(deps: { pingDatabase: () => Promise<void> }) {
     ...deps,
     db: open(databaseUrl).db,
     appOrigin: "http://localhost:4173",
+    oidc: createTestOidcClient("http://localhost:4173"),
     logger: pino({ level: "silent" }),
   });
 }
