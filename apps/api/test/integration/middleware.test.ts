@@ -4,7 +4,7 @@ import pino from "pino";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createDatabase, type Database } from "../../src/db/client.ts";
 import { migrateDatabase } from "../../src/db/migrate.ts";
-import { sessions } from "../../src/db/schema.ts";
+import { loginAttempts, sessions, users } from "../../src/db/schema.ts";
 import { createApp } from "../../src/http/app.ts";
 import { UnauthorizedError } from "../../src/shared/errors.ts";
 import { hashSessionId } from "../../src/shared/session-id.ts";
@@ -66,6 +66,27 @@ function createTestApp() {
   });
   app.get("/api/boom-non-error", () => {
     throw "unexpected detail";
+  });
+  // 同じ行を2回入れて一意制約で落とし、パラメーターを持つ DB のエラーを起こす
+  app.get("/api/boom-query", async () => {
+    const user = {
+      idpSubject: "same-subject",
+      username: "query-param-value",
+      email: "query@example.com",
+    };
+    await database.db.insert(users).values(user);
+    await database.db.insert(users).values(user);
+  });
+  app.get("/api/boom-secret-query", async () => {
+    const attempt = {
+      idHash: Buffer.from("same-id"),
+      state: "secret-state-value",
+      nonce: "secret-nonce-value",
+      codeVerifier: "secret-verifier-value",
+      expiresAt: new Date(),
+    };
+    await database.db.insert(loginAttempts).values(attempt);
+    await database.db.insert(loginAttempts).values(attempt);
   });
   return app;
 }
@@ -220,6 +241,37 @@ describe("エラー", () => {
       });
     },
   );
+});
+
+describe("DB のエラーのログ", () => {
+  it("クエリと、パラメーターと、DB のエラーの理由を出す", async () => {
+    const app = createTestApp();
+
+    const res = await app.request("/api/boom-query");
+
+    expect(res.status).toBe(500);
+    const errorLine = logLines.find((line) => line.level === 50);
+    const logged = JSON.stringify(errorLine);
+    expect(logged).toContain('insert into \\"users\\"');
+    expect(logged).toContain("query-param-value");
+    expect(logged).toContain("duplicate key value");
+  });
+
+  it("秘密を持つテーブル（login_attempts）のクエリなら、パラメーターを出さない", async () => {
+    const app = createTestApp();
+
+    const res = await app.request("/api/boom-secret-query");
+
+    expect(res.status).toBe(500);
+    const errorLine = logLines.find((line) => line.level === 50);
+    const logged = JSON.stringify(logLines);
+    expect(JSON.stringify(errorLine)).toContain(
+      'insert into \\"login_attempts\\"',
+    );
+    expect(logged).not.toContain("secret-state-value");
+    expect(logged).not.toContain("secret-nonce-value");
+    expect(logged).not.toContain("secret-verifier-value");
+  });
 });
 
 describe("どのルートにも当たらないパス", () => {

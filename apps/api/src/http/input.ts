@@ -1,3 +1,4 @@
+import type { Context } from "hono";
 import type { z } from "zod";
 import { ValidationError } from "../shared/errors.ts";
 
@@ -8,6 +9,15 @@ const singleLineFields = new Set([
   "username",
   "tagList",
 ]);
+
+/** リクエストボディを JSON として読む。読めなければ、キーが body の ValidationError を投げる。 */
+export async function readJsonBody(c: Context): Promise<unknown> {
+  try {
+    return await c.req.json();
+  } catch {
+    throw new ValidationError({ body: ["is invalid"] });
+  }
+}
 
 /**
  * リクエストの入力を、OpenAPI から生成したスキーマで検証する。検証の前に、文字列の前後の空白の扱い（OpenAPI の「共通の約束」）をそろえる。

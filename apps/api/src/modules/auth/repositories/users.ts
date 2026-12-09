@@ -1,6 +1,6 @@
-import { DrizzleQueryError, sql } from "drizzle-orm";
-import pg from "pg";
+import { sql } from "drizzle-orm";
 import type { Db } from "../../../db/client.ts";
+import { isUniqueViolation } from "../../../db/errors.ts";
 import { users } from "../../../db/schema.ts";
 
 /**
@@ -25,13 +25,4 @@ export async function upsertUserBySubject(
     if (isUniqueViolation(error, "users_username_unique")) return null;
     throw error;
   }
-}
-
-function isUniqueViolation(error: unknown, constraint: string): boolean {
-  const cause = error instanceof DrizzleQueryError ? error.cause : error;
-  return (
-    cause instanceof pg.DatabaseError &&
-    cause.code === "23505" &&
-    cause.constraint === constraint
-  );
 }
