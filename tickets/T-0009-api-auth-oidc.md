@@ -2,7 +2,7 @@
 id: T-0009
 title: OIDC のログイン、コールバック、ログアウト（/auth/*）を作る
 type: api
-status: todo
+status: doing
 refs: [F-01, F-02, F-03, D-06]
 ---
 
