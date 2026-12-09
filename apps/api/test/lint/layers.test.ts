@@ -248,6 +248,7 @@ describe("外部のパッケージへの依存", () => {
     async (from) => {
       for (const code of [
         `import "pino";\n`,
+        `import "pino/file";\n`,
         `import type { Logger } from "pino";\nexport type X = Logger;\n`,
       ]) {
         const messages = await lint(`${fixtureSrc}/${layerFiles[from]}`, code);
