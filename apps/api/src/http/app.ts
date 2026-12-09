@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import { requestId } from "hono/request-id";
+import { NotFoundError } from "../shared/errors.ts";
 import type { Logger } from "../shared/logger.ts";
 import type { authenticateSession } from "../modules/auth/transaction-scripts/authenticate-session.ts";
 import type { AppEnv } from "./env.ts";
@@ -28,7 +29,9 @@ export function createApp(deps: AppDependencies): Hono<AppEnv> {
   app.use(wrapNonErrors());
   app.use("/api/*", csrf(deps.appOrigin), session(deps.db));
   app.onError(errorHandler(deps.logger));
-  app.notFound((c) => c.json({ errors: { route: ["not found"] } }, 404));
+  app.notFound(() => {
+    throw new NotFoundError("route");
+  });
 
   app.get("/healthz", async (c) => {
     try {
