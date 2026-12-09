@@ -218,6 +218,17 @@ describe("PUT /api/user", () => {
     expect(res.status).toBe(200);
   });
 
+  it("username は50文字、bio は1000文字まで受け付ける", async () => {
+    const { request } = await signedIn();
+    const username = "a".repeat(50);
+    const bio = "b".repeat(1000);
+
+    const res = await request("/api/user", put({ user: { username, bio } }));
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ user: { username, bio } });
+  });
+
   it.each([
     [
       "username が空白だけ",
