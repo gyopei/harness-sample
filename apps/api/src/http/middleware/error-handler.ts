@@ -49,12 +49,38 @@ export function errorHandler(logger: Logger): ErrorHandler<AppEnv> {
     }
     if (status === 500) {
       logger.error(
-        { requestId: c.get("requestId"), err: error },
+        { requestId: c.get("requestId"), err: withoutSecretParams(error) },
         "unexpected error",
       );
     }
     return c.json(body, status);
   };
+}
+
+// 秘密（OIDC の state、nonce、code_verifier）を持つテーブル。HTTP 層は db を import できないので、名前で持つ
+const tablesWithSecrets = ["login_attempts"];
+
+/**
+ * ログに出すエラーから、秘密を持つテーブルのクエリのパラメーターを除く。cause もたどる。除くものがなければ、そのまま返す。
+ * drizzle の DrizzleQueryError は、query と params を持ち、メッセージにも params を入れるので、メッセージとスタックも作り直す。
+ */
+export function withoutSecretParams(error: unknown): unknown {
+  if (!(error instanceof Error)) return error;
+  const cause = withoutSecretParams(error.cause);
+  const query = (error as { query?: unknown }).query;
+  const hidesParams =
+    typeof query === "string" &&
+    tablesWithSecrets.some((table) => query.includes(`"${table}"`));
+  if (!hidesParams && cause === error.cause) return error;
+
+  const message = hidesParams ? `Failed query: ${query}` : error.message;
+  const copy = new Error(message, { cause });
+  copy.name = error.name;
+  const frames = (error.stack ?? "")
+    .split("\n")
+    .filter((line) => line.trimStart().startsWith("at "));
+  copy.stack = [`${error.name}: ${message}`, ...frames].join("\n");
+  return copy;
 }
 
 /** Error でない値が投げられたら Error に包み直す。Hono 4.13 は Error でないものを onError に渡さず、アプリの外へ投げ直すため。 */

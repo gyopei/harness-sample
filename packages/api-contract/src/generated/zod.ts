@@ -67,7 +67,7 @@ export const updateCurrentUserBodyUserBioMax = 1000;
 export const UpdateCurrentUserBody = zod.object({
   "user": zod.object({
   "username": zod.string().max(updateCurrentUserBodyUserUsernameMax).optional(),
-  "bio": zod.string().max(updateCurrentUserBodyUserBioMax).nullish()
+  "bio": zod.string().max(updateCurrentUserBodyUserBioMax).nullish().describe('消すときは null を送る。空の文字列や空白だけの文字列は `can\'t be blank` になる（共通の約束）。')
 }).describe('メールアドレスとパスワードは IdP で管理するので、ここでは変えられない。User の `email` は、ログインのたびに ID トークンから写す。')
 })
 

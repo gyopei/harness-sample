@@ -548,6 +548,7 @@ components:
             - string
             - "null"
           maxLength: 1000
+          description: 消すときは null を送る。空の文字列や空白だけの文字列は `can't be blank` になる（共通の約束）。
     Profile:
       required:
         - bio
@@ -851,7 +852,7 @@ components:
               article:
                 - "not found"
     GenericError:
-      description: 入力の検証エラー。エラーのキーは項目名。メッセージは `can't be blank`、`is invalid`、`is too long`（maxLength か maxItems を超えたとき）など。
+      description: 入力の検証エラー。エラーのキーは項目名。メッセージは `can't be blank`、`is invalid`、`is too long`（maxLength か maxItems を超えたとき）など。リクエストボディを JSON として読めないときは、キーが `body`（`is invalid`）になる。
       content:
         application/json:
           schema:

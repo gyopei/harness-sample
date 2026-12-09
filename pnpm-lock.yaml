@@ -218,6 +218,9 @@ importers:
 
   apps/api:
     dependencies:
+      '@conduit/api-contract':
+        specifier: workspace:*
+        version: link:../../packages/api-contract
       '@hono/node-server':
         specifier: ^2.1.11
         version: 2.1.11(hono@4.13.23)
