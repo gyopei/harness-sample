@@ -14,6 +14,12 @@ describe("usernameFromRandom", () => {
     expect(usernameFromRandom(random)).toMatch(/^user-[a-z0-9]{8}$/);
   });
 
+  it("乱数の各バイトから、同じ位置の1文字を作る", () => {
+    const random = Uint8Array.from([0, 1, 2, 3, 4, 5, 6, 7]);
+
+    expect(usernameFromRandom(random)).toBe("user-abcdefgh");
+  });
+
   it("乱数が同じなら同じ名前、違えば違う名前にする", () => {
     const a = new Uint8Array(usernameRandomBytes).fill(1);
     const b = new Uint8Array(usernameRandomBytes).fill(2);

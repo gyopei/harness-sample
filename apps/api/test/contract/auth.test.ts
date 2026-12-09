@@ -90,6 +90,7 @@ function expectLoginFailed(res: Response): void {
   expect(res.status).toBe(302);
   expect(res.headers.get("location")).toBe(loginFailed);
   expect(cookieOf(res, "__Host-session")).toBeUndefined();
+  expect(cookieOf(res, "__Host-login")?.attributes).toContain("Max-Age=0");
 }
 
 describe("GET /api/auth/login", () => {
