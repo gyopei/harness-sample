@@ -15,7 +15,7 @@ refs: [QS-07]
 ## やること
 
 - middleware（requestId、logger、csrf、session、error handler）と shared（config、session-id、errors）を作る（[モジュール](../docs/architecture/api.md#モジュール)）
-- セッションIDの生成とハッシュ、有効期限と最終アクセス日時の判定（[セッション](../docs/concepts/auth.md#セッション)）
+- セッションIDの生成とハッシュ、有効期限の判定（[セッション](../docs/concepts/auth.md#セッション)）
 - 更新系で Origin を検証する。自分のオリジンは環境変数で決める（[CSRF 対策](../docs/concepts/auth.md#csrf-対策)）
 - ドメインエラーからステータスと `GenericErrorModel` への変換。想定外のエラーは 500 にして詳細を返さない
 - 文字列の入力の前後の空白の扱いを、HTTP 層の1か所で検証の前に行う（[入力検証](../docs/concepts/errors.md#入力検証)）
@@ -30,7 +30,7 @@ refs: [QS-07]
 ## 完了条件
 
 - [ ] （検査）セッションIDの生成とハッシュ、Origin の判定、エラーからステータスへの変換を確かめる単体テストがある
-- [ ] （検査）期限切れと14日以上使われていないセッションで 401 になり Cookie が失効することを、結合テストで確かめる
+- [ ] （検査）期限切れのセッションで 401 になり Cookie が失効することを、結合テストで確かめる
 - [ ] （レビュー）ロガーを選んだ理由が、設計書か ADR に書いてある
 
 ## メモ
