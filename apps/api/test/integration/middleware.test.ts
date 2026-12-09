@@ -85,14 +85,6 @@ async function setSession(
     .where(eq(sessions.idHash, hashSessionId(sessionId)));
 }
 
-async function lastSeenAt(sessionId: string): Promise<Date> {
-  const [row] = await database.db
-    .select({ lastSeenAt: sessions.lastSeenAt })
-    .from(sessions)
-    .where(eq(sessions.idHash, hashSessionId(sessionId)));
-  return row!.lastSeenAt;
-}
-
 function expectSessionCookieCleared(res: Response): void {
   const attributes = (res.headers.get("set-cookie") ?? "").split("; ");
   expect(attributes[0]).toBe("__Host-session=");
@@ -149,7 +141,6 @@ describe("セッション", () => {
     const { sessionId } = await createSession(database);
     await setSession(sessionId, {
       createdAt: new Date(Date.now() - 15 * day),
-      lastSeenAt: new Date(Date.now() - 15 * day),
       expiresAt: new Date(Date.now() - 8 * day),
     });
     const app = createTestApp();
@@ -174,23 +165,6 @@ describe("セッション", () => {
     expect(res.status).toBe(401);
     expect(await res.json()).toEqual({ errors: { session: ["is invalid"] } });
     expectSessionCookieCleared(res);
-  });
-
-  it("最終アクセス日時は、前の書き込みから1時間たっていれば更新し、たっていなければ更新しない", async () => {
-    const { sessionId } = await createSession(database);
-    const app = createTestApp();
-
-    const recent = new Date(Date.now() - 30 * 60 * 1000);
-    await setSession(sessionId, { lastSeenAt: recent });
-    await app.request("/api/optional", withSession(sessionId));
-    expect(await lastSeenAt(sessionId)).toEqual(recent);
-
-    const old = new Date(Date.now() - 2 * 60 * 60 * 1000);
-    await setSession(sessionId, { lastSeenAt: old });
-    await app.request("/api/optional", withSession(sessionId));
-    expect((await lastSeenAt(sessionId)).getTime()).toBeGreaterThan(
-      Date.now() - 60 * 1000,
-    );
   });
 });
 

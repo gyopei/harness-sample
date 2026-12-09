@@ -8,26 +8,10 @@ export type { Db };
 export async function findSession(
   db: Db,
   idHash: Buffer,
-): Promise<{ userId: number; expiresAt: Date; lastSeenAt: Date } | null> {
+): Promise<{ userId: number; expiresAt: Date } | null> {
   const [row] = await db
-    .select({
-      userId: sessions.userId,
-      expiresAt: sessions.expiresAt,
-      lastSeenAt: sessions.lastSeenAt,
-    })
+    .select({ userId: sessions.userId, expiresAt: sessions.expiresAt })
     .from(sessions)
     .where(eq(sessions.idHash, idHash));
   return row ?? null;
-}
-
-/** 最終アクセス日時を書き込む。 */
-export async function touchSession(
-  db: Db,
-  idHash: Buffer,
-  now: Date,
-): Promise<void> {
-  await db
-    .update(sessions)
-    .set({ lastSeenAt: now })
-    .where(eq(sessions.idHash, idHash));
 }

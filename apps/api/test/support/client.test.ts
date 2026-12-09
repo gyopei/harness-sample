@@ -43,7 +43,6 @@ function createStubApp(): Hono {
         and(
           eq(sessions.idHash, hashSessionId(id)),
           gt(sessions.expiresAt, sql`now()`),
-          gt(sessions.lastSeenAt, sql`now() - interval '14 days'`),
         ),
       );
     if (row === undefined) {
