@@ -539,6 +539,7 @@ components:
     UpdateUser:
       description: メールアドレスとパスワードは IdP で管理するので、ここでは変えられない。User の `email` は、ログインのたびに ID トークンから写す。
       type: object
+      minProperties: 1
       properties:
         username:
           type: string

@@ -23,6 +23,7 @@ export function userRoutes(deps: {
       UpdateCurrentUserBody,
       await readJsonBody(c),
     );
+    // orval 8.51.0 は OpenAPI の minProperties を Zod のスキーマに写さないので、少なくとも1つの項目があることをここで確かめる
     if (Object.keys(changes).length === 0) {
       throw new ValidationError({ user: ["can't be blank"] });
     }
