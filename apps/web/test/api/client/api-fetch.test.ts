@@ -104,6 +104,19 @@ describe("API のエラーを、種類ごとに1つの型（ApiError）にそろ
     });
   });
 
+  it("本文を読んでいる途中で通信が切れても network になる", async () => {
+    const broken = new ReadableStream({
+      start(controller) {
+        controller.error(new TypeError("network error"));
+      },
+    });
+    fetchMock.mockResolvedValue(new Response(broken, { status: 200 }));
+
+    expect(await errorDetailOf(apiFetch("/api/tags", {}))).toEqual({
+      kind: "network",
+    });
+  });
+
   it("成功の応答の本文が空なら bad-response になる", async () => {
     respond(200, "");
 
@@ -131,6 +144,23 @@ describe("API のエラーを、種類ごとに1つの型（ApiError）にそろ
     });
   });
 
+  it.each([
+    [422, { errors: { title: "can't be blank" } }],
+    [422, { errors: { title: [1] } }],
+    [409, { errors: "has already been taken" }],
+    [409, { message: "conflict" }],
+  ])(
+    "%i の本文の errors が、項目名ごとのメッセージの配列でなければ bad-response になる（%j）",
+    async (status, body) => {
+      respond(status, JSON.stringify(body));
+
+      expect(await errorDetailOf(apiFetch("/api/user", {}))).toEqual({
+        kind: "bad-response",
+        status,
+      });
+    },
+  );
+
   it("OpenAPI にないステータス（400）は bad-response になる", async () => {
     respond(400, JSON.stringify({ message: "Bad Request" }));
 
@@ -152,6 +182,14 @@ describe("成功の応答", () => {
     respond(200, JSON.stringify({ tags: ["a"] }));
 
     expect(await apiFetch("/api/tags", {})).toEqual({ tags: ["a"] });
+  });
+
+  it("201 も、本文の JSON を返す", async () => {
+    respond(201, JSON.stringify({ article: { slug: "a" } }));
+
+    expect(await apiFetch("/api/articles", { method: "POST" })).toEqual({
+      article: { slug: "a" },
+    });
   });
 
   it("204 は本文を読まずに undefined を返す", async () => {

@@ -101,7 +101,12 @@ async function sha256Hex(text: string): Promise<string> {
 
 /** 本文を JSON として読む。空か、JSON として読めなければ undefined を返す。 */
 async function readJson(response: Response): Promise<unknown> {
-  const text = await response.text();
+  let text: string;
+  try {
+    text = await response.text();
+  } catch {
+    throw new ApiError({ kind: "network" });
+  }
   if (text === "") {
     return undefined;
   }
