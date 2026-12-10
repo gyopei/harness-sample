@@ -96,9 +96,9 @@ test.describe("ログイン済み", () => {
     await expect(page.locator('nav.navbar a[href="/settings"]')).toHaveClass(
       /\bactive\b/,
     );
-    await expect(page.locator('nav.navbar a[href="/"]')).not.toHaveClass(
-      /\bactive\b/,
-    );
+    await expect(
+      page.locator('nav.navbar a.nav-link[href="/"]'),
+    ).not.toHaveClass(/\bactive\b/);
   });
 });
 

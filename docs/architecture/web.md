@@ -54,7 +54,6 @@ api/client のほかのブロックは、ブラウザの通信の機能を直接
 
 ### ブロックの中身
 
-- auth: AuthProvider、ルートガード、E2E 用のデバッグ用インターフェース（`__conduit_debug__`。[画面設計](screens.md#共通部品)）。
 - pages: 画面（SC-01〜SC-08）ごとに1つ。
 - features: articles、comments、profiles、user、tags ごとの、TanStack Query の読み込みの定義（`queryOptions`）と更新の処理。
 - components: ArticlePreview、Pagination、ErrorList、Avatar、Markdown。
@@ -62,7 +61,7 @@ api/client のほかのブロックは、ブラウザの通信の機能を直接
 ### 技術
 
 - パスの引数とクエリ（`page`、`feed`）は、ルートの定義で検証して型付きで受け取る。
-- サーバーの状態は TanStack Query で管理する。認証状態は React Context で持つ。
+- サーバーの状態は TanStack Query で管理する。
 - データは TanStack Router の公式の組み合わせ方で読む。読み込みの定義（`queryOptions`）を1つ作り、ルートの loader で先に読み始め、画面の部品では同じ定義を `useSuspenseQuery` で読む。SSR 用の連携パッケージ（`@tanstack/react-router-ssr-query`）は使わない。
 - 更新したあとのキャッシュ:
   - お気に入りとフォローは、API が返した記事やプロフィールで、関係するキャッシュを直接書き換える（詳細と、その記事を含む一覧のすべて。フォローは同じ著者の記事すべての `author.following` も）。楽観的な更新はしない。
