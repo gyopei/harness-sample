@@ -2,7 +2,7 @@
 id: T-0015
 title: コメントの一覧、投稿、削除を作る
 type: api
-status: doing
+status: review
 refs: [F-09, F-16, F-17, QS-04]
 ---
 
