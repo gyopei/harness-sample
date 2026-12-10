@@ -1,4 +1,3 @@
-// profiles.hurl と errors_profiles.hurl を移したもの。移さなかったアサーションは PR に書く
 import { and, eq } from "drizzle-orm";
 import pino from "pino";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
