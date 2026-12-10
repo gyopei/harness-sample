@@ -60,7 +60,6 @@ export function articleRoutes(deps: {
       UpdateArticleBody,
       await readJsonBody(c),
     );
-    // PUT /api/user と同じく、項目が1つもない更新は誤りとして返す
     if (Object.keys(changes).length === 0) {
       throw new ValidationError({ article: ["can't be blank"] });
     }
