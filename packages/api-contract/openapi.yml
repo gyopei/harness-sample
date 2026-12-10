@@ -580,7 +580,7 @@ components:
       properties:
         slug:
           type: string
-          description: 記事の URL に使う一意の識別子。タイトルをケバブケースにしたものに、短いランダムな文字列を付ける。同じタイトルの記事でも別の slug になる。
+          description: 記事の URL に使う一意の識別子。タイトルを小文字のケバブケースにしたもの（文字と数字以外の並びをハイフン1つにする。日本語などの文字と、濁点などの結合文字は残す）に、ハイフンと英小文字と数字のランダムな8文字を付ける。同じタイトルの記事でも別の slug になる。タイトルを変えたら作り直し、前の slug では引けなくなる。
         title:
           type: string
         description:
@@ -589,7 +589,7 @@ components:
           type: string
         tagList:
           type: array
-          description: 記事を作成、更新したときに指定された順序のまま返す。
+          description: 記事を作成、更新したときに指定された順序のまま返す。同じ名前は、最初の位置の1つにまとめて返す。
           items:
             type: string
         createdAt:
@@ -622,6 +622,7 @@ components:
           maxLength: 100000
         tagList:
           type: array
+          description: タグ名は前後の空白を除いて保存し、ほかは変えない。大文字と小文字、全角と半角は別の名前として扱う。同じ名前は、最初の位置の1つにまとめる。
           items:
             type: string
             maxLength: 50
@@ -632,6 +633,7 @@ components:
         title:
           type: string
           maxLength: 200
+          description: 今と違うタイトルにしたら、slug を作り直す。
         description:
           type: string
           maxLength: 500
@@ -640,7 +642,7 @@ components:
           maxLength: 100000
         tagList:
           type: array
-          description: 指定したら、タグを丸ごと置き換える。省略したら変えない。空の配列を指定したら、タグをすべて外す。
+          description: 指定したら、タグを丸ごと置き換える。省略したら変えない。空の配列を指定したら、タグをすべて外す。タグ名の扱いは NewArticle の tagList と同じ。
           items:
             type: string
             maxLength: 50
@@ -888,7 +890,7 @@ components:
                 $ref: "#/components/schemas/NewArticle"
     UpdateArticleRequest:
       required: true
-      description: 更新する記事
+      description: 更新する記事。title、description、body、tagList の少なくとも **1つ** が必要。ほかの項目は無視し、数に入れない。1つもなければ、エラーのキーが `article`（`can't be blank`）になる。
       content:
         application/json:
           schema:

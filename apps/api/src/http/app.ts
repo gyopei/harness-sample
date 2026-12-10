@@ -7,6 +7,7 @@ import { authRoutes } from "../modules/auth/http/routes.ts";
 import type { authenticateSession } from "../modules/auth/transaction-scripts/authenticate-session.ts";
 import { userRoutes } from "../modules/users/http/routes.ts";
 import { profileRoutes } from "../modules/profiles/http/routes.ts";
+import { articleRoutes } from "../modules/articles/http/routes.ts";
 import type { AppEnv } from "./env.ts";
 import { csrf } from "./middleware/csrf.ts";
 import { errorHandler, wrapNonErrors } from "./middleware/error-handler.ts";
@@ -42,6 +43,7 @@ export function createApp(deps: AppDependencies): Hono<AppEnv> {
   app.route("/api/auth", authRoutes(deps));
   app.route("/api/user", userRoutes(deps));
   app.route("/api/profiles", profileRoutes(deps));
+  app.route("/api/articles", articleRoutes(deps));
 
   app.get("/healthz", async (c) => {
     try {

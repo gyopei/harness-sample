@@ -227,17 +227,17 @@ export const CreateArticleBody = zod.object({
   "title": zod.string().max(createArticleBodyArticleTitleMax),
   "description": zod.string().max(createArticleBodyArticleDescriptionMax),
   "body": zod.string().max(createArticleBodyArticleBodyMax),
-  "tagList": zod.array(zod.string().max(createArticleBodyArticleTagListItemMax)).max(createArticleBodyArticleTagListMax).optional()
+  "tagList": zod.array(zod.string().max(createArticleBodyArticleTagListItemMax)).max(createArticleBodyArticleTagListMax).optional().describe('タグ名は前後の空白を除いて保存し、ほかは変えない。大文字と小文字、全角と半角は別の名前として扱う。同じ名前は、最初の位置の1つにまとめる。')
 })
 })
 
 export const CreateArticleResponse = zod.object({
   "article": zod.object({
-  "slug": zod.string().describe('記事の URL に使う一意の識別子。タイトルをケバブケースにしたものに、短いランダムな文字列を付ける。同じタイトルの記事でも別の slug になる。'),
+  "slug": zod.string().describe('記事の URL に使う一意の識別子。タイトルを小文字のケバブケースにしたもの（文字と数字以外の並びをハイフン1つにする。日本語などの文字と、濁点などの結合文字は残す）に、ハイフンと英小文字と数字のランダムな8文字を付ける。同じタイトルの記事でも別の slug になる。タイトルを変えたら作り直し、前の slug では引けなくなる。'),
   "title": zod.string(),
   "description": zod.string(),
   "body": zod.string(),
-  "tagList": zod.array(zod.string()).describe('記事を作成、更新したときに指定された順序のまま返す。'),
+  "tagList": zod.array(zod.string()).describe('記事を作成、更新したときに指定された順序のまま返す。同じ名前は、最初の位置の1つにまとめて返す。'),
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true}),
   "favorited": zod.boolean(),
@@ -261,11 +261,11 @@ export const GetArticleParams = zod.object({
 
 export const GetArticleResponse = zod.object({
   "article": zod.object({
-  "slug": zod.string().describe('記事の URL に使う一意の識別子。タイトルをケバブケースにしたものに、短いランダムな文字列を付ける。同じタイトルの記事でも別の slug になる。'),
+  "slug": zod.string().describe('記事の URL に使う一意の識別子。タイトルを小文字のケバブケースにしたもの（文字と数字以外の並びをハイフン1つにする。日本語などの文字と、濁点などの結合文字は残す）に、ハイフンと英小文字と数字のランダムな8文字を付ける。同じタイトルの記事でも別の slug になる。タイトルを変えたら作り直し、前の slug では引けなくなる。'),
   "title": zod.string(),
   "description": zod.string(),
   "body": zod.string(),
-  "tagList": zod.array(zod.string()).describe('記事を作成、更新したときに指定された順序のまま返す。'),
+  "tagList": zod.array(zod.string()).describe('記事を作成、更新したときに指定された順序のまま返す。同じ名前は、最初の位置の1つにまとめて返す。'),
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true}),
   "favorited": zod.boolean(),
@@ -301,20 +301,20 @@ export const updateArticleBodyArticleTagListMax = 10;
 
 export const UpdateArticleBody = zod.object({
   "article": zod.object({
-  "title": zod.string().max(updateArticleBodyArticleTitleMax).optional(),
+  "title": zod.string().max(updateArticleBodyArticleTitleMax).optional().describe('今と違うタイトルにしたら、slug を作り直す。'),
   "description": zod.string().max(updateArticleBodyArticleDescriptionMax).optional(),
   "body": zod.string().max(updateArticleBodyArticleBodyMax).optional(),
-  "tagList": zod.array(zod.string().max(updateArticleBodyArticleTagListItemMax)).max(updateArticleBodyArticleTagListMax).optional().describe('指定したら、タグを丸ごと置き換える。省略したら変えない。空の配列を指定したら、タグをすべて外す。')
+  "tagList": zod.array(zod.string().max(updateArticleBodyArticleTagListItemMax)).max(updateArticleBodyArticleTagListMax).optional().describe('指定したら、タグを丸ごと置き換える。省略したら変えない。空の配列を指定したら、タグをすべて外す。タグ名の扱いは NewArticle の tagList と同じ。')
 })
 })
 
 export const UpdateArticleResponse = zod.object({
   "article": zod.object({
-  "slug": zod.string().describe('記事の URL に使う一意の識別子。タイトルをケバブケースにしたものに、短いランダムな文字列を付ける。同じタイトルの記事でも別の slug になる。'),
+  "slug": zod.string().describe('記事の URL に使う一意の識別子。タイトルを小文字のケバブケースにしたもの（文字と数字以外の並びをハイフン1つにする。日本語などの文字と、濁点などの結合文字は残す）に、ハイフンと英小文字と数字のランダムな8文字を付ける。同じタイトルの記事でも別の slug になる。タイトルを変えたら作り直し、前の slug では引けなくなる。'),
   "title": zod.string(),
   "description": zod.string(),
   "body": zod.string(),
-  "tagList": zod.array(zod.string()).describe('記事を作成、更新したときに指定された順序のまま返す。'),
+  "tagList": zod.array(zod.string()).describe('記事を作成、更新したときに指定された順序のまま返す。同じ名前は、最初の位置の1つにまとめて返す。'),
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true}),
   "favorited": zod.boolean(),
@@ -417,11 +417,11 @@ export const CreateArticleFavoriteParams = zod.object({
 
 export const CreateArticleFavoriteResponse = zod.object({
   "article": zod.object({
-  "slug": zod.string().describe('記事の URL に使う一意の識別子。タイトルをケバブケースにしたものに、短いランダムな文字列を付ける。同じタイトルの記事でも別の slug になる。'),
+  "slug": zod.string().describe('記事の URL に使う一意の識別子。タイトルを小文字のケバブケースにしたもの（文字と数字以外の並びをハイフン1つにする。日本語などの文字と、濁点などの結合文字は残す）に、ハイフンと英小文字と数字のランダムな8文字を付ける。同じタイトルの記事でも別の slug になる。タイトルを変えたら作り直し、前の slug では引けなくなる。'),
   "title": zod.string(),
   "description": zod.string(),
   "body": zod.string(),
-  "tagList": zod.array(zod.string()).describe('記事を作成、更新したときに指定された順序のまま返す。'),
+  "tagList": zod.array(zod.string()).describe('記事を作成、更新したときに指定された順序のまま返す。同じ名前は、最初の位置の1つにまとめて返す。'),
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true}),
   "favorited": zod.boolean(),
@@ -445,11 +445,11 @@ export const DeleteArticleFavoriteParams = zod.object({
 
 export const DeleteArticleFavoriteResponse = zod.object({
   "article": zod.object({
-  "slug": zod.string().describe('記事の URL に使う一意の識別子。タイトルをケバブケースにしたものに、短いランダムな文字列を付ける。同じタイトルの記事でも別の slug になる。'),
+  "slug": zod.string().describe('記事の URL に使う一意の識別子。タイトルを小文字のケバブケースにしたもの（文字と数字以外の並びをハイフン1つにする。日本語などの文字と、濁点などの結合文字は残す）に、ハイフンと英小文字と数字のランダムな8文字を付ける。同じタイトルの記事でも別の slug になる。タイトルを変えたら作り直し、前の slug では引けなくなる。'),
   "title": zod.string(),
   "description": zod.string(),
   "body": zod.string(),
-  "tagList": zod.array(zod.string()).describe('記事を作成、更新したときに指定された順序のまま返す。'),
+  "tagList": zod.array(zod.string()).describe('記事を作成、更新したときに指定された順序のまま返す。同じ名前は、最初の位置の1つにまとめて返す。'),
   "createdAt": zod.iso.datetime({"offset":true}),
   "updatedAt": zod.iso.datetime({"offset":true}),
   "favorited": zod.boolean(),
