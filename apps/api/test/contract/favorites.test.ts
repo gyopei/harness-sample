@@ -180,7 +180,9 @@ describe("POST /api/articles/{slug}/favorite", () => {
     const created = await createArticle(request);
     await createArticle(request, "Not favorited");
     await favorite(request, created.slug);
-    const { body: _body, ...summary } = created;
+    const summary = Object.fromEntries(
+      Object.entries(created).filter(([key]) => key !== "body"),
+    );
     const expectedSummary = { ...summary, favoritesCount: 1 };
 
     const byAnonymous = await createClient({ app })(
