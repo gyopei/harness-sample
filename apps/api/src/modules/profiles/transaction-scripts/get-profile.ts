@@ -4,6 +4,7 @@ import {
   findUserIdByUsername,
   type Db,
   type Profile,
+  type Queryable,
 } from "../repositories/profiles.ts";
 
 /** username のユーザーのプロフィールを、viewerId の人から見た following とともに返す。 */
@@ -19,7 +20,7 @@ export async function getProfile(
 
 /** ID でプロフィールを引く。引けなければ、操作の途中でユーザーが消えたので 404 にする。 */
 export async function loadProfile(
-  db: Db,
+  db: Queryable,
   userId: number,
   viewerId: number | null,
 ): Promise<Profile> {

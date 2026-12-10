@@ -1,9 +1,9 @@
 import { eq, sql } from "drizzle-orm";
-import type { Db } from "../../../db/client.ts";
+import type { Db, Queryable } from "../../../db/client.ts";
 import { isUniqueViolation } from "../../../db/errors.ts";
 import { users } from "../../../db/schema.ts";
 
-export type { Db };
+export type { Db, Queryable };
 
 /** 自分の情報として返す項目 */
 export interface CurrentUser {
@@ -20,7 +20,7 @@ const currentUserColumns = {
 
 /** ID でユーザーを引く。なければ null。 */
 export async function findUser(
-  db: Db,
+  db: Queryable,
   id: number,
 ): Promise<CurrentUser | null> {
   const [row] = await db
@@ -35,7 +35,7 @@ export async function findUser(
  * username がほかのユーザーに使われていれば "username_taken" を返す。
  */
 export async function updateUser(
-  db: Db,
+  db: Queryable,
   id: number,
   changes: { username?: string; bio?: string | null },
 ): Promise<CurrentUser | null | "username_taken"> {

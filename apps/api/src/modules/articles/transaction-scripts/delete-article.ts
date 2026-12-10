@@ -12,10 +12,12 @@ export async function deleteArticle(
   userId: number,
   slug: string,
 ): Promise<void> {
-  const article = await findArticleRef(db, slug);
-  if (article === null) throw new NotFoundError("article");
-  if (!canChangeArticle(userId, article.authorId)) {
-    throw new ForbiddenError("article");
-  }
-  await deleteArticleRow(db, article.id);
+  await db.transaction(async (tx) => {
+    const article = await findArticleRef(tx, slug);
+    if (article === null) throw new NotFoundError("article");
+    if (!canChangeArticle(userId, article.authorId)) {
+      throw new ForbiddenError("article");
+    }
+    await deleteArticleRow(tx, article.id);
+  });
 }

@@ -2,16 +2,16 @@ import { randomBytes } from "node:crypto";
 import type { IdpUser } from "../../../shared/oidc.ts";
 import { usernameFromRandom, usernameRandomBytes } from "../domain/username.ts";
 import { upsertUserBySubject } from "../repositories/users.ts";
-import type { Db } from "../repositories/sessions.ts";
+import type { Queryable } from "../repositories/sessions.ts";
 
 const maxUsernameAttempts = 5;
 
 /**
  * IdP の利用者に当たるユーザーのIDを返す。初めてなら、ユーザー名を自動で作ってユーザーを作る。メールアドレスは IdP の値に更新する。
- * 作ったユーザー名がすでに使われていれば、乱数を引き直す。
+ * 作ったユーザー名がすでに使われていれば、乱数を引き直す。呼ぶ側のトランザクションの中で呼ぶ。
  */
 export async function signInUser(
-  db: Db,
+  db: Queryable,
   idpUser: IdpUser,
   random: () => Uint8Array = () => randomBytes(usernameRandomBytes),
 ): Promise<number> {

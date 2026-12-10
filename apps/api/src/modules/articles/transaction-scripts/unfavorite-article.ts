@@ -13,8 +13,10 @@ export async function unfavoriteArticle(
   userId: number,
   slug: string,
 ): Promise<Article> {
-  const article = await findArticleRef(db, slug);
-  if (article === null) throw new NotFoundError("article");
-  await deleteFavorite(db, userId, article.id);
-  return loadArticle(db, article.id, userId);
+  return db.transaction(async (tx) => {
+    const article = await findArticleRef(tx, slug);
+    if (article === null) throw new NotFoundError("article");
+    await deleteFavorite(tx, userId, article.id);
+    return loadArticle(tx, article.id, userId);
+  });
 }

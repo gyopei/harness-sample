@@ -9,7 +9,7 @@ import {
   type SQL,
 } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import type { Db } from "../../../db/client.ts";
+import type { Db, Queryable } from "../../../db/client.ts";
 import {
   articles,
   articleTags,
@@ -22,9 +22,7 @@ import {
   type Profile,
 } from "../../profiles/repositories/profiles.ts";
 
-export type { Db };
-
-type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
+export type { Db, Queryable };
 
 /** 記事として返す項目。favorited と author.following は見ている人から見た値。 */
 export interface Article {
@@ -57,10 +55,27 @@ export interface ArticleFields {
 
 /** slug で記事を引く。なければ null。 */
 export async function findArticleRef(
-  db: Db,
+  db: Queryable,
   slug: string,
 ): Promise<ArticleRef | null> {
-  const [row] = await db
+  const [row] = await selectArticleRef(db, slug);
+  return row ?? null;
+}
+
+/**
+ * slug で記事を引き、呼ぶ側のトランザクションが終わるまで、記事を消させない（FOR KEY SHARE）。なければ null。
+ * 記事を消す途中なら、その終わりを待ち、消えていれば null を返す。
+ */
+export async function findArticleRefForKeyShare(
+  db: Queryable,
+  slug: string,
+): Promise<ArticleRef | null> {
+  const [row] = await selectArticleRef(db, slug).for("key share");
+  return row ?? null;
+}
+
+function selectArticleRef(db: Queryable, slug: string) {
+  return db
     .select({
       id: articles.id,
       authorId: articles.authorId,
@@ -68,7 +83,6 @@ export async function findArticleRef(
     })
     .from(articles)
     .where(eq(articles.slug, slug));
-  return row ?? null;
 }
 
 /** 一覧で返す記事の項目。記事から body を除いたもの。 */
@@ -87,7 +101,7 @@ export interface ArticleFilter {
 }
 
 // body を除いた記事の項目。favorited と author.following は viewerId の人から見た値。記事ごとにクエリを投げず、相関サブクエリで1本の SELECT にまとめる
-function summaryColumns(db: Db, viewerId: number | null) {
+function summaryColumns(db: Queryable, viewerId: number | null) {
   return {
     slug: articles.slug,
     title: articles.title,
@@ -113,7 +127,7 @@ function summaryColumns(db: Db, viewerId: number | null) {
 
 /** ID で記事を引く。viewerId が null（ログインしていない）なら favorited と author.following は false。なければ null。 */
 export async function findArticle(
-  db: Db,
+  db: Queryable,
   id: number,
   viewerId: number | null,
 ): Promise<Article | null> {
@@ -130,7 +144,7 @@ export async function findArticle(
  * articlesCount は、ページングの前の、filter に合う件数。記事の件数によらず、クエリは2本。
  */
 export async function listArticles(
-  db: Db,
+  db: Queryable,
   viewerId: number | null,
   filter: ArticleFilter,
   page: { limit: number; offset: number },
@@ -156,7 +170,7 @@ export async function listArticles(
 
 const favoritingUsers = alias(users, "favoriting_users");
 
-function conditionsOf(db: Db, filter: ArticleFilter): SQL[] {
+function conditionsOf(db: Queryable, filter: ArticleFilter): SQL[] {
   const conditions: SQL[] = [];
   if (filter.author !== undefined) {
     conditions.push(eq(users.username, filter.author));
@@ -199,7 +213,7 @@ function conditionsOf(db: Db, filter: ArticleFilter): SQL[] {
   return conditions;
 }
 
-function favoritedBy(db: Db, viewerId: number | null): SQL<boolean> {
+function favoritedBy(db: Queryable, viewerId: number | null): SQL<boolean> {
   if (viewerId === null) return sql<boolean>`false`;
   return sql<boolean>`${exists(
     db
@@ -214,53 +228,49 @@ function favoritedBy(db: Db, viewerId: number | null): SQL<boolean> {
   )}`;
 }
 
-/** 記事を作り、タグを tagList の順に付ける。1つのトランザクションで行う。作った記事のIDを返す。 */
+/** 記事を作り、タグを tagList の順に付ける。作った記事のIDを返す。呼ぶ側のトランザクションの中で呼ぶ。 */
 export async function insertArticle(
-  db: Db,
+  db: Queryable,
   authorId: number,
   fields: ArticleFields,
   tagList: readonly string[],
 ): Promise<number> {
-  return db.transaction(async (tx) => {
-    const [row] = await tx
-      .insert(articles)
-      .values({ ...fields, authorId })
-      .returning({ id: articles.id });
-    await replaceTags(tx, row!.id, tagList);
-    return row!.id;
-  });
+  const [row] = await db
+    .insert(articles)
+    .values({ ...fields, authorId })
+    .returning({ id: articles.id });
+  await replaceTags(db, row!.id, tagList);
+  return row!.id;
 }
 
 /**
  * 記事の項目を、渡したものだけ更新し、updatedAt を進める。tagList を渡したら、タグをその順で丸ごと置き換える。
- * 1つのトランザクションで行い、記事の行のロックで同じ記事への更新を順に流す。記事がなければ false を返す。
+ * 記事がなければ false を返す。呼ぶ側のトランザクションの中で呼ぶ。記事の行のロックで、同じ記事への更新を順に流す。
  */
 export async function updateArticle(
-  db: Db,
+  db: Queryable,
   id: number,
   changes: Partial<ArticleFields>,
   tagList: readonly string[] | undefined,
 ): Promise<boolean> {
-  return db.transaction(async (tx) => {
-    const updated = await tx
-      .update(articles)
-      .set({ ...changes, updatedAt: sql`now()` })
-      .where(eq(articles.id, id))
-      .returning({ id: articles.id });
-    if (updated.length === 0) return false;
-    if (tagList !== undefined) await replaceTags(tx, id, tagList);
-    return true;
-  });
+  const updated = await db
+    .update(articles)
+    .set({ ...changes, updatedAt: sql`now()` })
+    .where(eq(articles.id, id))
+    .returning({ id: articles.id });
+  if (updated.length === 0) return false;
+  if (tagList !== undefined) await replaceTags(db, id, tagList);
+  return true;
 }
 
 /** 記事を消す。タグの付け替えの行、お気に入り、コメントは DB の削除の連鎖で消える。タグそのものは残す。 */
-export async function deleteArticle(db: Db, id: number): Promise<void> {
+export async function deleteArticle(db: Queryable, id: number): Promise<void> {
   await db.delete(articles).where(eq(articles.id, id));
 }
 
 /** お気に入りの行を作る。すでにあれば何もしない。 */
 export async function insertFavorite(
-  db: Db,
+  db: Queryable,
   userId: number,
   articleId: number,
 ): Promise<void> {
@@ -272,7 +282,7 @@ export async function insertFavorite(
 
 /** お気に入りの行を消す。なければ何もしない。 */
 export async function deleteFavorite(
-  db: Db,
+  db: Queryable,
   userId: number,
   articleId: number,
 ): Promise<void> {
@@ -285,23 +295,23 @@ export async function deleteFavorite(
 
 // 記事のタグを tagList の順に付け直す。tagList に同じ名前を入れない
 async function replaceTags(
-  tx: Tx,
+  db: Queryable,
   articleId: number,
   tagList: readonly string[],
 ): Promise<void> {
-  await tx.delete(articleTags).where(eq(articleTags.articleId, articleId));
+  await db.delete(articleTags).where(eq(articleTags.articleId, articleId));
   if (tagList.length === 0) return;
   // 同じタグを同時に作るトランザクションどうしが、互いの行を待ち合って止まらないように、名前の順に作る
-  await tx
+  await db
     .insert(tags)
     .values([...tagList].sort().map((name) => ({ name })))
     .onConflictDoNothing();
-  const rows = await tx
+  const rows = await db
     .select({ id: tags.id, name: tags.name })
     .from(tags)
     .where(inArray(tags.name, [...tagList]));
   const idByName = new Map(rows.map((row) => [row.name, row.id]));
-  await tx.insert(articleTags).values(
+  await db.insert(articleTags).values(
     tagList.map((name, position) => ({
       articleId,
       tagId: idByName.get(name)!,

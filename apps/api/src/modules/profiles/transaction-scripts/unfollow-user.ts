@@ -13,8 +13,10 @@ export async function unfollowUser(
   followerId: number,
   username: string,
 ): Promise<Profile> {
-  const followeeId = await findUserIdByUsername(db, username);
-  if (followeeId === null) throw new NotFoundError("profile");
-  await deleteFollow(db, followerId, followeeId);
-  return loadProfile(db, followeeId, followerId);
+  return db.transaction(async (tx) => {
+    const followeeId = await findUserIdByUsername(tx, username);
+    if (followeeId === null) throw new NotFoundError("profile");
+    await deleteFollow(tx, followerId, followeeId);
+    return loadProfile(tx, followeeId, followerId);
+  });
 }
