@@ -2,7 +2,7 @@
 id: T-0018
 title: api/client を作り、API のエラーを1つの型にそろえる
 type: harness
-status: doing
+status: review
 refs: []
 ---
 
