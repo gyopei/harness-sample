@@ -84,7 +84,6 @@ describe("API のエラーを、種類ごとに1つの型（ApiError）にそろ
 
     expect(await errorDetailOf(apiFetch("/api/articles/x", {}))).toEqual({
       kind,
-      status,
     });
   });
 
@@ -234,7 +233,6 @@ describe("OpenAPI から生成した関数は、apiFetch を通して呼ぶ", ()
 
     expect(await errorDetailOf(getProfileByUsername("nobody"))).toEqual({
       kind: "not-found",
-      status: 404,
     });
   });
 

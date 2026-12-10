@@ -31,7 +31,7 @@ flowchart TB
 | pages | 画面単位の組み立て。URL のクエリ（`page`、`feed`）と表示状態を同期する | API を直接呼ぶ | lint（api/client を import できない） |
 | features | API の呼び出しとキャッシュの更新（お気に入りやフォローの反映） | | |
 | components | 再利用する表示部品 | API を呼ぶ | lint（api/client を import できない） |
-| api/client | 同一オリジンへの通信。API のエラー（422 と 409 の `errors`、401、403、404、5xx、通信エラー）を1つの型にそろえる（[エラー処理と入力検証](../concepts/errors.md)） | | |
+| api/client | 同一オリジンへの通信。API のエラー（422 と 409 の `errors`、401、403、404、5xx、通信エラー、不正な応答）を1つの型にそろえる（[エラー処理と入力検証](../concepts/errors.md)） | | |
 
 どのブロックでも、HTML の文字列を差し込まない（`dangerouslySetInnerHTML`。[XSS 対策](../concepts/xss.md)）。lint は、この名前が識別子、文字列、テンプレートリテラルとして書かれたものを止める。文字列をつないで名前を作る書き方は lint では止めない。XSS の E2E で確かめる。
 
@@ -58,7 +58,6 @@ api/client のほかのブロックは、ブラウザの通信の機能を直接
 - pages: 画面（SC-01〜SC-08）ごとに1つ。
 - features: articles、comments、profiles、user、tags ごとの、TanStack Query の読み込みの定義（`queryOptions`）と更新の処理。
 - components: ArticlePreview、Pagination、ErrorList、Avatar、Markdown。
-- api/client: OpenAPI から Orval で生成した fetch の関数を使う。web に共通の処理は、Orval の `fetch` の差し替え口に1か所で手で書く（[ADR-0025](../adr/0025-orval-for-zod-and-fetch-client.md)）。Cookie はブラウザが自動で送る。POST と PUT では、リクエストボディ（空でも）の SHA-256 を `x-amz-content-sha256` ヘッダーで送る（[ADR-0020](../adr/0020-function-url-oac.md)）。この処理と、API のエラーを1つの型にそろえる処理を、差し替え口に置く。
 
 ### 技術
 
