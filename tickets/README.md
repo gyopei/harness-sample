@@ -23,7 +23,7 @@ id: T-0001
 title: <何をするかを1行で>
 type: feature | api | debt | docs | harness
 status: todo
-refs: [F-01, D-01]
+refs: [F-01, D-02]
 ---
 
 # T-0001 <title と同じ>
