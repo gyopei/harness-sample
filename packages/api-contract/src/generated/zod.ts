@@ -139,12 +139,13 @@ export const getArticlesFeedQueryOffsetMin = 0;
 
 export const getArticlesFeedQueryLimitDefault = 20;
 export const getArticlesFeedQueryLimitMin = 1;
+export const getArticlesFeedQueryLimitMax = 20;
 
 
 
 export const GetArticlesFeedQueryParams = zod.object({
-  "offset": zod.int().min(getArticlesFeedQueryOffsetMin).optional().describe('結果を集め始める前に読み飛ばす件数'),
-  "limit": zod.int().min(getArticlesFeedQueryLimitMin).default(getArticlesFeedQueryLimitDefault).describe('返す件数')
+  "offset": zod.coerce.number().int().min(getArticlesFeedQueryOffsetMin).optional().describe('結果を集め始める前に読み飛ばす件数'),
+  "limit": zod.coerce.number().int().min(getArticlesFeedQueryLimitMin).max(getArticlesFeedQueryLimitMax).default(getArticlesFeedQueryLimitDefault).describe('返す件数')
 })
 
 export const GetArticlesFeedResponse = zod.object({
@@ -175,6 +176,7 @@ export const getArticlesQueryOffsetMin = 0;
 
 export const getArticlesQueryLimitDefault = 20;
 export const getArticlesQueryLimitMin = 1;
+export const getArticlesQueryLimitMax = 20;
 
 
 
@@ -182,8 +184,8 @@ export const GetArticlesQueryParams = zod.object({
   "tag": zod.string().optional().describe('タグで絞り込む'),
   "author": zod.string().optional().describe('著者（ユーザー名）で絞り込む'),
   "favorited": zod.string().optional().describe('そのユーザー（ユーザー名）がお気に入りにした記事で絞り込む'),
-  "offset": zod.int().min(getArticlesQueryOffsetMin).optional().describe('結果を集め始める前に読み飛ばす件数'),
-  "limit": zod.int().min(getArticlesQueryLimitMin).default(getArticlesQueryLimitDefault).describe('返す件数')
+  "offset": zod.coerce.number().int().min(getArticlesQueryOffsetMin).optional().describe('結果を集め始める前に読み飛ばす件数'),
+  "limit": zod.coerce.number().int().min(getArticlesQueryLimitMin).max(getArticlesQueryLimitMax).default(getArticlesQueryLimitDefault).describe('返す件数')
 })
 
 export const GetArticlesResponse = zod.object({

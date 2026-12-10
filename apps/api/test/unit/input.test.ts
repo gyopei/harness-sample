@@ -124,6 +124,16 @@ describe("parseInput", () => {
     });
   });
 
+  it("数の範囲を外れれば、上でも下でも is invalid にする", () => {
+    const page = z.object({ limit: z.coerce.number().int().min(1).max(20) });
+    expect(errorsOf(() => parseInput(page, { limit: "21" }))).toEqual({
+      limit: ["is invalid"],
+    });
+    expect(errorsOf(() => parseInput(page, { limit: "0" }))).toEqual({
+      limit: ["is invalid"],
+    });
+  });
+
   it("型が違えば is invalid にする", () => {
     expect(
       errorsOf(() =>

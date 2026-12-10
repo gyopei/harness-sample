@@ -1,4 +1,14 @@
-import { and, eq, exists, inArray, sql, type SQL } from "drizzle-orm";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  exists,
+  inArray,
+  sql,
+  type SQL,
+} from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import type { Db } from "../../../db/client.ts";
 import {
   articles,
@@ -61,6 +71,46 @@ export async function findArticleRef(
   return row ?? null;
 }
 
+/** 一覧で返す記事の項目。記事から body を除いたもの。 */
+export type ArticleSummary = Omit<Article, "body">;
+
+/** 記事の一覧の絞り込み。指定したものすべてに合う記事を返す。 */
+export interface ArticleFilter {
+  /** このタグ名を持つ記事 */
+  tag?: string;
+  /** このユーザー名の人が書いた記事 */
+  author?: string;
+  /** このユーザー名の人がお気に入りにした記事 */
+  favorited?: string;
+  /** このIDの人がフォローしている人の記事（フィード） */
+  followedBy?: number;
+}
+
+// body を除いた記事の項目。favorited と author.following は viewerId の人から見た値。記事ごとにクエリを投げず、相関サブクエリで1本の SELECT にまとめる
+function summaryColumns(db: Db, viewerId: number | null) {
+  return {
+    slug: articles.slug,
+    title: articles.title,
+    description: articles.description,
+    tagList: sql<string[]>`coalesce((
+      select array_agg(${tags.name} order by ${articleTags.position})
+      from ${articleTags} inner join ${tags} on ${tags.id} = ${articleTags.tagId}
+      where ${articleTags.articleId} = ${articles.id}
+    ), '{}')`,
+    createdAt: articles.createdAt,
+    updatedAt: articles.updatedAt,
+    favorited: favoritedBy(db, viewerId),
+    favoritesCount: sql<number>`(
+      select count(*)::int from ${favorites} where ${favorites.articleId} = ${articles.id}
+    )`,
+    author: {
+      username: users.username,
+      bio: users.bio,
+      following: followingOf(db, viewerId, users.id),
+    },
+  };
+}
+
 /** ID で記事を引く。viewerId が null（ログインしていない）なら favorited と author.following は false。なければ null。 */
 export async function findArticle(
   db: Db,
@@ -68,32 +118,85 @@ export async function findArticle(
   viewerId: number | null,
 ): Promise<Article | null> {
   const [row] = await db
-    .select({
-      slug: articles.slug,
-      title: articles.title,
-      description: articles.description,
-      body: articles.body,
-      tagList: sql<string[]>`coalesce((
-        select array_agg(${tags.name} order by ${articleTags.position})
-        from ${articleTags} inner join ${tags} on ${tags.id} = ${articleTags.tagId}
-        where ${articleTags.articleId} = ${articles.id}
-      ), '{}')`,
-      createdAt: articles.createdAt,
-      updatedAt: articles.updatedAt,
-      favorited: favoritedBy(db, viewerId),
-      favoritesCount: sql<number>`(
-        select count(*)::int from ${favorites} where ${favorites.articleId} = ${articles.id}
-      )`,
-      author: {
-        username: users.username,
-        bio: users.bio,
-        following: followingOf(db, viewerId, users.id),
-      },
-    })
+    .select({ ...summaryColumns(db, viewerId), body: articles.body })
     .from(articles)
     .innerJoin(users, eq(users.id, articles.authorId))
     .where(eq(articles.id, id));
   return row ?? null;
+}
+
+/**
+ * filter に合う記事を、作成の新しい順（同じ時刻なら ID の大きい順）に、offset 件読み飛ばして limit 件まで返す。
+ * articlesCount は、ページングの前の、filter に合う件数。記事の件数によらず、クエリは2本。
+ */
+export async function listArticles(
+  db: Db,
+  viewerId: number | null,
+  filter: ArticleFilter,
+  page: { limit: number; offset: number },
+): Promise<{ articles: ArticleSummary[]; articlesCount: number }> {
+  const where = and(...conditionsOf(db, filter));
+  const [rows, [counted]] = await Promise.all([
+    db
+      .select(summaryColumns(db, viewerId))
+      .from(articles)
+      .innerJoin(users, eq(users.id, articles.authorId))
+      .where(where)
+      .orderBy(desc(articles.createdAt), desc(articles.id))
+      .limit(page.limit)
+      .offset(page.offset),
+    db
+      .select({ count: count() })
+      .from(articles)
+      .innerJoin(users, eq(users.id, articles.authorId))
+      .where(where),
+  ]);
+  return { articles: rows, articlesCount: counted!.count };
+}
+
+const favoritingUsers = alias(users, "favoriting_users");
+
+function conditionsOf(db: Db, filter: ArticleFilter): SQL[] {
+  const conditions: SQL[] = [];
+  if (filter.author !== undefined) {
+    conditions.push(eq(users.username, filter.author));
+  }
+  if (filter.tag !== undefined) {
+    conditions.push(
+      exists(
+        db
+          .select({ one: sql`1` })
+          .from(articleTags)
+          .innerJoin(tags, eq(tags.id, articleTags.tagId))
+          .where(
+            and(
+              eq(articleTags.articleId, articles.id),
+              eq(tags.name, filter.tag),
+            ),
+          ),
+      ),
+    );
+  }
+  if (filter.favorited !== undefined) {
+    conditions.push(
+      exists(
+        db
+          .select({ one: sql`1` })
+          .from(favorites)
+          .innerJoin(favoritingUsers, eq(favoritingUsers.id, favorites.userId))
+          .where(
+            and(
+              eq(favorites.articleId, articles.id),
+              eq(favoritingUsers.username, filter.favorited),
+            ),
+          ),
+      ),
+    );
+  }
+  if (filter.followedBy !== undefined) {
+    conditions.push(followingOf(db, filter.followedBy, articles.authorId));
+  }
+  return conditions;
 }
 
 function favoritedBy(db: Db, viewerId: number | null): SQL<boolean> {

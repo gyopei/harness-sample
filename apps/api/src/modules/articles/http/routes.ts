@@ -1,6 +1,8 @@
 import { Hono } from "hono";
 import {
   CreateArticleBody,
+  GetArticlesFeedQueryParams,
+  GetArticlesQueryParams,
   UpdateArticleBody,
 } from "@conduit/api-contract/zod";
 import { ValidationError } from "../../../shared/errors.ts";
@@ -10,13 +12,28 @@ import { requireUserId } from "../../../http/require-user.ts";
 import { createArticle } from "../transaction-scripts/create-article.ts";
 import { deleteArticle } from "../transaction-scripts/delete-article.ts";
 import { getArticle } from "../transaction-scripts/get-article.ts";
+import {
+  listArticles,
+  listFeed,
+} from "../transaction-scripts/list-articles.ts";
 import { updateArticle } from "../transaction-scripts/update-article.ts";
 
-/** /api/articles のルート。記事の作成、取得、更新、削除。 */
+/** /api/articles のルート。記事の一覧、フィード、作成、取得、更新、削除。 */
 export function articleRoutes(deps: {
   db: Parameters<typeof getArticle>[0];
 }): Hono<AppEnv> {
   const routes = new Hono<AppEnv>();
+
+  routes.get("/", async (c) => {
+    const query = parseInput(GetArticlesQueryParams, c.req.query());
+    return c.json(await listArticles(deps.db, c.get("userId"), query));
+  });
+
+  routes.get("/feed", async (c) => {
+    const userId = requireUserId(c);
+    const page = parseInput(GetArticlesFeedQueryParams, c.req.query());
+    return c.json(await listFeed(deps.db, userId, page));
+  });
 
   routes.post("/", async (c) => {
     const userId = requireUserId(c);
@@ -43,7 +60,6 @@ export function articleRoutes(deps: {
       UpdateArticleBody,
       await readJsonBody(c),
     );
-    // PUT /api/user と同じく、項目が1つもない更新は誤りとして返す
     if (Object.keys(changes).length === 0) {
       throw new ValidationError({ article: ["can't be blank"] });
     }
