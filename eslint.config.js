@@ -69,6 +69,7 @@ export default tseslint.config(
       "spec/",
       // OpenAPI から生成したもの。道具の出力のまま置く
       "packages/api-contract/src/generated/",
+      "apps/web/src/api/client/generated/",
       "**/dist/",
       "**/node_modules/",
       // 層とブロックの lint のテストが使う。わざと違反を含む

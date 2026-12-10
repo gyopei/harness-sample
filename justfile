@@ -40,7 +40,7 @@ migrate:
 gen-migration *args:
     cd apps/api && pnpm exec drizzle-kit generate {{args}}
 
-# OpenAPI から型と Zod のスキーマを生成する（packages/api-contract/src/generated を書き換える）
+# OpenAPI から、api の Zod のスキーマと web の fetch の関数を生成する（packages/api-contract/src/generated と apps/web/src/api/client/generated を書き換える）
 gen:
     node packages/api-contract/scripts/generate.ts
 

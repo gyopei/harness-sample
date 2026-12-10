@@ -1,4 +1,12 @@
-import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
+import {
+  copyFile,
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  rm,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -10,7 +18,12 @@ import {
 } from "@conduit/api-contract/zod";
 import { afterEach, describe, expect, expectTypeOf, it } from "vitest";
 import type { z } from "zod";
-import { generate, generatedDir } from "../scripts/generate.ts";
+import {
+  type OutDirs,
+  fetchMutatorPath,
+  generate,
+  outDirs,
+} from "../scripts/generate.ts";
 
 const specPath = fileURLToPath(new URL("../openapi.yml", import.meta.url));
 
@@ -28,23 +41,36 @@ afterEach(async () => {
   );
 });
 
-async function readAll(dir: string): Promise<Record<string, string>> {
+async function readAll(dirs: OutDirs): Promise<Record<string, string>> {
   const files: Record<string, string> = {};
-  for (const name of (await readdir(dir)).sort()) {
-    files[name] = await readFile(join(dir, name), "utf8");
+  for (const [kind, dir] of Object.entries(dirs)) {
+    for (const name of (await readdir(dir)).sort()) {
+      files[`${kind}/${name}`] = await readFile(join(dir, name), "utf8");
+    }
   }
   return files;
 }
 
+/** 一時ディレクトリに出力先を作る。fetch の生成物は差し替え口を相対パスで import するので、同じ位置に写しを置く。 */
+async function tempOutDirs(dir: string): Promise<OutDirs> {
+  const dirs = {
+    zod: join(dir, "zod"),
+    fetch: join(dir, "client", "generated"),
+  };
+  await mkdir(join(dir, "client"), { recursive: true });
+  await copyFile(fetchMutatorPath(outDirs.fetch), fetchMutatorPath(dirs.fetch));
+  return dirs;
+}
+
 describe("生成物", () => {
   it("コミットした生成物が、今の openapi.yml から生成したものと一致する（ずれていたら just gen を流す）", async () => {
-    const out = await tempDir();
+    const out = await tempOutDirs(await tempDir());
 
-    await generate({ input: specPath, outDir: out });
+    await generate({ input: specPath, outDirs: out });
 
     const expected = await readAll(out);
-    expect(Object.keys(expected).length).toBeGreaterThan(0);
-    expect(await readAll(generatedDir)).toEqual(expected);
+    expect(Object.keys(expected)).toEqual(["zod/zod.ts", "fetch/endpoints.ts"]);
+    expect(await readAll(outDirs)).toEqual(expected);
   });
 
   it("openapi.yml を変えると、生成物のどのファイルも変わる（ずれを見逃さない）", async () => {
@@ -54,12 +80,12 @@ describe("生成物", () => {
     const changed = original.replaceAll("tagList", "tags");
     expect(changed).not.toBe(original);
     await writeFile(changedSpec, changed);
-    const out = join(dir, "generated");
+    const out = await tempOutDirs(dir);
 
-    await generate({ input: changedSpec, outDir: out });
+    await generate({ input: changedSpec, outDirs: out });
 
     const actual = await readAll(out);
-    const committed = await readAll(generatedDir);
+    const committed = await readAll(outDirs);
     expect(Object.keys(actual)).toEqual(Object.keys(committed));
     for (const name of Object.keys(committed)) {
       expect(actual[name], name).not.toBe(committed[name]);
