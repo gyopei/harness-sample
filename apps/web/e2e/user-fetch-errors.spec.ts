@@ -39,6 +39,8 @@ const unavailableCases = [
   },
   { name: "200 で本文が空", handler: json(200, "") },
   { name: "200 で不正な JSON", handler: json(200, "{ not valid json }}}}") },
+  { name: "200 で本文が null", handler: json(200, "null") },
+  { name: "200 で user がない", handler: json(200, "{}") },
 ];
 
 test.describe("4xx なら unauthenticated", () => {
@@ -94,6 +96,7 @@ test("応答を待つ間は loading", async ({ page }) => {
   await page.waitForFunction(() => window.__conduit_debug__ !== undefined);
   expect(await getAuthState(page)).toBe("loading");
   await expect(page.locator('nav.navbar a[href="/login"]')).toHaveCount(0);
+  await expect(page.getByText("Connecting")).toHaveCount(0);
 });
 
 test.describe("保護された画面", () => {
@@ -118,6 +121,17 @@ test.describe("保護された画面", () => {
       await waitForAuthState(page, "unavailable");
       await expect(page.getByText("Connecting")).toBeVisible();
       await expect(page).toHaveURL("/settings");
+    });
+  }
+
+  for (const path of ["/editor", "/?feed=following"]) {
+    test(`500 なら ${path} に留まる`, async ({ page }) => {
+      await routeUser(page, json(500, ""));
+
+      await page.goto(path);
+
+      await waitForAuthState(page, "unavailable");
+      await expect(page).toHaveURL(path);
     });
   }
 });

@@ -36,6 +36,7 @@ test.describe("ログイン", () => {
     await expect(page.locator('nav.navbar a[href="/editor"]')).toBeVisible();
     await expect(page.locator('nav.navbar a[href="/settings"]')).toBeVisible();
     await expect(page.locator('nav.navbar a[href="/login"]')).toHaveCount(0);
+    await expect(page.getByText("Connecting")).toHaveCount(0);
   });
 
   test("IdP がメールアドレスを返さないとログインできず、ログインの画面にエラーと Sign in が出る", async ({

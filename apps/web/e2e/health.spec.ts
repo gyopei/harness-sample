@@ -33,9 +33,19 @@ test("web の配信元の /api は api に届き、Origin をそのまま渡す"
   expect(otherOrigin.status()).toBe(403);
 });
 
-test("ログインの画面を開くと、模擬の IdP の画面に移る", async ({ page }) => {
+test("ログインの画面を開くと、fetch ではなく画面ごと模擬の IdP の画面に移る", async ({
+  page,
+}) => {
+  const startLogin: string[] = [];
+  page.on("request", (request) => {
+    if (new URL(request.url()).pathname === "/api/auth/login") {
+      startLogin.push(request.resourceType());
+    }
+  });
+
   await page.goto("/login");
 
   await expect(page).toHaveURL(idpSignInUrl);
   await expect(page.locator('input[name="username"]')).toBeVisible();
+  expect(startLogin).toEqual(["document"]);
 });

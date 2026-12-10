@@ -41,8 +41,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let cancelled = false;
     getCurrentUser().then(
-      ({ user }) => {
-        if (!cancelled) setAuth({ state: "authenticated", user });
+      (body: unknown) => {
+        if (cancelled) return;
+        const user = userOf(body);
+        setAuth(
+          user === undefined
+            ? { state: "unavailable", user: null }
+            : { state: "authenticated", user },
+        );
       },
       (error: unknown) => {
         if (!cancelled) setAuth({ state: stateOnError(error), user: null });
@@ -81,6 +87,20 @@ function stateOnError(error: unknown): AuthState {
     case "network":
       return "unavailable";
   }
+}
+
+// apiFetch は 200 の本文の形を確かめないので、ヘッダーが使う username があるかをここで見る
+function userOf(body: unknown): CurrentUser | undefined {
+  if (typeof body !== "object" || body === null || !("user" in body)) {
+    return undefined;
+  }
+  const { user } = body as { user: unknown };
+  return typeof user === "object" &&
+    user !== null &&
+    "username" in user &&
+    typeof user.username === "string"
+    ? (user as CurrentUser)
+    : undefined;
 }
 
 export function useAuth(): Auth {
