@@ -2,7 +2,7 @@
 id: T-0013
 title: 記事一覧、フィード、ページングを作る
 type: api
-status: doing
+status: review
 refs: [F-05, F-06, F-10]
 ---
 
