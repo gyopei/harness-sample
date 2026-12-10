@@ -18,10 +18,12 @@ export async function startLogin(
 ): Promise<{ loginId: string; authorizationUrl: URL }> {
   const { authorizationUrl, checks } = await oidc.startLogin();
   const loginId = generateSessionId();
-  await insertLoginAttempt(db, {
-    idHash: hashSessionId(loginId),
-    ...checks,
-    expiresAt: new Date(now.getTime() + loginAttemptLifetimeMs),
-  });
+  await db.transaction((tx) =>
+    insertLoginAttempt(tx, {
+      idHash: hashSessionId(loginId),
+      ...checks,
+      expiresAt: new Date(now.getTime() + loginAttemptLifetimeMs),
+    }),
+  );
   return { loginId, authorizationUrl };
 }

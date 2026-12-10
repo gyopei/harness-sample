@@ -4,6 +4,7 @@ import {
   findArticleRef,
   type Article,
   type Db,
+  type Queryable,
 } from "../repositories/articles.ts";
 
 /** slug の記事を、viewerId の人から見た favorited と author.following とともに返す。 */
@@ -19,7 +20,7 @@ export async function getArticle(
 
 /** ID で記事を引く。引けなければ、操作の途中で記事が消えたので 404 にする。 */
 export async function loadArticle(
-  db: Db,
+  db: Queryable,
   id: number,
   viewerId: number | null,
 ): Promise<Article> {

@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createDatabase, type Database } from "../../src/db/client.ts";
 import { migrateDatabase } from "../../src/db/migrate.ts";
-import { articleTags, tags } from "../../src/db/schema.ts";
+import { articles, articleTags, tags } from "../../src/db/schema.ts";
 import { createArticle } from "../../src/modules/articles/transaction-scripts/create-article.ts";
 import { updateArticle } from "../../src/modules/articles/transaction-scripts/update-article.ts";
 import { createTestDatabase, type TestDatabase } from "../support/db.ts";
@@ -66,5 +66,45 @@ describe("記事のタグの付け替え", () => {
       ["a", "b"],
       ["c", "d"],
     ]).toContainEqual(names);
+  });
+});
+
+// PostgreSQL の text は NUL 文字を受け付けないので、記事の行を書いたあと、タグの行を書くところで失敗する
+const unstorableTag = "bad\u0000tag";
+
+describe("タグの付け替えが途中で失敗したとき", () => {
+  it("記事の作成は、記事の行も残さない", async () => {
+    const { user } = await createSession(database);
+
+    await expect(
+      createArticle(database.db, user.id, {
+        ...input,
+        tagList: [unstorableTag],
+      }),
+    ).rejects.toThrow();
+
+    expect(await database.db.select().from(articles)).toEqual([]);
+  });
+
+  it("記事の更新は、記事の項目も変えない", async () => {
+    const { user } = await createSession(database);
+    const created = await createArticle(database.db, user.id, {
+      ...input,
+      tagList: ["kept"],
+    });
+
+    await expect(
+      updateArticle(database.db, user.id, created.slug, {
+        description: "changed",
+        tagList: [unstorableTag],
+      }),
+    ).rejects.toThrow();
+
+    const [row] = await database.db
+      .select({ description: articles.description })
+      .from(articles)
+      .where(eq(articles.slug, created.slug));
+    expect(row).toEqual({ description: "d" });
+    expect(await database.db.select().from(articleTags)).toHaveLength(1);
   });
 });

@@ -8,6 +8,6 @@ export async function logout(
   oidc: OidcClient,
   sessionId: string,
 ): Promise<URL> {
-  await deleteSession(db, hashSessionId(sessionId));
+  await db.transaction((tx) => deleteSession(tx, hashSessionId(sessionId)));
   return oidc.logoutUrl();
 }

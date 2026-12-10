@@ -11,8 +11,10 @@ export async function updateCurrentUser(
   userId: number,
   changes: { username?: string; bio?: string | null },
 ): Promise<CurrentUser> {
-  const user = await updateUser(db, userId, changes);
-  if (user === "username_taken") throw new ConflictError("username");
-  if (user === null) throw new Error(`user ${userId} not found`);
-  return user;
+  return db.transaction(async (tx) => {
+    const user = await updateUser(tx, userId, changes);
+    if (user === "username_taken") throw new ConflictError("username");
+    if (user === null) throw new Error(`user ${userId} not found`);
+    return user;
+  });
 }

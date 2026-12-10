@@ -8,7 +8,7 @@ import {
 } from "../repositories/articles.ts";
 import { loadArticle } from "./get-article.ts";
 
-/** authorId のユーザーの記事を作り、作った記事を返す。 */
+/** authorId のユーザーの記事を作り、作った記事を返す。記事とタグは1つのトランザクションで作る。 */
 export async function createArticle(
   db: Db,
   authorId: number,
@@ -21,11 +21,13 @@ export async function createArticle(
 ): Promise<Article> {
   const { tagList = [], ...fields } = input;
   const slug = slugFromTitle(fields.title, randomBytes(slugRandomBytes));
-  const id = await insertArticle(
-    db,
-    authorId,
-    { ...fields, slug },
-    uniqueTags(tagList),
-  );
-  return loadArticle(db, id, authorId);
+  return db.transaction(async (tx) => {
+    const id = await insertArticle(
+      tx,
+      authorId,
+      { ...fields, slug },
+      uniqueTags(tagList),
+    );
+    return loadArticle(tx, id, authorId);
+  });
 }

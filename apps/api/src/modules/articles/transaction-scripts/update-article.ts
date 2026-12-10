@@ -23,21 +23,23 @@ export async function updateArticle(
     tagList?: string[];
   },
 ): Promise<Article> {
-  const article = await findArticleRef(db, slug);
-  if (article === null) throw new NotFoundError("article");
-  if (!canChangeArticle(userId, article.authorId)) {
-    throw new ForbiddenError("article");
-  }
-  const { tagList, ...fields } = changes;
-  const newSlug =
-    fields.title !== undefined && fields.title !== article.title
-      ? slugFromTitle(fields.title, randomBytes(slugRandomBytes))
-      : undefined;
-  await updateArticleRow(
-    db,
-    article.id,
-    newSlug === undefined ? fields : { ...fields, slug: newSlug },
-    tagList === undefined ? undefined : uniqueTags(tagList),
-  );
-  return loadArticle(db, article.id, userId);
+  return db.transaction(async (tx) => {
+    const article = await findArticleRef(tx, slug);
+    if (article === null) throw new NotFoundError("article");
+    if (!canChangeArticle(userId, article.authorId)) {
+      throw new ForbiddenError("article");
+    }
+    const { tagList, ...fields } = changes;
+    const newSlug =
+      fields.title !== undefined && fields.title !== article.title
+        ? slugFromTitle(fields.title, randomBytes(slugRandomBytes))
+        : undefined;
+    await updateArticleRow(
+      tx,
+      article.id,
+      newSlug === undefined ? fields : { ...fields, slug: newSlug },
+      tagList === undefined ? undefined : uniqueTags(tagList),
+    );
+    return loadArticle(tx, article.id, userId);
+  });
 }
