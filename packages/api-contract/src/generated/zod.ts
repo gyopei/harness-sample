@@ -342,7 +342,7 @@ export const DeleteArticleResponse = zod.void()
 
 
 /**
- * 記事のコメントを取得する。認証は任意。
+ * 記事のコメントを、作成の新しい順に取得する。認証は任意。
  * @summary 記事のコメントを取得する
  */
 export const GetArticleCommentsParams = zod.object({
@@ -398,7 +398,7 @@ export const CreateArticleCommentResponse = zod.object({
 
 
 /**
- * 記事のコメントを削除する。認証は必須。
+ * 記事のコメントを削除する。認証は必須。削除できるのはコメントの投稿者だけで、記事の著者でも他人のコメントは削除できない。
  * @summary 記事のコメントを削除する
  */
 export const DeleteArticleCommentParams = zod.object({
