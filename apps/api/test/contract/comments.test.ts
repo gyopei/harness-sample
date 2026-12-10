@@ -139,7 +139,7 @@ describe("POST /api/articles/{slug}/comments", () => {
     expect((await commentRows())[0]!.body).toBe("  line 1\nline 2\n");
   });
 
-  it("他人の記事にもコメントできる。author は投稿した人で、following は投稿した人から見た値", async () => {
+  it("他人の記事にもコメントできる。author は投稿した人にする", async () => {
     const alice = await signedIn("alice");
     const slug = await createArticle(alice.request);
     const bob = await signedIn("bob");
