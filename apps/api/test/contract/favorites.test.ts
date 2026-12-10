@@ -328,13 +328,16 @@ describe("DELETE /api/articles/{slug}/favorite", () => {
     expect(await res.json()).toEqual({ articles: [], articlesCount: 0 });
   });
 
-  it("いない slug なら 404 を返す", async () => {
-    const { request } = await signedIn("alice");
+  it("いない slug なら 404 を返し、ほかのお気に入りを解除しない", async () => {
+    const { user, request } = await signedIn("alice");
+    const created = await createArticle(request);
+    await favorite(request, created.slug);
 
     const res = await unfavorite(request, "unknown-slug");
 
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({ errors: { article: ["not found"] } });
+    expect(await hasFavorite(user.id, created.slug)).toBe(true);
   });
 
   it("セッションがなければ 401 を返し、解除しない", async () => {
