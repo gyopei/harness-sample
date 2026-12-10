@@ -32,4 +32,4 @@ RealWorld の APIテストは Hurl で書かれている。RealWorld が Hurl �
 
 ## 影響
 
-- 移植の作業が一度だけ必要になり、移植のときに判定が変わるおそれがある。進め方は [Hurl からの移植](../concepts/testing.md#hurl-からの移植) にある。
+- 移植の作業が一度だけ必要になり、移植のときに判定が変わるおそれがある。進め方は Hurl からの移植（`docs/concepts/testing.md#hurl-からの移植`）にある。
