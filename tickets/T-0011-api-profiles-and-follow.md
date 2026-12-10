@@ -2,7 +2,7 @@
 id: T-0011
 title: プロフィールの参照とフォローを作る
 type: api
-status: todo
+status: doing
 refs: [F-10, F-14]
 ---
 
