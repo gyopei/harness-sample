@@ -108,6 +108,15 @@ describe("GET /api/tags", () => {
     expect(body).toEqual({ tags: ["b", "z", "a", "c"] });
   });
 
+  it("数が同じなら、名前の文字コードの順にする（大文字は小文字より前）", async () => {
+    const request = await signedIn();
+    await createArticle(request, ["a", "B", "_", "b"]);
+
+    const body = await getTags();
+
+    expect(body).toEqual({ tags: ["B", "_", "a", "b"] });
+  });
+
   it("件数は絞らない", async () => {
     const request = await signedIn();
     const names = Array.from(
