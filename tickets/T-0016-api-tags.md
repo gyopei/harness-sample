@@ -2,7 +2,7 @@
 id: T-0016
 title: タグ一覧を作る
 type: api
-status: review
+status: done
 refs: [F-07]
 ---
 
