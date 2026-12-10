@@ -32,6 +32,12 @@ describe("slugFromTitle", () => {
     );
   });
 
+  it("結合文字（濁点、ダイアクリティカルマーク）は、前の文字と切り離さずに残す", () => {
+    expect(slugFromTitle("ガイド Café".normalize("NFD"), random)).toBe(
+      `${"ガイド-café".normalize("NFD")}-abcdefgh`,
+    );
+  });
+
   it("文字と数字が1つもなければ、乱数から作った8文字だけにする", () => {
     expect(slugFromTitle("!!! ???", random)).toBe("abcdefgh");
   });

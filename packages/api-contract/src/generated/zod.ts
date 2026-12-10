@@ -233,7 +233,7 @@ export const CreateArticleBody = zod.object({
 
 export const CreateArticleResponse = zod.object({
   "article": zod.object({
-  "slug": zod.string().describe('記事の URL に使う一意の識別子。タイトルを小文字のケバブケースにしたもの（文字と数字以外の並びをハイフン1つにする。日本語などの文字は残す）に、ハイフンと英小文字と数字のランダムな8文字を付ける。同じタイトルの記事でも別の slug になる。タイトルを変えたら作り直し、前の slug では引けなくなる。'),
+  "slug": zod.string().describe('記事の URL に使う一意の識別子。タイトルを小文字のケバブケースにしたもの（文字と数字以外の並びをハイフン1つにする。日本語などの文字と、濁点などの結合文字は残す）に、ハイフンと英小文字と数字のランダムな8文字を付ける。同じタイトルの記事でも別の slug になる。タイトルを変えたら作り直し、前の slug では引けなくなる。'),
   "title": zod.string(),
   "description": zod.string(),
   "body": zod.string(),
@@ -261,7 +261,7 @@ export const GetArticleParams = zod.object({
 
 export const GetArticleResponse = zod.object({
   "article": zod.object({
-  "slug": zod.string().describe('記事の URL に使う一意の識別子。タイトルを小文字のケバブケースにしたもの（文字と数字以外の並びをハイフン1つにする。日本語などの文字は残す）に、ハイフンと英小文字と数字のランダムな8文字を付ける。同じタイトルの記事でも別の slug になる。タイトルを変えたら作り直し、前の slug では引けなくなる。'),
+  "slug": zod.string().describe('記事の URL に使う一意の識別子。タイトルを小文字のケバブケースにしたもの（文字と数字以外の並びをハイフン1つにする。日本語などの文字と、濁点などの結合文字は残す）に、ハイフンと英小文字と数字のランダムな8文字を付ける。同じタイトルの記事でも別の slug になる。タイトルを変えたら作り直し、前の slug では引けなくなる。'),
   "title": zod.string(),
   "description": zod.string(),
   "body": zod.string(),
@@ -310,7 +310,7 @@ export const UpdateArticleBody = zod.object({
 
 export const UpdateArticleResponse = zod.object({
   "article": zod.object({
-  "slug": zod.string().describe('記事の URL に使う一意の識別子。タイトルを小文字のケバブケースにしたもの（文字と数字以外の並びをハイフン1つにする。日本語などの文字は残す）に、ハイフンと英小文字と数字のランダムな8文字を付ける。同じタイトルの記事でも別の slug になる。タイトルを変えたら作り直し、前の slug では引けなくなる。'),
+  "slug": zod.string().describe('記事の URL に使う一意の識別子。タイトルを小文字のケバブケースにしたもの（文字と数字以外の並びをハイフン1つにする。日本語などの文字と、濁点などの結合文字は残す）に、ハイフンと英小文字と数字のランダムな8文字を付ける。同じタイトルの記事でも別の slug になる。タイトルを変えたら作り直し、前の slug では引けなくなる。'),
   "title": zod.string(),
   "description": zod.string(),
   "body": zod.string(),
@@ -417,7 +417,7 @@ export const CreateArticleFavoriteParams = zod.object({
 
 export const CreateArticleFavoriteResponse = zod.object({
   "article": zod.object({
-  "slug": zod.string().describe('記事の URL に使う一意の識別子。タイトルを小文字のケバブケースにしたもの（文字と数字以外の並びをハイフン1つにする。日本語などの文字は残す）に、ハイフンと英小文字と数字のランダムな8文字を付ける。同じタイトルの記事でも別の slug になる。タイトルを変えたら作り直し、前の slug では引けなくなる。'),
+  "slug": zod.string().describe('記事の URL に使う一意の識別子。タイトルを小文字のケバブケースにしたもの（文字と数字以外の並びをハイフン1つにする。日本語などの文字と、濁点などの結合文字は残す）に、ハイフンと英小文字と数字のランダムな8文字を付ける。同じタイトルの記事でも別の slug になる。タイトルを変えたら作り直し、前の slug では引けなくなる。'),
   "title": zod.string(),
   "description": zod.string(),
   "body": zod.string(),
@@ -445,7 +445,7 @@ export const DeleteArticleFavoriteParams = zod.object({
 
 export const DeleteArticleFavoriteResponse = zod.object({
   "article": zod.object({
-  "slug": zod.string().describe('記事の URL に使う一意の識別子。タイトルを小文字のケバブケースにしたもの（文字と数字以外の並びをハイフン1つにする。日本語などの文字は残す）に、ハイフンと英小文字と数字のランダムな8文字を付ける。同じタイトルの記事でも別の slug になる。タイトルを変えたら作り直し、前の slug では引けなくなる。'),
+  "slug": zod.string().describe('記事の URL に使う一意の識別子。タイトルを小文字のケバブケースにしたもの（文字と数字以外の並びをハイフン1つにする。日本語などの文字と、濁点などの結合文字は残す）に、ハイフンと英小文字と数字のランダムな8文字を付ける。同じタイトルの記事でも別の slug になる。タイトルを変えたら作り直し、前の slug では引けなくなる。'),
   "title": zod.string(),
   "description": zod.string(),
   "body": zod.string(),
