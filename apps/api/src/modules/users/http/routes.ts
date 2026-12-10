@@ -1,7 +1,8 @@
-import { Hono, type Context } from "hono";
+import { Hono } from "hono";
 import { UpdateCurrentUserBody } from "@conduit/api-contract/zod";
-import { UnauthorizedError, ValidationError } from "../../../shared/errors.ts";
+import { ValidationError } from "../../../shared/errors.ts";
 import type { AppEnv } from "../../../http/env.ts";
+import { requireUserId } from "../../../http/require-user.ts";
 import { parseInput, readJsonBody } from "../../../http/input.ts";
 import { getCurrentUser } from "../transaction-scripts/get-current-user.ts";
 import { updateCurrentUser } from "../transaction-scripts/update-current-user.ts";
@@ -32,10 +33,4 @@ export function userRoutes(deps: {
   });
 
   return routes;
-}
-
-function requireUserId(c: Context<AppEnv>): number {
-  const userId = c.get("userId");
-  if (userId === null) throw new UnauthorizedError("is missing");
-  return userId;
 }
