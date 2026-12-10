@@ -2,7 +2,7 @@
 id: T-0041
 title: トランザクションの境界を、トランザクションスクリプト層にそろえる
 type: debt
-status: review
+status: done
 refs: []
 ---
 
