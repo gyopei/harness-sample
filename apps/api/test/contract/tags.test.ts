@@ -66,12 +66,12 @@ async function getTags(request: ApiRequest = anonymous()) {
   return res.json();
 }
 
-/** DB にあるタグの行の名前を、ID の順に返す。 */
+/** DB にあるタグの行の名前を、名前の順に返す。 */
 async function tagRows() {
   const rows = await database.db
     .select({ name: tags.name })
     .from(tags)
-    .orderBy(asc(tags.id));
+    .orderBy(asc(tags.name));
   return rows.map((row) => row.name);
 }
 
@@ -147,7 +147,7 @@ describe("GET /api/tags", () => {
     expect(res.status).toBe(200);
 
     expect(await getTags()).toEqual({ tags: ["kept", "new"] });
-    expect(await tagRows()).toEqual(["old", "kept", "new"]);
+    expect(await tagRows()).toEqual(["kept", "new", "old"]);
   });
 
   it("使われなくなったタグを、また記事に付けたら返す", async () => {
