@@ -518,6 +518,21 @@ describe("PUT /api/articles/{slug}", () => {
     expect((await articleRows())[0]!.tagList).toEqual(["training", "new"]);
   });
 
+  it("tagList だけを更新しても、updatedAt を進める", async () => {
+    const { request } = await signedIn("alice");
+    const { slug } = await createArticle(request);
+    const past = await backdate(slug);
+
+    const res = await request(
+      `/api/articles/${slug}`,
+      send("PUT", { article: { tagList: ["new"] } }),
+    );
+
+    const { article } = await res.json();
+    expect(article.tagList).toEqual(["new"]);
+    expect(article.updatedAt).not.toBe(past);
+  });
+
   it("空の tagList を指定したら、タグをすべて外す", async () => {
     const { request } = await signedIn("alice");
     const { slug } = await createArticle(request);
