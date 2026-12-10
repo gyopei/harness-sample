@@ -31,13 +31,17 @@ export function parseInput<T extends z.ZodType>(
   const add = (key: string, message: string) =>
     (errors.get(key) ?? errors.set(key, new Set()).get(key)!).add(message);
 
-  const normalized = normalize(input, undefined, (key) =>
-    add(key, "can't be blank"),
-  );
+  const blank = new Set<string>();
+  const normalized = normalize(input, undefined, (key) => {
+    blank.add(key);
+    add(key, "can't be blank");
+  });
   const result = schema.safeParse(normalized);
   if (!result.success) {
     for (const issue of result.error.issues) {
       const key = lastKey(issue.path);
+      // 空の項目には、ほかの誤りを重ねない（空のクエリの値は、数に変えると 0 になり範囲の誤りも出る）
+      if (blank.has(key)) continue;
       add(key, messageOf(issue, valueAt(normalized, issue.path)));
     }
   }
@@ -86,7 +90,13 @@ function valueAt(value: unknown, path: readonly PropertyKey[]): unknown {
 }
 
 function messageOf(issue: z.core.$ZodIssue, value: unknown): string {
-  if (issue.code === "too_big") return "is too long";
+  // 長さと件数の上限だけを is too long にし、数の範囲の外れは is invalid にする（OpenAPI の GenericError）
+  if (
+    issue.code === "too_big" &&
+    (issue.origin === "string" || issue.origin === "array")
+  ) {
+    return "is too long";
+  }
   if (value === undefined) return "can't be blank";
   return "is invalid";
 }

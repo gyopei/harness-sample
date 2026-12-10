@@ -79,8 +79,9 @@ async function list(request: ApiRequest, path: string) {
 
 /** 一覧の記事は、単体の記事から body を除いたもの */
 function summaryOf(article: Record<string, unknown>) {
-  const { body: _body, ...rest } = article;
-  return rest;
+  return Object.fromEntries(
+    Object.entries(article).filter(([key]) => key !== "body"),
+  );
 }
 
 describe("GET /api/articles", () => {
