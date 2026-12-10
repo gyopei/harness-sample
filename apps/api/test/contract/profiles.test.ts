@@ -298,6 +298,18 @@ describe("DELETE /api/profiles/{username}/follow", () => {
     expect((await after.json()).profile.following).toBe(false);
   });
 
+  it("同じ人がほかのユーザーにしているフォローは解除しない", async () => {
+    await createSession(database, { username: "celeb" });
+    const dave = await createSession(database, { username: "dave" });
+    const { user, request } = await signedIn("alice");
+    await request("/api/profiles/celeb/follow", { method: "POST" });
+    await request("/api/profiles/dave/follow", { method: "POST" });
+
+    await request("/api/profiles/celeb/follow", { method: "DELETE" });
+
+    expect(await isFollowing(user.id, dave.user.id)).toBe(true);
+  });
+
   it("ほかの人のフォローは解除しない", async () => {
     const celeb = await createSession(database, { username: "celeb" });
     const alice = await signedIn("alice");
@@ -331,6 +343,17 @@ describe("DELETE /api/profiles/{username}/follow", () => {
 
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({ errors: { profile: ["not found"] } });
+  });
+
+  it("いないユーザーでも、セッションがなければ 404 より先に 401 を返す", async () => {
+    const request = createClient({ app, origin: appOrigin });
+
+    const res = await request("/api/profiles/unknown-user/follow", {
+      method: "DELETE",
+    });
+
+    expect(res.status).toBe(401);
+    expect(await res.json()).toEqual({ errors: { session: ["is missing"] } });
   });
 
   it("セッションがなければ 401 を返し、解除しない", async () => {
