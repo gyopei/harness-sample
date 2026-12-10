@@ -51,7 +51,7 @@ F-15 の API。`favorites.hurl` を移植する。
 
 気づいたが手を付けなかった観点
 
-- 記事を引いてから行を作るまでの間に記事が消えると、外部キーの違反（23503）で 500 になる（`apps/api/src/modules/articles/transaction-scripts/favorite-article.ts`）。著者が消すのと同じ瞬間に登録したときだけで、データはおかしくならない。フォロー（`follow-user.ts`）も相手のユーザーが消えたときに同じ形なので、起きてから両方そろえて直す。
+- 記事を引いてから行を作るまでの間に記事が消えると、外部キーの違反（23503）で 500 になる（`apps/api/src/modules/articles/transaction-scripts/favorite-article.ts`）。著者が消すのと同じ瞬間に登録したときだけで、データはおかしくならない。トランザクションの境界をトランザクションスクリプト層にそろえる作業（作業者の指示で `proposed` の下書きを置いた）で直す。フォロー（`follow-user.ts`）も同じ形だが、ユーザーを消す操作がないので、今は起きない。
 
 見ていない範囲
 
