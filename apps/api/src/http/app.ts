@@ -9,6 +9,7 @@ import { userRoutes } from "../modules/users/http/routes.ts";
 import { profileRoutes } from "../modules/profiles/http/routes.ts";
 import { articleRoutes } from "../modules/articles/http/routes.ts";
 import { commentRoutes } from "../modules/comments/http/routes.ts";
+import { tagRoutes } from "../modules/tags/http/routes.ts";
 import type { AppEnv } from "./env.ts";
 import { csrf } from "./middleware/csrf.ts";
 import { errorHandler, wrapNonErrors } from "./middleware/error-handler.ts";
@@ -46,6 +47,7 @@ export function createApp(deps: AppDependencies): Hono<AppEnv> {
   app.route("/api/profiles", profileRoutes(deps));
   app.route("/api/articles", articleRoutes(deps));
   app.route("/api/articles/:slug/comments", commentRoutes(deps));
+  app.route("/api/tags", tagRoutes(deps));
 
   app.get("/healthz", async (c) => {
     try {
