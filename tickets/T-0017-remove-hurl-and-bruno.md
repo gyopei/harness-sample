@@ -2,7 +2,7 @@
 id: T-0017
 title: 移植を終えた Hurl と Bruno のファイルを削除する
 type: debt
-status: doing
+status: review
 refs: [R-01, D-01]
 ---
 
