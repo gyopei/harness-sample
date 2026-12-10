@@ -258,6 +258,31 @@ export async function deleteArticle(db: Db, id: number): Promise<void> {
   await db.delete(articles).where(eq(articles.id, id));
 }
 
+/** お気に入りの行を作る。すでにあれば何もしない。 */
+export async function insertFavorite(
+  db: Db,
+  userId: number,
+  articleId: number,
+): Promise<void> {
+  await db
+    .insert(favorites)
+    .values({ userId, articleId })
+    .onConflictDoNothing();
+}
+
+/** お気に入りの行を消す。なければ何もしない。 */
+export async function deleteFavorite(
+  db: Db,
+  userId: number,
+  articleId: number,
+): Promise<void> {
+  await db
+    .delete(favorites)
+    .where(
+      and(eq(favorites.userId, userId), eq(favorites.articleId, articleId)),
+    );
+}
+
 // 記事のタグを tagList の順に付け直す。tagList に同じ名前を入れない
 async function replaceTags(
   tx: Tx,

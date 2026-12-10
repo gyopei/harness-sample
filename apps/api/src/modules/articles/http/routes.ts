@@ -11,14 +11,16 @@ import { parseInput, readJsonBody } from "../../../http/input.ts";
 import { requireUserId } from "../../../http/require-user.ts";
 import { createArticle } from "../transaction-scripts/create-article.ts";
 import { deleteArticle } from "../transaction-scripts/delete-article.ts";
+import { favoriteArticle } from "../transaction-scripts/favorite-article.ts";
 import { getArticle } from "../transaction-scripts/get-article.ts";
 import {
   listArticles,
   listFeed,
 } from "../transaction-scripts/list-articles.ts";
+import { unfavoriteArticle } from "../transaction-scripts/unfavorite-article.ts";
 import { updateArticle } from "../transaction-scripts/update-article.ts";
 
-/** /api/articles のルート。記事の一覧、フィード、作成、取得、更新、削除。 */
+/** /api/articles のルート。記事の一覧、フィード、作成、取得、更新、削除、お気に入り。 */
 export function articleRoutes(deps: {
   db: Parameters<typeof getArticle>[0];
 }): Hono<AppEnv> {
@@ -76,6 +78,22 @@ export function articleRoutes(deps: {
     const userId = requireUserId(c);
     await deleteArticle(deps.db, userId, c.req.param("slug"));
     return c.body(null, 204);
+  });
+
+  routes.post("/:slug/favorite", async (c) => {
+    const userId = requireUserId(c);
+    const article = await favoriteArticle(deps.db, userId, c.req.param("slug"));
+    return c.json({ article });
+  });
+
+  routes.delete("/:slug/favorite", async (c) => {
+    const userId = requireUserId(c);
+    const article = await unfavoriteArticle(
+      deps.db,
+      userId,
+      c.req.param("slug"),
+    );
+    return c.json({ article });
   });
 
   return routes;
