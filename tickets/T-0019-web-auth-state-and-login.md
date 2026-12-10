@@ -17,6 +17,7 @@ refs: [F-01, F-02, SC-02, D-02, D-06]
 - auth（AuthProvider、`loading`／`authenticated`／`unauthenticated`／`unavailable`、ルートガード、`__conduit_debug__`）
 - ヘッダーと「Connecting」の表示、SC-02
 - E2E のログインを mock-oauth2-server の画面を通す形にし、セットアップで1回だけ行う
+- E2E の web（`apps/web/nginx.conf`）で `/api` を api にプロキシする。Cookie と `Origin` をそのまま渡す（[デプロイ](../docs/architecture/deployment.md)）
 - `auth.spec.ts`（ログアウトを除く）、`user-fetch-errors.spec.ts`、`health.spec.ts` の残りを移し、トークンとパスワードを前提にした部分を書き換えるか削除する
 - SELECTORS.md の LocalStorage の節を削除する
 - [リスクと技術的負債](../docs/risks.md) の D-02 の行を消し、D-06 から E2E のログインの部分を消す
