@@ -82,3 +82,23 @@ describe("signInUser", () => {
     expect(after!.username).toBe(before!.username);
   });
 });
+
+describe("トランザクションの中の signInUser", () => {
+  it("作ろうとしたユーザー名がすでに使われていても、乱数を引き直して作る", async () => {
+    await signInUser(
+      database.db,
+      { sub: "alice", email: "alice@example.com" },
+      sequence(1),
+    );
+
+    const userId = await database.db.transaction((tx) =>
+      signInUser(tx, { sub: "bob", email: "bob@example.com" }, sequence(1, 2)),
+    );
+
+    const [bob] = await database.db
+      .select()
+      .from(users)
+      .where(eq(users.id, userId));
+    expect(bob!.idpSubject).toBe("bob");
+  });
+});
