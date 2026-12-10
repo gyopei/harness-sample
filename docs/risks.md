@@ -27,7 +27,7 @@ D-02〜D-04 と D-06 は、取り込んだテストが現在の仕様とずれ�
 
 | ID | 内容 | 原因 | 対応 |
 |---|---|---|---|
-| D-02 | E2E が `localStorage` の `jwtToken` と `__conduit_debug__.getToken()` を前提にしている（`auth`、`user-fetch-errors`、`helpers/` など） | [ADR-0014](adr/0014-authentication-with-cognito.md) で認証方式を変えた | 「トークンを直接入れて状態を作る」部分を、ログイン操作か `context.addCookies()` に置き換える。SELECTORS.md の LocalStorage の節を削除する |
+| D-02 | E2E が `localStorage` の `jwtToken` と `__conduit_debug__.getToken()` を前提にしている（`settings`、`error-handling`、`xss-security`、`helpers/debug.ts`、SELECTORS.md のデバッグ用インターフェース） | [ADR-0014](adr/0014-authentication-with-cognito.md) で認証方式を変えた | 「トークンを直接入れて状態を作る」部分を、ログイン操作か `context.addCookies()` に置き換える |
 | D-03 | E2E の一部（`TEST_MODE=spa`）が RealWorld のデモ用データ（`johndoe` など）を前提にしている。シードとずれると、E2E が不安定に落ちる | 取り込んだまま | 当面は、シードデータ（`apps/api/seed/`）に前提のデータを入れて満たす。テストの中で必要なデータを作る形に書き換える |
 | D-04 | E2E の一部が `image` フィールドを前提にしている（`settings`、`null-fields`、`xss-security`、`helpers/`）。SELECTORS.md に `input[name="image"]` と「`image` が空なら既定のアバター」の約束が残っている | [ADR-0012](adr/0012-no-external-resources.md) でプロフィール画像をなくした | E2E は画像を設定するテストと画像URLへの XSS テストを削除し、既定のアバターのテストは「常に `default-avatar.svg`」として残す。SELECTORS.md を同じ内容に直す |
 | D-05 | 多要素認証と、漏えいしたパスワードの拒否がない（NIST SP 800-63B-4、OWASP が推奨） | 費用を最小にするため、Cognito の無料のプラン（Essentials）の範囲にした。漏えいしたパスワードの拒否は有料の Plus のプランの機能 | 公開するときに入れる。多要素認証は Essentials の範囲で、認証アプリかパスキーで足せる（SMS は SNS の料金がかかる） |
