@@ -2,7 +2,7 @@
 id: T-0012
 title: 記事の作成、取得、更新、削除と、著者だけが変更できる認可を作る
 type: api
-status: doing
+status: review
 refs: [F-08, F-11, F-12, F-13, QS-04]
 ---
 
