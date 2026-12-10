@@ -559,6 +559,11 @@ describe("PUT /api/articles/{slug}", () => {
       { description: ["is too long"] },
     ],
     ["項目が1つもない", {}, { article: ["can't be blank"] }],
+    [
+      "更新できない項目（slug）しかない",
+      { slug: "custom-slug" },
+      { article: ["can't be blank"] },
+    ],
   ])("%s なら 422 を返し、変えない", async (_, changes, errors) => {
     const { request } = await signedIn("alice");
     const { slug } = await createArticle(request);
