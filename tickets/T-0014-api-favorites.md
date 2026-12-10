@@ -2,7 +2,7 @@
 id: T-0014
 title: 記事のお気に入りの登録と解除を作る
 type: api
-status: todo
+status: doing
 refs: [F-15]
 ---
 
