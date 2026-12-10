@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import pino from "pino";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { createDatabase, type Database } from "../../src/db/client.ts";
@@ -122,6 +123,29 @@ describe("GET /api/articles", () => {
       second.slug,
       first.slug,
     ]);
+  });
+
+  it("並び順は作成の時刻で決め、更新の時刻と ID には依らない", async () => {
+    const { request } = await signedIn("alice");
+    const older = await createArticle(request, { title: "Older" });
+    const newer = await createArticle(request, { title: "Newer" });
+    await request(`/api/articles/${older.slug}`, {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ article: { body: "updated" } }),
+    });
+
+    const afterUpdate = await list(anonymous(), "/api/articles");
+    await database.db
+      .update(articles)
+      .set({ createdAt: new Date("2099-01-01T00:00:00.000Z") })
+      .where(eq(articles.slug, older.slug));
+    const afterBackdating = await list(anonymous(), "/api/articles");
+
+    const slugs = (body: { articles: { slug: string }[] }) =>
+      body.articles.map((a) => a.slug);
+    expect(slugs(afterUpdate.body)).toEqual([newer.slug, older.slug]);
+    expect(slugs(afterBackdating.body)).toEqual([older.slug, newer.slug]);
   });
 
   it("author で、そのユーザーの記事だけに絞る", async () => {
@@ -296,6 +320,7 @@ describe("GET /api/articles", () => {
     ["limit=abc", { limit: ["is invalid"] }],
     ["limit=1.5", { limit: ["is invalid"] }],
     ["limit=", { limit: ["can't be blank"] }],
+    ["tag=", { tag: ["can't be blank"] }],
     ["offset=-1", { offset: ["is invalid"] }],
     ["offset=", { offset: ["can't be blank"] }],
   ])("%s なら 422 を返す", async (query, errors) => {

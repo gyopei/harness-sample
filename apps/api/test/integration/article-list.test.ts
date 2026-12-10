@@ -20,7 +20,6 @@ let queries: string[];
 /** 流れた SQL を queries に記録する drizzle のクライアント */
 let countingDb: Database["db"];
 let viewer: TestUser;
-let author: TestUser;
 
 beforeEach(async () => {
   testDatabase = await createTestDatabase();
@@ -33,10 +32,6 @@ beforeEach(async () => {
     logger: { logQuery: (query) => queries.push(query) },
   });
   viewer = (await createSession(database, { username: "viewer" })).user;
-  author = (await createSession(database, { username: "author" })).user;
-  await database.db
-    .insert(schema.follows)
-    .values({ followerId: viewer.id, followeeId: author.id });
 });
 
 afterEach(async () => {
@@ -45,22 +40,36 @@ afterEach(async () => {
   await testDatabase.drop();
 });
 
-/** フォローされている著者の記事を count 件足し、それぞれにタグと、見ている人のお気に入りを付ける。 */
+/**
+ * 記事を count 件足す。著者は記事ごとに別の人にし、見ている人はその全員をフォローする。
+ * お気に入りは、見ている人と、記事ごとに別の人が付ける。著者やお気に入りの人ごとに問い合わせる実装も、件数とともにクエリが増えるようにするため。
+ */
 async function addArticles(count: number): Promise<void> {
   for (let i = 0; i < count; i++) {
+    const suffix = `${count}-${i}`;
+    const { user: author } = await createSession(database, {
+      username: `author-${suffix}`,
+    });
+    const { user: fan } = await createSession(database, {
+      username: `fan-${suffix}`,
+    });
+    await database.db
+      .insert(schema.follows)
+      .values({ followerId: viewer.id, followeeId: author.id });
     const { slug } = await createArticle(database.db, author.id, {
       title: "Article",
       description: "d",
       body: "b",
-      tagList: ["shared", `tag-${i}-${count}`],
+      tagList: ["shared", `tag-${suffix}`],
     });
     const [row] = await database.db
       .select({ id: schema.articles.id })
       .from(schema.articles)
       .where(eq(schema.articles.slug, slug));
-    await database.db
-      .insert(schema.favorites)
-      .values({ userId: viewer.id, articleId: row!.id });
+    await database.db.insert(schema.favorites).values([
+      { userId: viewer.id, articleId: row!.id },
+      { userId: fan.id, articleId: row!.id },
+    ]);
   }
 }
 
@@ -79,7 +88,6 @@ describe("記事の一覧とフィードのクエリの数", () => {
       () =>
         listArticles(countingDb, viewer.id, {
           tag: "shared",
-          author: "author",
           favorited: "viewer",
           limit: 20,
         }),
@@ -96,7 +104,7 @@ describe("記事の一覧とフィードのクエリの数", () => {
     expect(result.articles).toHaveLength(15);
     expect(result.articles[0]).toMatchObject({
       favorited: true,
-      favoritesCount: 1,
+      favoritesCount: 2,
       author: { following: true },
     });
     expect(withFifteen).toBe(withOne);
