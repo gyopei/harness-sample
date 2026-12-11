@@ -1,3 +1,6 @@
+import { Link } from "@tanstack/react-router";
+import { formatDate } from "./date.ts";
+
 /** プレビューに出す記事の項目。API の一覧の記事は、この形を満たす。 */
 export interface ArticlePreviewItem {
   slug: string;
@@ -9,12 +12,6 @@ export interface ArticlePreviewItem {
   favoritesCount: number;
   author: { username: string };
 }
-
-const dateFormat = new Intl.DateTimeFormat("en-US", {
-  year: "numeric",
-  month: "long",
-  day: "numeric",
-});
 
 export function ArticlePreview({ article }: { article: ArticlePreviewItem }) {
   const profile = `/profile/${encodeURIComponent(article.author.username)}`;
@@ -28,9 +25,7 @@ export function ArticlePreview({ article }: { article: ArticlePreviewItem }) {
           <a href={profile} className="author">
             {article.author.username}
           </a>
-          <span className="date">
-            {dateFormat.format(new Date(article.createdAt))}
-          </span>
+          <span className="date">{formatDate(article.createdAt)}</span>
         </div>
         <button
           type="button"
@@ -39,8 +34,9 @@ export function ArticlePreview({ article }: { article: ArticlePreviewItem }) {
           <i className="ion-heart"></i> {article.favoritesCount}
         </button>
       </div>
-      <a
-        href={`/article/${encodeURIComponent(article.slug)}`}
+      <Link
+        to="/article/$slug"
+        params={{ slug: article.slug }}
         className="preview-link"
       >
         <h1>{article.title}</h1>
@@ -53,7 +49,7 @@ export function ArticlePreview({ article }: { article: ArticlePreviewItem }) {
             </li>
           ))}
         </ul>
-      </a>
+      </Link>
     </div>
   );
 }

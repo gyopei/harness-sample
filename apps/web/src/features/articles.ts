@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import {
+  getArticle,
   getArticles,
   getArticlesFeed,
   type GetArticlesFeedParams,
@@ -19,5 +20,13 @@ export function feedQuery(params: GetArticlesFeedParams) {
   return queryOptions({
     queryKey: ["articles", "feed", params],
     queryFn: () => getArticlesFeed(params),
+  });
+}
+
+/** 記事1件（GET /api/articles/{slug}）。 */
+export function articleQuery(slug: string) {
+  return queryOptions({
+    queryKey: ["articles", "detail", slug],
+    queryFn: () => getArticle(slug),
   });
 }
