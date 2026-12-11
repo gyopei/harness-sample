@@ -6,21 +6,14 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { ApiError } from "../api/client/api-fetch.ts";
+import { getCurrentUser } from "../api/client/generated/endpoints.ts";
 import {
-  getCurrentUser,
-  type UserResponseResponse,
-} from "../api/client/generated/endpoints.ts";
-
-export type AuthState =
-  "loading" | "authenticated" | "unauthenticated" | "unavailable";
-
-export type CurrentUser = UserResponseResponse["user"];
-
-interface Auth {
-  state: AuthState;
-  user: CurrentUser | null;
-}
+  authFromError,
+  authFromUserResponse,
+  type Auth,
+  type AuthState,
+  type CurrentUser,
+} from "./startup.ts";
 
 declare global {
   interface Window {
@@ -34,7 +27,7 @@ declare global {
 
 const AuthContext = createContext<Auth | null>(null);
 
-/** 起動時に GET /api/user を1回呼び、その結果で認証状態を決める（docs/concepts/auth.md#起動時の認証状態の決定）。 */
+/** 起動時に GET /api/user を1回呼び、その結果で認証状態を決める。問い合わせ直すのは再読み込みのとき。 */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [auth, setAuth] = useState<Auth>({ state: "loading", user: null });
 
@@ -42,16 +35,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
     getCurrentUser().then(
       (body: unknown) => {
-        if (cancelled) return;
-        const user = userOf(body);
-        setAuth(
-          user === undefined
-            ? { state: "unavailable", user: null }
-            : { state: "authenticated", user },
-        );
+        if (!cancelled) setAuth(authFromUserResponse(body));
       },
       (error: unknown) => {
-        if (!cancelled) setAuth({ state: stateOnError(error), user: null });
+        if (!cancelled) setAuth(authFromError(error));
       },
     );
     return () => {
@@ -67,40 +54,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [auth]);
 
   return <AuthContext value={auth}>{children}</AuthContext>;
-}
-
-// 4xx はセッションがないか使えないので未ログイン。それ以外は api に届いていないか api の不具合なので、ログインの状態は分からない
-function stateOnError(error: unknown): AuthState {
-  if (!(error instanceof ApiError)) return "unavailable";
-  const { detail } = error;
-  switch (detail.kind) {
-    case "invalid":
-    case "unauthorized":
-    case "forbidden":
-    case "not-found":
-      return "unauthenticated";
-    case "bad-response":
-      return detail.status >= 400 && detail.status < 500
-        ? "unauthenticated"
-        : "unavailable";
-    case "server":
-    case "network":
-      return "unavailable";
-  }
-}
-
-// apiFetch は 200 の本文の形を確かめないので、ヘッダーが使う username があるかをここで見る
-function userOf(body: unknown): CurrentUser | undefined {
-  if (typeof body !== "object" || body === null || !("user" in body)) {
-    return undefined;
-  }
-  const { user } = body as { user: unknown };
-  return typeof user === "object" &&
-    user !== null &&
-    "username" in user &&
-    typeof user.username === "string"
-    ? (user as CurrentUser)
-    : undefined;
 }
 
 export function useAuth(): Auth {

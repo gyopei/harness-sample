@@ -19,7 +19,6 @@ test("web の配信元の /api は api に届き、Origin をそのまま渡す"
   request,
   baseURL,
 }) => {
-  // 正しい Origin なら CSRF の検査を通り、セッションがないので 401。Origin が届かなければ 403 になる
   const sameOrigin = await request.post("/api/articles", {
     headers: { origin: new URL(baseURL!).origin },
     data: {},
