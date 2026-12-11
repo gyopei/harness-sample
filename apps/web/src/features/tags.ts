@@ -6,3 +6,11 @@ export const tagsQuery = queryOptions({
   queryKey: ["tags"],
   queryFn: () => getTags(),
 });
+
+/** Popular Tags に出す件数。 */
+const popularTagsLimit = 20;
+
+/** Popular Tags に出すタグ。GET /api/tags の順のまま、先頭から popularTagsLimit 件。 */
+export function popularTags(tags: string[]): string[] {
+  return tags.slice(0, popularTagsLimit);
+}

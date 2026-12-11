@@ -3,7 +3,7 @@
 | 種類 | ツール | 対象 | CIでの扱い |
 |---|---|---|---|
 | 静的検査 | ESLint（eslint-plugin-boundaries）、tsc、remark-validate-links | 依存の向き、`dangerouslySetInnerHTML` の禁止、型、Markdown のリンク切れ（リンク先のファイルと見出し。外部の URL は見ない） | 必須 |
-| 単体テスト | Vitest | DB やブラウザを使わない純粋なロジック。api はドメイン関数が中心。web は、画面を描画せずに確かめられるロジック | 必須 |
+| 単体テスト | Vitest | DB やブラウザを使わない純粋なロジック。api はドメイン関数が中心。web は、画面を描画せずに確かめられるロジックと、操作せずに描画だけで確かめられる部品 | 必須 |
 | API契約テスト | Vitest ＋ `app.request()` ＋ 実際の PostgreSQL | OpenAPI の契約（ステータス、応答の形、エラーの文言、認可、Cookie、CSRF）。すべての応答を OpenAPI のスキーマと照合する。OpenAPI のすべての操作に置く（`apps/api/test/contract/`） | 必須・全件合格 |
 | API結合テスト | 同上 | SQL の振る舞い（集約、制約、カスケード、冪等性）（`apps/api/test/integration/`） | 必須 |
 | E2E | Playwright ＋ mock-oauth2-server | 画面を通した主要な流れ、SPA の約束事、XSS。API の応答を差し替える（`page.route()`）テストは、状態ごとの画面の見え方を確かめる（`apps/web/e2e/`） | 必須・全件合格 |
@@ -13,9 +13,11 @@
 理由は [ADR-0011](../adr/0011-api-test-with-vitest.md)。
 
 - 検査はすべて `just check` から走らせる。CI も同じコマンドを使う。検査を足すときは `just check` に入れる（[ADR-0022](../adr/0022-just-as-single-entrypoint.md)）。
-- 1つの振る舞いは、確かめられるいちばん下の層で網羅する。層は下から、単体テスト、APIテスト、E2E の順。E2E は、フロントとバックをつないだときにしか分からないこと（流れごとの正常系と、状態ごとの画面の見え方）に絞り、網羅しない。
+- 1つの振る舞いは、確かめられるいちばん下の層で網羅する。層は下から、単体テスト、APIテスト、E2E の順。考え方はテストピラミッドによる（[TestPyramid](https://martinfowler.com/bliki/TestPyramid.html)、[The Practical Test Pyramid](https://martinfowler.com/articles/practical-test-pyramid.html)）。
+- E2E は、フロントとバックをつないだときか、本物のブラウザでしか分からないことに絞る。流れごとの正常系の主な手順、URL とブラウザの履歴、Cookie とプロキシ、IdP への移動、状態ごとの画面の見え方がこれに当たる。入力の種類や分岐ごとの網羅は、E2E でしない。
+- E2E で見つけた不具合は、直す前に下の層のテストで再現する。下の層で確かめたことを、E2E で繰り返さない。
 - 単体テストは DB を使わない。DB をモックしたトランザクションスクリプトのテストは書かない（SQL を確かめられず、モックの想定をなぞるだけになるため）。
-- web では、画面の部品のテストの仕組み（部品だけを描画して確かめるもの）は、今は入れない。ロジックは単体テストで網羅し、状態ごとの見え方は API を差し替える E2E で確かめるため。E2E では遅すぎる、または確かめにくい振る舞いが出てきたら、Vitest のブラウザモードで入れる。
+- web では、部品を描画して操作するテストの仕組みは、今は入れない。ロジックは単体テストで網羅し、状態ごとの見え方は API を差し替える E2E で確かめるため。操作せずに描画だけで確かめられる部品（Markdown の描画など）は、単体テストで `react-dom/server` の `renderToStaticMarkup` を使って HTML にし、文字列で比べる。操作が要る部品の振る舞いを E2E で網羅しそうになったら、Vitest のブラウザモードで入れる。
 - APIテストは、画面から見えないこと（直接の API 呼び出しによる認可の回避、応答の形）を確かめ、E2E より先に速く失敗する。
 - ログイン済みの状態は、APIテストではユーザーとセッションを DB に直接作り、E2E では模擬の IdP の画面を通して作る。ログインを素通りさせる裏口は作らない（[ADR-0014](../adr/0014-authentication-with-cognito.md)）。
 - APIテストは、Compose の PostgreSQL に、テストごとに空のデータベースを作って流し、終わったら消す。テストどうしでデータが混ざらず、並列に流せるようにするため。
