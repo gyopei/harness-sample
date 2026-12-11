@@ -20,11 +20,11 @@ refs: []
 - 本PJにそぐわないところ（Next.js と SSR を前提にした規則、SWR を前提にしたデータの読み方）は、SKILL.md に補記して合わせる。取り込んだ本文には手を入れない
 - 既存の web（`apps/web/src/`。生成した `endpoints.ts` は除く）を、入れたスキルで見直し、指摘を `.work/T-0042/` に残す
 - 指摘のうち、このチケットの中で直せるものを直す
+- レビュー役（`.claude/agents/reviewer.md`）の観点に、web の React の書き方を足す（作業者、2026-12-11）
 
 ## やらないこと
 
 - AGENTS.md に入口の行を足すこと（説明文が入口。[T-0036](T-0036-situational-skills.md) と同じ扱い）
-- レビュー役（`.claude/agents/reviewer.md`）の観点を足すこと
 - eslint に React の規則（`eslint-plugin-react-hooks` など）を入れること
 - まだない画面（T-0020〜T-0025）の分を先回りして作ること
 - 直すと設計書を変えることになる指摘を直すこと（下書きにして作業者に戻す）
