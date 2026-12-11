@@ -2,7 +2,7 @@
 id: T-0021
 title: 記事の詳細、Markdown の描画、コメントを作る
 type: feature
-status: todo
+status: doing
 refs: [F-08, F-09, F-16, F-17, SC-07, QS-03]
 ---
 
