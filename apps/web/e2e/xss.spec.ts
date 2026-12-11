@@ -4,6 +4,7 @@ import {
   createArticle,
   createComment,
   signInAsNewUser,
+  uniqueTag,
 } from "./helpers/data.ts";
 
 /**
@@ -43,14 +44,18 @@ async function expectNoInjectedElements(root: Locator): Promise<void> {
   await expect(root.locator('[href^="javascript:" i]')).toHaveCount(0);
 }
 
-test("本文の生の HTML を要素にせず、文字のまま出す", async ({
+test("本文の生の HTML を要素にせず文字のまま出し、GFM の拡張も描画しない", async ({
   page,
   browser,
   baseURL,
 }) => {
   const author = await signInAsNewUser(browser, baseURL!);
   const article = await createArticle(author.request, baseURL!, {
-    body: htmlPayloads.join("\n\n"),
+    body: [
+      ...htmlPayloads,
+      "~~struck~~",
+      "| a | b |\n|---|---|\n| 1 | 2 |",
+    ].join("\n\n"),
   });
   await author.close();
   const dialogs = watchDialogs(page);
@@ -61,11 +66,13 @@ test("本文の生の HTML を要素にせず、文字のまま出す", async ({
   for (const payload of htmlPayloads) {
     await expect(content).toContainText(payload);
   }
+  await expect(content).toContainText("~~struck~~");
+  await expect(content.locator("del, table")).toHaveCount(0);
   await expectNoInjectedElements(page.locator(".article-page"));
   expect(dialogs.opened()).toBe(false);
 });
 
-test("本文の Markdown のリンクと画像の危ない URL をリンク先にせず、画像は読み込まずに alt の文字（空なら URL）のリンクにする", async ({
+test("本文の Markdown のリンクと画像の危ない URL をリンク先にせず、画像は読み込まずに alt の文字（空なら URL）のリンクにする。リンクの中の画像は文字だけにし、alt も URL も空なら何も出さない", async ({
   page,
   browser,
   baseURL,
@@ -79,6 +86,8 @@ test("本文の Markdown のリンクと画像の危ない URL をリンク先�
       "![tracker](https://tracker.example/p.gif)",
       "![](https://tracker.example/empty-alt.gif)",
       "![image script](javascript:alert(1))",
+      "[![badge](https://tracker.example/badge.svg)](https://ci.example/)",
+      "![](javascript:alert(1))",
     ].join("\n\n"),
   });
   await author.close();
@@ -105,12 +114,15 @@ test("本文の Markdown のリンクと画像の危ない URL をリンク先�
     "href",
     "https://tracker.example/empty-alt.gif",
   );
+  await expect(link("badge")).toHaveAttribute("href", "https://ci.example/");
+  await expect(page.locator(".article-content a a")).toHaveCount(0);
+  await expect(page.locator(".article-content a")).toHaveCount(7);
   await expect(page.locator(".article-content img")).toHaveCount(0);
   await expectNoInjectedElements(page.locator(".article-page"));
   expect(requested).toEqual([]);
 });
 
-test("記事の題、コメント、プロフィールのユーザー名の HTML を、文字のまま出す", async ({
+test("記事の題、説明、コメント、プロフィールのユーザー名の HTML を、文字のまま出す", async ({
   page,
   browser,
   baseURL,
@@ -118,8 +130,11 @@ test("記事の題、コメント、プロフィールのユーザー名の HTML
   const payload = '<img src=x onerror="alert(1)">';
   const username = `<img src=x onerror=alert(1)>${Math.random().toString(36).slice(2, 8)}`;
   const author = await signInAsNewUser(browser, baseURL!);
+  const tag = uniqueTag();
   const article = await createArticle(author.request, baseURL!, {
     title: `title ${payload}`,
+    description: `description ${payload}`,
+    tagList: [tag],
   });
   await createComment(author.request, baseURL!, article.slug, payload);
   await changeUsername(author.request, baseURL!, username);
@@ -135,5 +150,14 @@ test("記事の題、コメント、プロフィールのユーザー名の HTML
   await expect(comment.locator(".card-text")).toHaveText(payload);
   await expect(comment.locator(".comment-author").last()).toHaveText(username);
   await expectNoInjectedElements(page.locator(".article-page"));
+  expect(dialogs.opened()).toBe(false);
+
+  await page.goto(`/tag/${tag}`);
+
+  const preview = page.locator(".article-preview");
+  await expect(preview.locator(".preview-link p")).toHaveText(
+    `description ${payload}`,
+  );
+  await expectNoInjectedElements(preview);
   expect(dialogs.opened()).toBe(false);
 });

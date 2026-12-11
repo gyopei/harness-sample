@@ -48,14 +48,30 @@ test("未ログインで開くと、記事の題、著者、Markdown の本文�
 test.describe("ログイン済み", () => {
   test.use({ storageState: loggedInState });
 
-  test("コメントを投稿すると一覧に出てフォームが空に戻り、自分のコメントの削除のアイコンを押すと消える", async ({
+  test("コメントを投稿すると一覧に出てフォームが空に戻り、自分のコメントにだけ出る削除のアイコンを押すと消える。どちらも API に届く", async ({
     page,
     browser,
     baseURL,
   }) => {
     const author = await signInAsNewUser(browser, baseURL!);
     const article = await createArticle(author.request, baseURL!);
+    await createComment(author.request, baseURL!, article.slug, "by author");
     await author.close();
+    const savedComments = async () => {
+      const response = await page.request.get(
+        `/api/articles/${article.slug}/comments`,
+      );
+      const { comments } = (await response.json()) as {
+        comments: { body: string }[];
+      };
+      return comments.map((c) => c.body);
+    };
+    const card = (body: string) =>
+      comments(page).filter({
+        has: page.locator(".card-text", { hasText: body }),
+      });
+    const trash = (body: string) =>
+      card(body).locator(".mod-options .ion-trash-a");
 
     await page.goto(`/article/${article.slug}`);
     await waitForAuthState(page, "authenticated");
@@ -64,16 +80,17 @@ test.describe("ログイン済み", () => {
     await commentForm(page).fill("my comment");
     await page.click('button:has-text("Post Comment")');
 
-    await expect(comments(page).locator(".card-text")).toHaveText([
-      "my comment",
-    ]);
+    await expect(card("my comment")).toBeVisible();
     await expect(commentForm(page)).toHaveValue("");
-    await expect(comments(page).locator(".comment-author").last()).toHaveText(
-      me!.username,
-    );
+    await expect(
+      card("my comment").locator(".comment-author").last(),
+    ).toHaveText(me!.username);
+    expect(await savedComments()).toEqual(["my comment", "by author"]);
+    await expect(trash("by author")).toHaveCount(0);
 
-    await comments(page).locator(".mod-options .ion-trash-a").click();
+    await trash("my comment").click();
 
-    await expect(comments(page)).toHaveCount(0);
+    await expect(card("my comment")).toHaveCount(0);
+    expect(await savedComments()).toEqual(["by author"]);
   });
 });
