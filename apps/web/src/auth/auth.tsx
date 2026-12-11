@@ -28,37 +28,40 @@ declare global {
 const AuthContext = createContext<Auth | null>(null);
 
 /**
- * 起動時に GET /api/user を1回呼び、その結果で認証状態を決める。問い合わせ直すのは読み込み直したとき。
- * check が false なら呼ばずに unavailable にする（エラー画面のように api を呼ばない画面で使う）。
+ * 起動時に GET /api/user を呼び、その結果で認証状態を決める。アプリの読み込みごとに1回だけ、エントリーで呼ぶ。
+ * 部品の effect で呼ぶと、部品を作り直したときと StrictMode の開発時に、もう1回呼ぶ。
+ */
+export function startAuth(): Promise<Auth> {
+  return getCurrentUser().then(authFromUserResponse, authFromError);
+}
+
+/**
+ * startAuth の結果を認証状態として配る。問い合わせ直すのは読み込み直したとき。
+ * startup が null なら unavailable にする（エラー画面のように api を呼ばない画面で使う）。
  */
 export function AuthProvider({
-  check,
+  startup,
   children,
 }: {
-  check: boolean;
+  startup: Promise<Auth> | null;
   children: ReactNode;
 }) {
   const [auth, setAuth] = useState<Auth>(
-    check
-      ? { state: "loading", user: null }
-      : { state: "unavailable", user: null },
+    startup === null
+      ? { state: "unavailable", user: null }
+      : { state: "loading", user: null },
   );
 
   useEffect(() => {
-    if (!check) return;
+    if (startup === null) return;
     let cancelled = false;
-    getCurrentUser().then(
-      (body: unknown) => {
-        if (!cancelled) setAuth(authFromUserResponse(body));
-      },
-      (error: unknown) => {
-        if (!cancelled) setAuth(authFromError(error));
-      },
-    );
+    void startup.then((next) => {
+      if (!cancelled) setAuth(next);
+    });
     return () => {
       cancelled = true;
     };
-  }, [check]);
+  }, [startup]);
 
   useEffect(() => {
     window.__conduit_debug__ = {
