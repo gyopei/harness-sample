@@ -5,7 +5,8 @@ import {
   createRouter as createTanStackRouter,
   Outlet,
 } from "@tanstack/react-router";
-import { RequireAuth } from "../auth/auth.tsx";
+import { RequireAuth, useAuth } from "../auth/auth.tsx";
+import { ErrorPage } from "../pages/error-page.tsx";
 import { LoginPage } from "../pages/login.tsx";
 import { Header } from "./header.tsx";
 
@@ -14,12 +15,19 @@ interface RouterContext {
 }
 
 const rootRoute = createRootRouteWithContext<RouterContext>()({
-  component: () => (
-    <>
-      <Header />
-      <Outlet />
-    </>
-  ),
+  component: function Root() {
+    const { state } = useAuth();
+    return (
+      <>
+        <Header />
+        {state === "unavailable" ? (
+          <ErrorPage message="Could not reach the server. Please try again in a moment." />
+        ) : (
+          <Outlet />
+        )}
+      </>
+    );
+  },
 });
 
 const homeRoute = createRoute({

@@ -30,11 +30,6 @@ export function Header() {
               </Link>
             </li>
           )}
-          {state === "unavailable" && (
-            <li className="nav-item">
-              <span className="nav-link">Connecting</span>
-            </li>
-          )}
           {state === "authenticated" && user !== null && (
             <>
               <li className="nav-item">

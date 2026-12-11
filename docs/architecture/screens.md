@@ -56,7 +56,7 @@ flowchart LR
 | 記事のプレビュー | `.article-preview`。著者、日付、♡ボタン（件数つき）、タイトル、説明、タグ、「Read more...」 |
 | ページング | `.pagination` と `.page-item`。現在のページに `active`。1ページ10件。URL の `?page=N` と同期する |
 | アバター | 全員に共通の `default-avatar.svg` を表示する（[ADR-0012](../adr/0012-no-external-resources.md)） |
-| 接続状態 | 認証状態が `unavailable` のとき「Connecting」と表示する（[起動時の認証状態の決定](../concepts/auth.md#起動時の認証状態の決定)） |
+| エラー画面 | 認証状態が `unavailable` のとき、画面の代わりに出す（`.error-page`）。文言と「Reload」のボタン（再読み込み）を置く（[起動時の認証状態の決定](../concepts/auth.md#起動時の認証状態の決定)） |
 | デバッグ用インターフェース | `window.__conduit_debug__`（getAuthState、getCurrentUser）。E2E が認証状態を確かめるために使う。トークンは扱わない（E2E の側の対応は [D-02](../risks.md#技術的負債)） |
 
 ## 画面ごとの詳細
