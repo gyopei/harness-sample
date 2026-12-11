@@ -56,7 +56,7 @@ api/client のほかのブロックは、ブラウザの通信の機能を直接
 
 - pages: 画面（SC-01〜SC-08）ごとに1つ。
 - features: articles、comments、profiles、user、tags ごとの、TanStack Query の読み込みの定義（`queryOptions`）と更新の処理。
-- components: ErrorList、Avatar、Markdown。
+- components: ErrorList、Markdown。
 
 ### 技術
 
