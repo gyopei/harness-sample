@@ -13,8 +13,8 @@ async function routeUser(page: Page, handler: (route: Route) => unknown) {
 }
 
 const errorPage = (page: Page) => page.locator(".error-page");
-const reloadButton = (page: Page) =>
-  page.getByRole("button", { name: "Reload" });
+const backToHome = (page: Page) =>
+  page.getByRole("link", { name: "Back to home" });
 
 test("4xx なら unauthenticated で、ヘッダーに Sign in を出す", async ({
   page,
@@ -28,43 +28,43 @@ test("4xx なら unauthenticated で、ヘッダーに Sign in を出す", async
   await expect(errorPage(page)).toHaveCount(0);
 });
 
-test("5xx なら unavailable で、URL を変えずにエラー画面と再読み込みのボタンを出す", async ({
+test("5xx なら unavailable で、ヘッダーのないエラー画面（/error）に移る", async ({
   page,
 }) => {
   await routeUser(page, json(500, '{"errors":{"server":["is unavailable"]}}'));
 
   await page.goto("/settings");
 
-  await waitForAuthState(page, "unavailable");
+  await expect(page).toHaveURL("/error");
+  expect(await getAuthState(page)).toBe("unavailable");
   await expect(errorPage(page)).toBeVisible();
-  await expect(reloadButton(page)).toBeVisible();
-  await expect(page).toHaveURL("/settings");
-  await expect(page.locator("nav.navbar")).toBeVisible();
-  await expect(page.locator('nav.navbar a[href="/login"]')).toHaveCount(0);
+  await expect(backToHome(page)).toBeVisible();
+  await expect(page.locator("nav.navbar")).toHaveCount(0);
 });
 
-test("200 でも user のない本文なら、エラー画面を出す", async ({ page }) => {
+test("200 でも user のない本文なら、エラー画面に移る", async ({ page }) => {
   await routeUser(page, json(200, "{}"));
 
   await page.goto("/");
 
-  await waitForAuthState(page, "unavailable");
+  await expect(page).toHaveURL("/error");
   await expect(errorPage(page)).toBeVisible();
 });
 
-test("エラー画面の再読み込みのボタンで問い合わせ直し、成功すれば抜ける", async ({
+test("エラー画面の Back to home でアプリを読み込み直し、成功すればホームに戻る", async ({
   page,
 }) => {
   await routeUser(page, json(500, ""));
   await page.goto("/");
-  await expect(errorPage(page)).toBeVisible();
+  await expect(page).toHaveURL("/error");
 
   await page.unroute("**/api/user");
-  await reloadButton(page).click();
+  await backToHome(page).click();
 
+  await expect(page).toHaveURL("/");
   await waitForAuthState(page, "unauthenticated");
-  await expect(errorPage(page)).toHaveCount(0);
   await expect(page.locator('nav.navbar a[href="/login"]')).toBeVisible();
+  await expect(errorPage(page)).toHaveCount(0);
 });
 
 test("応答を待つ間は loading で、Sign in もエラー画面も出さない", async ({

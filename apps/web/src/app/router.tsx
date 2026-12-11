@@ -3,7 +3,9 @@ import {
   createRootRouteWithContext,
   createRoute,
   createRouter as createTanStackRouter,
+  Navigate,
   Outlet,
+  useRouterState,
 } from "@tanstack/react-router";
 import { RequireAuth, useAuth } from "../auth/auth.tsx";
 import { ErrorPage } from "../pages/error-page.tsx";
@@ -17,17 +19,24 @@ interface RouterContext {
 const rootRoute = createRootRouteWithContext<RouterContext>()({
   component: function Root() {
     const { state } = useAuth();
+    const pathname = useRouterState({ select: (s) => s.location.pathname });
+    if (pathname === errorPath) return <Outlet />;
+    if (state === "unavailable") return <Navigate to={errorPath} replace />;
     return (
       <>
         <Header />
-        {state === "unavailable" ? (
-          <ErrorPage message="Could not reach the server. Please try again in a moment." />
-        ) : (
-          <Outlet />
-        )}
+        <Outlet />
       </>
     );
   },
+});
+
+const errorPath = "/error";
+
+const errorRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: errorPath,
+  component: ErrorPage,
 });
 
 const homeRoute = createRoute({
@@ -68,6 +77,7 @@ export function createRouter(queryClient: QueryClient) {
   return createTanStackRouter({
     routeTree: rootRoute.addChildren([
       homeRoute,
+      errorRoute,
       loginRoute,
       settingsRoute,
       editorRoute,
