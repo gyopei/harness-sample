@@ -60,10 +60,25 @@ test.describe("未ログイン", () => {
   test("Popular Tags に GET /api/tags の先頭の20件を出し、押すとそのタグの一覧に移る", async ({
     page,
     request,
+    browser,
+    baseURL,
   }) => {
+    // 20件を超えるタグを作る。名前の順で最後になるタグを、いちばん多くの記事で使う。
+    // 名前の順に並べ直したり、件数を絞らなかったりすると、GET /api/tags の先頭の20件と合わなくなる
+    const prefix = uniqueTag();
+    const author = await signInAsNewUser(browser, baseURL!);
+    for (const group of [0, 1, 2]) {
+      const tagList = [
+        `${prefix}-z`,
+        ...Array.from({ length: 9 }, (_, i) => `${prefix}-${group}${i}`),
+      ];
+      await createArticles(author.request, baseURL!, 1, tagList);
+    }
+    await author.close();
     const { tags } = (await (await request.get("/api/tags")).json()) as {
       tags: string[];
     };
+    expect(tags.length).toBeGreaterThan(20);
 
     await page.goto("/");
 
@@ -74,6 +89,28 @@ test.describe("未ログイン", () => {
     await expect(page).toHaveURL(`/tag/${encodeURIComponent(first)}`);
     await expect(tab(page, first)).toHaveClass(/\bactive\b/);
     await expect(tab(page, "Global Feed")).not.toHaveClass(/\bactive\b/);
+  });
+
+  test("/?page=N を開くと、Global Feed の N ページ目を出す", async ({
+    page,
+    request,
+    browser,
+    baseURL,
+  }) => {
+    const author = await signInAsNewUser(browser, baseURL!);
+    await createArticles(author.request, baseURL!, 11);
+    await author.close();
+    const { articles } = (await (
+      await request.get("/api/articles?offset=10&limit=10")
+    ).json()) as { articles: { title: string }[] };
+
+    await page.goto("/?page=2");
+
+    await expect(tab(page, "Global Feed")).toHaveClass(/\bactive\b/);
+    await expect(pageLink(page, 2)).toHaveClass(/\bactive\b/);
+    await expect(previews(page).locator("h1")).toHaveText(
+      articles.map((a) => a.title),
+    );
   });
 
   test("記事のないタグを開くと、記事がないことを出す", async ({ page }) => {
@@ -174,8 +211,11 @@ test.describe("ログイン済み", () => {
     await expect(page).toHaveURL("/?feed=following");
     await expect(tab(page, "Your Feed")).toHaveClass(/\bactive\b/);
     await expect(tab(page, "Global Feed")).not.toHaveClass(/\bactive\b/);
-    await expect(previews(page).first().locator("h1")).toHaveText(
-      articles.at(-1)!.title,
+    await expect(previews(page).locator("h1")).toHaveText(
+      articles
+        .slice(1)
+        .reverse()
+        .map((a) => a.title),
     );
 
     await pageLink(page, 2).locator(".page-link").click();
@@ -183,6 +223,9 @@ test.describe("ログイン済み", () => {
     await expect(page).toHaveURL("/?feed=following&page=2");
     await expect(tab(page, "Your Feed")).toHaveClass(/\bactive\b/);
     await expect(pageLink(page, 2)).toHaveClass(/\bactive\b/);
+    await expect(previews(page).first().locator("h1")).toHaveText(
+      articles[0]!.title,
+    );
   });
 
   test("Your Feed から Global Feed を押すと / に移る", async ({ page }) => {
