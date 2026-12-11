@@ -27,11 +27,25 @@ declare global {
 
 const AuthContext = createContext<Auth | null>(null);
 
-/** 起動時に GET /api/user を1回呼び、その結果で認証状態を決める。問い合わせ直すのは再読み込みのとき。 */
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [auth, setAuth] = useState<Auth>({ state: "loading", user: null });
+/**
+ * 起動時に GET /api/user を1回呼び、その結果で認証状態を決める。問い合わせ直すのは読み込み直したとき。
+ * check が false なら呼ばずに unavailable にする（エラー画面のように api を呼ばない画面で使う）。
+ */
+export function AuthProvider({
+  check,
+  children,
+}: {
+  check: boolean;
+  children: ReactNode;
+}) {
+  const [auth, setAuth] = useState<Auth>(
+    check
+      ? { state: "loading", user: null }
+      : { state: "unavailable", user: null },
+  );
 
   useEffect(() => {
+    if (!check) return;
     let cancelled = false;
     getCurrentUser().then(
       (body: unknown) => {
@@ -44,7 +58,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [check]);
 
   useEffect(() => {
     window.__conduit_debug__ = {

@@ -11,7 +11,7 @@ import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { AuthProvider } from "../auth/auth.tsx";
-import { createRouter } from "./router.tsx";
+import { createRouter, errorPath } from "./router.tsx";
 
 const queryClient = new QueryClient();
 const router = createRouter(queryClient);
@@ -19,7 +19,7 @@ const router = createRouter(queryClient);
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
+      <AuthProvider check={window.location.pathname !== errorPath}>
         <RouterProvider router={router} />
       </AuthProvider>
     </QueryClientProvider>

@@ -77,7 +77,7 @@ stateDiagram-v2
   loading --> authenticated: 200
   loading --> unauthenticated: 4xx（401 はセッションなし、または期限切れ）
   loading --> unavailable: 5xx、通信エラー、不正な応答（空、JSON として読めない、形が違う）
-  unavailable --> loading: 読み込み直し（エラー画面の Back to home か、ブラウザの再読み込み）
+  unavailable --> loading: エラー画面の Back to home（ページごと読み込み直す）
   unauthenticated --> authenticated: ログインか登録に成功
   authenticated --> unauthenticated: ログアウト、またはいずれかのAPIが401
 ```

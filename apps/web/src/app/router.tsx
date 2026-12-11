@@ -31,7 +31,7 @@ const rootRoute = createRootRouteWithContext<RouterContext>()({
   },
 });
 
-const errorPath = "/error";
+export const errorPath = "/error";
 
 const errorRoute = createRoute({
   getParentRoute: () => rootRoute,

@@ -40,6 +40,9 @@ test("5xx なら unavailable で、ヘッダーのないエラー画面（/error
   await expect(errorPage(page)).toBeVisible();
   await expect(backToHome(page)).toBeVisible();
   await expect(page.locator("nav.navbar")).toHaveCount(0);
+
+  await page.goBack();
+  expect(page.url()).toBe("about:blank");
 });
 
 test("200 でも user のない本文なら、エラー画面に移る", async ({ page }) => {
@@ -78,4 +81,23 @@ test("応答を待つ間は loading で、Sign in もエラー画面も出さな
   expect(await getAuthState(page)).toBe("loading");
   await expect(page.locator('nav.navbar a[href="/login"]')).toHaveCount(0);
   await expect(errorPage(page)).toHaveCount(0);
+});
+
+test("/error は、開いても再読み込みしても api への通信を出さない", async ({
+  page,
+}) => {
+  const apiRequests: string[] = [];
+  page.on("request", (request) => {
+    const { pathname } = new URL(request.url());
+    if (pathname.startsWith("/api/") || pathname === "/healthz") {
+      apiRequests.push(pathname);
+    }
+  });
+
+  await page.goto("/error");
+  await expect(errorPage(page)).toBeVisible();
+  await page.reload();
+  await expect(errorPage(page)).toBeVisible();
+
+  expect(apiRequests).toEqual([]);
 });
