@@ -16,10 +16,6 @@ const dateFormat = new Intl.DateTimeFormat("en-US", {
   day: "numeric",
 });
 
-/**
- * 一覧の記事1件。♡ボタンは数を出すだけで、押しても何もしない。
- * 記事とプロフィールの画面はまだないので、リンクは画面ごと移る `<a>` にしている。
- */
 export function ArticlePreview({ article }: { article: ArticlePreviewItem }) {
   const profile = `/profile/${encodeURIComponent(article.author.username)}`;
   return (
