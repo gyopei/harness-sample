@@ -108,7 +108,7 @@ flowchart LR
 | 領域 | 内容 |
 |---|---|
 | バナー | タイトル、著者、日付。著者本人なら「Edit Article」「Delete Article」、他人なら「Follow / Unfollow {username}」と「Favorite / Unfavorite」（件数つき） |
-| 本文 | `.article-content`。Markdown を描画する。生の HTML は表示しない（[XSS 対策](../concepts/xss.md)）。タグ一覧 |
+| 本文 | `.article-content`。Markdown を描画する。生の HTML は要素として描画せず、文字のまま出す（[XSS 対策](../concepts/xss.md)）。タグ一覧 |
 | コメント | ログイン時は投稿フォーム（`placeholder="Write a comment..."`、「Post Comment」。投稿後は空に戻す）。未ログイン時は「Sign in」へのリンク。コメントは新しい順。自分のコメントにだけ削除アイコン（`.mod-options .ion-trash-a`） |
 
 ### SC-08 プロフィール
