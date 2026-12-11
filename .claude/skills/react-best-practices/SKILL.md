@@ -15,6 +15,8 @@ Comprehensive performance optimization guide for React and Next.js applications,
 
 本PJの web は Next.js を使わず、SSR をしない SPA（Vite、TanStack Router、TanStack Query）。Next.js、SSR、Server Components を前提にした規則（`server-` の規則、ハイドレーション、`next/dynamic` など）は当てはまらない。
 
+データは TanStack Router の loader と TanStack Query で読み、送信は `useMutation` で行う（[web の構造](../../../docs/architecture/web.md)）。SWR を前提にした規則（`client-swr-dedup` など）は TanStack Query に、`useTransition` で読み込み中の状態を持つ規則（`rendering-usetransition-loading`）は `useMutation` の `isPending` に置き換えて読む。
+
 このディレクトリは [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills/tree/5a37a6329fbad3666c3207392a6a7c0110e92efb/skills/react-best-practices) の react-best-practices（コミット 5a37a63、MIT License）を写したもの。この節のほかは手を入れていない。
 
 ## When to Apply
