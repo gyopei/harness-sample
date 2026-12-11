@@ -2,7 +2,7 @@
 id: T-0042
 title: Vercel の react-best-practices をそのまま取り込んで本PJに合わせ、既存の web を見直す
 type: harness
-status: doing
+status: review
 refs: []
 ---
 
