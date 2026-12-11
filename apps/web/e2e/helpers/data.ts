@@ -37,6 +37,40 @@ export interface CreatedArticle {
   createdAt: string;
 }
 
+/** 作る記事の項目。渡さなかった項目は、ほかの記事と重ならない値で埋める。 */
+export interface ArticleFields {
+  title?: string;
+  description?: string;
+  body?: string;
+  tagList?: string[];
+}
+
+/** request の利用者として、記事を1件作る。 */
+export async function createArticle(
+  request: APIRequestContext,
+  baseURL: string,
+  fields: ArticleFields = {},
+): Promise<CreatedArticle> {
+  const id = `${Date.now()}${Math.random().toString(36).slice(2, 8)}`;
+  const response = await request.post("/api/articles", {
+    headers: { origin: new URL(baseURL).origin },
+    data: {
+      article: {
+        title: `e2e ${id}`,
+        description: `description of e2e ${id}`,
+        body: "body",
+        tagList: [],
+        ...fields,
+      },
+    },
+  });
+  if (response.status() !== 201) {
+    throw new Error(`記事を作れない: ${response.status()}`);
+  }
+  const { article } = (await response.json()) as { article: CreatedArticle };
+  return article;
+}
+
 /** request の利用者として、記事を count 件作る。古い順に作り、作った順に返す。 */
 export async function createArticles(
   request: APIRequestContext,
@@ -47,24 +81,53 @@ export async function createArticles(
   const id = `${Date.now()}${Math.random().toString(36).slice(2, 8)}`;
   const created: CreatedArticle[] = [];
   for (let i = 1; i <= count; i++) {
-    const response = await request.post("/api/articles", {
-      headers: { origin: new URL(baseURL).origin },
-      data: {
-        article: {
-          title: `e2e ${id} ${i}`,
-          description: `description of e2e ${id} ${i}`,
-          body: "body",
-          tagList,
-        },
-      },
-    });
-    if (response.status() !== 201) {
-      throw new Error(`記事を作れない: ${response.status()}`);
-    }
-    const { article } = (await response.json()) as { article: CreatedArticle };
-    created.push(article);
+    created.push(
+      await createArticle(request, baseURL, {
+        title: `e2e ${id} ${i}`,
+        description: `description of e2e ${id} ${i}`,
+        tagList,
+      }),
+    );
   }
   return created;
+}
+
+/** request の利用者として、slug の記事にコメントを投稿する。 */
+export async function createComment(
+  request: APIRequestContext,
+  baseURL: string,
+  slug: string,
+  body: string,
+): Promise<{ id: number; body: string; createdAt: string }> {
+  const response = await request.post(
+    `/api/articles/${encodeURIComponent(slug)}/comments`,
+    {
+      headers: { origin: new URL(baseURL).origin },
+      data: { comment: { body } },
+    },
+  );
+  if (response.status() !== 201) {
+    throw new Error(`コメントを投稿できない: ${response.status()}`);
+  }
+  const { comment } = (await response.json()) as {
+    comment: { id: number; body: string; createdAt: string };
+  };
+  return comment;
+}
+
+/** request の利用者のユーザー名を username に変える。 */
+export async function changeUsername(
+  request: APIRequestContext,
+  baseURL: string,
+  username: string,
+): Promise<void> {
+  const response = await request.put("/api/user", {
+    headers: { origin: new URL(baseURL).origin },
+    data: { user: { username } },
+  });
+  if (response.status() !== 200) {
+    throw new Error(`ユーザー名を変えられない: ${response.status()}`);
+  }
 }
 
 /** request の利用者として、username の人をフォローする。 */
