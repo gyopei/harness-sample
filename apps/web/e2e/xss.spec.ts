@@ -68,25 +68,56 @@ test.describe("記事の本文", () => {
     });
   }
 
-  test("Markdown のリンクの javascript: の URL を、リンク先にしない", async ({
+  for (const url of [
+    "javascript:alert(1)",
+    "vbscript:msgbox(1)",
+    "data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==",
+  ]) {
+    test(`Markdown のリンクの URL（${url}）を、リンク先にしない`, async ({
+      page,
+      browser,
+      baseURL,
+    }) => {
+      const author = await signInAsNewUser(browser, baseURL!);
+      const article = await createArticle(author.request, baseURL!, {
+        body: `[click me](<${url}>)`,
+      });
+      await author.close();
+      const dialogs = watchDialogs(page);
+
+      await page.goto(`/article/${article.slug}`);
+
+      const link = page.locator(".article-content a", { hasText: "click me" });
+      await expect(link).toHaveAttribute("href", "");
+      await expectNoInjectedElements(page.locator(".article-page"));
+      await link.click();
+      expect(dialogs.opened()).toBe(false);
+    });
+  }
+
+  test("Markdown の画像を描画せず、画像の URL に通信しない", async ({
     page,
     browser,
     baseURL,
   }) => {
     const author = await signInAsNewUser(browser, baseURL!);
     const article = await createArticle(author.request, baseURL!, {
-      body: "[click me](javascript:alert(1))",
+      body: "Before ![tracker](https://tracker.example/p.gif) After",
     });
     await author.close();
-    const dialogs = watchDialogs(page);
+    const requested: string[] = [];
+    await page.route("https://tracker.example/**", (route) => {
+      requested.push(route.request().url());
+      return route.abort();
+    });
 
     await page.goto(`/article/${article.slug}`);
 
-    const link = page.locator(".article-content a", { hasText: "click me" });
-    await expect(link).toBeVisible();
-    await expectNoInjectedElements(page.locator(".article-page"));
-    await link.click();
-    expect(dialogs.opened()).toBe(false);
+    const content = page.locator(".article-content");
+    await expect(content).toContainText("Before");
+    await expect(content).toContainText("After");
+    await expect(content.locator("img")).toHaveCount(0);
+    expect(requested).toEqual([]);
   });
 });
 

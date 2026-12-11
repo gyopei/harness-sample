@@ -67,14 +67,14 @@ test.describe("未ログイン", () => {
     ]);
   });
 
-  test("GFM の拡張（表、取り消し線）は描画しない", async ({
+  test("GFM の拡張（表、取り消し線）と、無害なものも含めて生の HTML は描画しない", async ({
     page,
     browser,
     baseURL,
   }) => {
     const author = await signInAsNewUser(browser, baseURL!);
     const article = await createArticle(author.request, baseURL!, {
-      body: "| a | b |\n|---|---|\n| 1 | 2 |\n\n~~struck~~",
+      body: '| a | b |\n|---|---|\n| 1 | 2 |\n\n~~struck~~\n\n<b>raw</b> <a href="https://example.com/raw">raw link</a>',
     });
     await author.close();
 
@@ -84,6 +84,8 @@ test.describe("未ログイン", () => {
     await expect(content).toContainText("~~struck~~");
     await expect(content.locator("table")).toHaveCount(0);
     await expect(content.locator("del")).toHaveCount(0);
+    await expect(content).toContainText("raw link");
+    await expect(content.locator("b, a")).toHaveCount(0);
   });
 
   test("コメントを新しい順に出し、投稿のフォームの代わりに Sign in へのリンクを出す", async ({
@@ -179,6 +181,29 @@ test.describe("ログイン済み", () => {
     await expect(comments(page).locator(".card-text")).toHaveText([
       "by author",
     ]);
+  });
+
+  test("自分の記事でも、他人のコメントには削除のアイコンを出さない", async ({
+    page,
+    browser,
+    baseURL,
+  }) => {
+    const article = await createArticle(page.request, baseURL!);
+    const commenter = await signInAsNewUser(browser, baseURL!);
+    await createComment(
+      commenter.request,
+      baseURL!,
+      article.slug,
+      "by someone else",
+    );
+    await commenter.close();
+
+    await page.goto(`/article/${article.slug}`);
+    await waitForAuthState(page, "authenticated");
+
+    const card = commentWith(page, "by someone else");
+    await expect(card).toBeVisible();
+    await expect(trash(card)).toHaveCount(0);
   });
 
   test("ホームのプレビューを押すと、その記事の詳細に移る", async ({
