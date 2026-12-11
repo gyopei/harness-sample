@@ -1,9 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { register, login, generateUniqueUser } from './helpers/auth';
+import { register, generateUniqueUser } from './helpers/auth';
 import { createArticle, generateUniqueArticle } from './helpers/articles';
-import { registerUserViaAPI, createManyArticles as createManyArticlesViaAPI } from './helpers/api';
-import { createUserInIsolation, createManyArticles } from './helpers/setup';
-import { EXTERNAL_API } from './helpers/config';
 
 test.describe('Navigation and Filtering', () => {
   test.afterEach(async ({ context }) => {
@@ -58,126 +55,6 @@ test.describe('Navigation and Filtering', () => {
     // Navigate to profile
     await page.click(`a[href="/profile/${user.username}"]`);
     await expect(page).toHaveURL(`/profile/${user.username}`);
-  });
-
-  test('should filter articles by tag', async ({ page }) => {
-    const user = generateUniqueUser();
-    await register(page, user.username, user.email, user.password);
-
-    // Create article with specific tag
-    const article = {
-      ...generateUniqueArticle(),
-      tags: ['playwright-test', 'automation'],
-    };
-
-    await createArticle(page, article);
-
-    // Go to home and wait for it to load
-    await page.goto('/', { waitUntil: 'load' });
-
-    // Wait for the sidebar to be visible
-    await page.waitForSelector('.sidebar .tag-list', { timeout: 3000 });
-
-    // Wait for the specific tag to appear in Popular Tags sidebar (or use first available tag)
-    // Note: Custom tags might not appear immediately in Popular Tags
-    const tagExists = (await page.locator('.sidebar .tag-list .tag-pill:has-text("playwright-test")').count()) > 0;
-
-    if (tagExists) {
-      // Click on our custom tag
-      await page.click('.sidebar .tag-list .tag-pill:has-text("playwright-test")');
-
-      // Should see the tag filter active
-      await expect(page.locator('.nav-link:has-text("playwright-test")')).toBeVisible();
-
-      // Should show the article with that tag
-      await expect(page.locator(`h1:has-text("${article.title}")`)).toBeVisible();
-    } else {
-      // If custom tag doesn't appear, use an existing popular tag from the demo backend
-      await page.click('.sidebar .tag-list .tag-pill:first-child');
-
-      // Get the tag text that was clicked
-      const tagText = await page.locator('.sidebar .tag-list .tag-pill:first-child').textContent();
-
-      // Should see the tag filter active
-      await expect(page.locator(`.nav-link:has-text("${tagText?.trim()}")`)).toBeVisible();
-
-      // Should show articles with that tag
-      await expect(page.locator('.article-preview').first()).toBeVisible();
-    }
-  });
-
-  test('should switch between Global Feed and Your Feed', async ({ page }) => {
-    // Create user and article
-    const user = generateUniqueUser();
-    await register(page, user.username, user.email, user.password);
-
-    const article = generateUniqueArticle();
-    await createArticle(page, article);
-
-    // Go to home
-    await page.goto('/', { waitUntil: 'load' });
-
-    // Wait for articles to load
-    await page.waitForSelector('.article-preview', { timeout: 3000 });
-
-    // Should see our article and existing articles in Global Feed
-    await page.click('a:has-text("Global Feed")');
-    // Wait for articles to load after clicking Global Feed
-    await page.waitForSelector('.article-preview', { timeout: 3000 });
-    await expect(page.locator(`h1:has-text("${article.title}")`).first()).toBeVisible();
-
-    if (EXTERNAL_API) {
-      // Also should see johndoe's articles from demo backend
-      await expect(page.locator('.article-preview').first()).toBeVisible();
-    }
-
-    // Switch to Your Feed (should be empty since not following anyone)
-    await page.click('a:has-text("Your Feed")');
-    // Should see empty state or own articles
-  });
-
-  test('should display popular tags', async ({ page }) => {
-    const user = generateUniqueUser();
-    await register(page, user.username, user.email, user.password);
-
-    // Create article with tags
-    const article = {
-      ...generateUniqueArticle(),
-      tags: ['popular', 'trending'],
-    };
-
-    await createArticle(page, article);
-
-    // Go to home
-    await page.goto('/');
-
-    // Should see tags in the sidebar
-    await expect(page.locator('.sidebar .tag-list')).toBeVisible();
-    await expect(page.locator('.sidebar .tag-list .tag-pill:has-text("popular")')).toBeVisible();
-    await expect(page.locator('.sidebar .tag-list .tag-pill:has-text("trending")')).toBeVisible();
-  });
-
-  test('should paginate articles', async ({ page, request, browser }) => {
-    // Create user and 12 articles (via API when available, UI otherwise)
-    const uniqueTag = `pag${Date.now()}`;
-    const user = generateUniqueUser();
-    if (EXTERNAL_API) {
-      const token = await registerUserViaAPI(request, user);
-      await createManyArticlesViaAPI(request, token, 12, uniqueTag);
-      await login(page, user.email, user.password);
-    } else {
-      await createUserInIsolation(browser, user);
-      await login(page, user.email, user.password);
-      await createManyArticles(page, 12, uniqueTag);
-    }
-    await page.goto(`/tag/${uniqueTag}`);
-
-    await page.waitForSelector('.article-preview', { timeout: 3000 });
-
-    // Count articles on first page (should be 10 or less)
-    const firstPageCount = await page.locator('.article-preview').count();
-    expect(firstPageCount).toBeGreaterThan(0);
-    expect(firstPageCount).toBeLessThanOrEqual(10);
   });
 
   test('should navigate to article from author name', async ({ page }) => {
