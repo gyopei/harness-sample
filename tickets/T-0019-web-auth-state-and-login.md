@@ -2,7 +2,7 @@
 id: T-0019
 title: 起動時の認証状態、ヘッダー、ログイン画面を作り、E2E を模擬 IdP でログインできるようにする
 type: feature
-status: review
+status: done
 refs: [F-01, F-02, SC-02, D-02, D-06]
 ---
 
