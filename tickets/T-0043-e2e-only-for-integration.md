@@ -2,7 +2,7 @@
 id: T-0043
 title: E2E を疎通でしか確かめられないことに絞り、レビュー役が E2E での網羅を求めないようにする
 type: harness
-status: proposed
+status: doing
 refs: []
 ---
 
