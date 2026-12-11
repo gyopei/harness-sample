@@ -44,14 +44,16 @@ async function expectNoInjectedElements(root: Locator): Promise<void> {
   await expect(root.locator('[href^="javascript:" i]')).toHaveCount(0);
 }
 
-test("本文の生の HTML を要素にせず文字のまま出し、スクリプトを実行しない", async ({
+test("本文の生の HTML を要素にせず文字のまま出し、スクリプトを実行しない。Markdown の画像は読み込まずに alt の文字のリンクにする", async ({
   page,
   browser,
   baseURL,
 }) => {
   const author = await signInAsNewUser(browser, baseURL!);
   const article = await createArticle(author.request, baseURL!, {
-    body: htmlPayloads.join("\n\n"),
+    body: [...htmlPayloads, "![tracker](https://tracker.example/p.gif)"].join(
+      "\n\n",
+    ),
   });
   await author.close();
   const dialogs = watchDialogs(page);
@@ -62,6 +64,9 @@ test("本文の生の HTML を要素にせず文字のまま出し、スクリ�
   for (const payload of htmlPayloads) {
     await expect(content).toContainText(payload);
   }
+  await expect(
+    content.getByRole("link", { name: "tracker", exact: true }),
+  ).toHaveAttribute("href", "https://tracker.example/p.gif");
   await expectNoInjectedElements(page.locator(".article-page"));
   expect(dialogs.opened()).toBe(false);
 });
