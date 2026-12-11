@@ -1,47 +1,155 @@
 ---
-name: react-best-practices
-description: web（apps/web）の React のコンポーネント、フック、ルートの loader を書くときと見直すときに読む。effect、状態、再描画、データの待ち方で、性能と不具合を生みやすい書き方を避ける。
+name: vercel-react-best-practices
+description: React and Next.js performance optimization guidelines from Vercel Engineering. This skill should be used when writing, reviewing, or refactoring React/Next.js code to ensure optimal performance patterns. Triggers on tasks involving React components, Next.js pages, data fetching, bundle optimization, or performance improvements.
+license: MIT
+metadata:
+  author: vercel
+  version: "1.0.0"
 ---
 
-# React の書き方
+# Vercel React Best Practices
 
-web は SSR をしない SPA で、データは TanStack Router の loader と TanStack Query で読む（[web の構造](../../../docs/architecture/web.md#技術)）。ここには、その上で当てはまる規則だけを置く。データの読み方とキャッシュの更新は web の構造に従い、ここでは書かない。React Compiler は入れていない。
+Comprehensive performance optimization guide for React and Next.js applications, maintained by Vercel. Contains 70 rules across 8 categories, prioritized by impact to guide automated refactoring and code generation.
 
-各規則の例は、取り込み元の規則のファイル（`rules/<名前>.md`）にある。
+## 本PJでの扱い
 
-## データを待つ
+本PJの web は Next.js を使わず、SSR をしない SPA（Vite、TanStack Router、TanStack Query）。Next.js、SSR、Server Components を前提にした規則（`server-` の規則、ハイドレーション、`next/dynamic` など）は当てはまらない。
 
-- 互いに依存しない読み込みは、順に待たずに並べて始める（`async-parallel`）。ルートの loader で複数の `queryOptions` を読むときは、`Promise.all` でまとめて待つ。
-- `await` は、その結果を使う分岐の中に置く（`async-defer-await`）。同期の安い条件で決まるなら、先にそれを見る。
-- Suspense の境界は、データを待つ部品のすぐ外に置く（`async-suspense-boundaries`）。ヘッダーやサイドバーのように待たない部分まで、同じ境界で待たせない。
+このディレクトリは [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills/tree/5a37a6329fbad3666c3207392a6a7c0110e92efb/skills/react-best-practices) の react-best-practices（コミット 5a37a63、MIT License）を写したもの。この節のほかは手を入れていない。
 
-## effect と状態
+## When to Apply
 
-- props や状態から計算できる値は、状態に持たず、描画の中で計算する（`rerender-derived-state-no-effect`）。props が変わったときに effect で状態を合わせない。部品を作り直したいなら `key` を変える。
-- 利用者の操作（送信、クリック）で起きることは、イベントハンドラーの中で行う（`rerender-move-effect-to-event`）。操作を状態にして effect で拾わない。
-- アプリの読み込みごとに1回だけ行う初期化は、部品の `useEffect(..., [])` に置かない（`advanced-init-once`）。部品は作り直されることがあり、開発のときは `StrictMode` が effect を2回走らせる。エントリーのモジュールで行う。
-- effect の依存には、オブジェクトではなく、実際に使う値（`user.id` など）を入れる（`rerender-dependencies`）。依存の違う仕事は、1つの effect や `useMemo` にまとめず、分ける（`rerender-split-combined-hooks`）。
-- 今の状態から次の状態を作るときは、関数の形で更新する（`setItems((prev) => [...prev, item])`。`rerender-functional-setstate`）。古い値を閉じ込める不具合を防ぐ。
-- 部品の中で部品を定義しない（`rerender-no-inline-components`）。描画のたびに別の部品になり、状態と DOM が作り直される。入力欄なら、1文字ごとにフォーカスが外れる。
+Reference these guidelines when:
+- Writing new React components or Next.js pages
+- Implementing data fetching (client or server-side)
+- Reviewing code for performance issues
+- Refactoring existing React/Next.js code
+- Optimizing bundle size or load times
 
-## 再描画
+## Rule Categories by Priority
 
-- 状態は、使うところで読む（`rerender-defer-reads`、`rerender-derived-state`）。`useRouterState` や `useSearch` は `select` で使う値だけを取り出す。コールバックの中でしか使わない値のために、描画で購読しない。
-- 重い計算は `memo` した部品に出し、読み込み中などで先に返せるときに計算を飛ばす（`rerender-memo`）。結果が数や真偽値の簡単な式は `useMemo` で包まない（`rerender-simple-expression-in-memo`）。`memo` した部品の引数の既定値に、配列、オブジェクト、関数を直接書かない。定数に出す（`rerender-memo-with-default-value`）。
+| Priority | Category | Impact | Prefix |
+|----------|----------|--------|--------|
+| 1 | Eliminating Waterfalls | CRITICAL | `async-` |
+| 2 | Bundle Size Optimization | CRITICAL | `bundle-` |
+| 3 | Server-Side Performance | HIGH | `server-` |
+| 4 | Client-Side Data Fetching | MEDIUM-HIGH | `client-` |
+| 5 | Re-render Optimization | MEDIUM | `rerender-` |
+| 6 | Rendering Performance | MEDIUM | `rendering-` |
+| 7 | JavaScript Performance | LOW-MEDIUM | `js-` |
+| 8 | Advanced Patterns | LOW | `advanced-` |
 
-## 描画
+## Quick Reference
 
-- 条件が `0` や `NaN` になりうるときは、`&&` ではなく三項演算子で書く（`rendering-conditional-render`）。`count && <span>{count}</span>` は、`count` が `0` のとき `0` を描く。
+### 1. Eliminating Waterfalls (CRITICAL)
 
-## 取り込まなかった規則
+- `async-cheap-condition-before-await` - Check cheap sync conditions before awaiting flags or remote values
+- `async-defer-await` - Move await into branches where actually used
+- `async-parallel` - Use Promise.all() for independent operations
+- `async-dependencies` - Use better-all for partial dependencies
+- `async-api-routes` - Start promises early, await late in API routes
+- `async-suspense-boundaries` - Use Suspense to stream content
 
-取り込み元の規則のうち、次のものは入れていない。足すのは、当てはまる場面が出てからにする。
+### 2. Bundle Size Optimization (CRITICAL)
 
-- `server-`、ハイドレーション、`next/dynamic`、Server Actions の規則: SSR と Next.js を前提にしている
-- `client-swr-dedup`、`client-event-listeners`: SWR を前提にしている。同じ読み込みをまとめるのは TanStack Query が行う
-- `rendering-usetransition-loading`: 送信中の状態は `useMutation` の `isPending` で持つ（web の構造）
-- `bundle-`、`js-` の規則、そのほかの `rendering-`、`rerender-`、`advanced-` の規則: 今の web に当てはまる場面がない
+- `bundle-barrel-imports` - Import directly, avoid barrel files
+- `bundle-analyzable-paths` - Prefer statically analyzable import and file-system paths to avoid broad bundles and traces
+- `bundle-dynamic-imports` - Use next/dynamic for heavy components
+- `bundle-defer-third-party` - Load analytics/logging after hydration
+- `bundle-conditional` - Load modules only when feature is activated
+- `bundle-preload` - Preload on hover/focus for perceived speed
 
-## 出どころ
+### 3. Server-Side Performance (HIGH)
 
-[vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills/tree/5a37a6329fbad3666c3207392a6a7c0110e92efb/skills/react-best-practices) の react-best-practices（コミット 5a37a63）。作者は Vercel。MIT License（リポジトリの README と SKILL.md の表示）。規則のファイルは `rules/` にある。
+- `server-auth-actions` - Authenticate server actions like API routes
+- `server-cache-react` - Use React.cache() for per-request deduplication
+- `server-cache-lru` - Use LRU cache for cross-request caching
+- `server-dedup-props` - Avoid duplicate serialization in RSC props
+- `server-hoist-static-io` - Hoist static I/O (fonts, logos) to module level
+- `server-no-shared-module-state` - Avoid module-level mutable request state in RSC/SSR
+- `server-serialization` - Minimize data passed to client components
+- `server-parallel-fetching` - Restructure components to parallelize fetches
+- `server-parallel-nested-fetching` - Chain nested fetches per item in Promise.all
+- `server-after-nonblocking` - Use after() for non-blocking operations
+
+### 4. Client-Side Data Fetching (MEDIUM-HIGH)
+
+- `client-swr-dedup` - Use SWR for automatic request deduplication
+- `client-event-listeners` - Deduplicate global event listeners
+- `client-passive-event-listeners` - Use passive listeners for scroll
+- `client-localstorage-schema` - Version and minimize localStorage data
+
+### 5. Re-render Optimization (MEDIUM)
+
+- `rerender-defer-reads` - Don't subscribe to state only used in callbacks
+- `rerender-memo` - Extract expensive work into memoized components
+- `rerender-memo-with-default-value` - Hoist default non-primitive props
+- `rerender-dependencies` - Use primitive dependencies in effects
+- `rerender-derived-state` - Subscribe to derived booleans, not raw values
+- `rerender-derived-state-no-effect` - Derive state during render, not effects
+- `rerender-functional-setstate` - Use functional setState for stable callbacks
+- `rerender-lazy-state-init` - Pass function to useState for expensive values
+- `rerender-simple-expression-in-memo` - Avoid memo for simple primitives
+- `rerender-split-combined-hooks` - Split hooks with independent dependencies
+- `rerender-move-effect-to-event` - Put interaction logic in event handlers
+- `rerender-transitions` - Use startTransition for non-urgent updates
+- `rerender-use-deferred-value` - Defer expensive renders to keep input responsive
+- `rerender-use-ref-transient-values` - Use refs for transient frequent values
+- `rerender-no-inline-components` - Don't define components inside components
+
+### 6. Rendering Performance (MEDIUM)
+
+- `rendering-animate-svg-wrapper` - Animate div wrapper, not SVG element
+- `rendering-content-visibility` - Use content-visibility for long lists
+- `rendering-hoist-jsx` - Extract static JSX outside components
+- `rendering-svg-precision` - Reduce SVG coordinate precision
+- `rendering-hydration-no-flicker` - Use inline script for client-only data
+- `rendering-hydration-suppress-warning` - Suppress expected mismatches
+- `rendering-activity` - Use Activity component for show/hide
+- `rendering-conditional-render` - Use ternary, not && for conditionals
+- `rendering-usetransition-loading` - Prefer useTransition for loading state
+- `rendering-resource-hints` - Use React DOM resource hints for preloading
+- `rendering-script-defer-async` - Use defer or async on script tags
+
+### 7. JavaScript Performance (LOW-MEDIUM)
+
+- `js-batch-dom-css` - Group CSS changes via classes or cssText
+- `js-index-maps` - Build Map for repeated lookups
+- `js-cache-property-access` - Cache object properties in loops
+- `js-cache-function-results` - Cache function results in module-level Map
+- `js-cache-storage` - Cache localStorage/sessionStorage reads
+- `js-combine-iterations` - Combine multiple filter/map into one loop
+- `js-length-check-first` - Check array length before expensive comparison
+- `js-early-exit` - Return early from functions
+- `js-hoist-regexp` - Hoist RegExp creation outside loops
+- `js-min-max-loop` - Use loop for min/max instead of sort
+- `js-set-map-lookups` - Use Set/Map for O(1) lookups
+- `js-tosorted-immutable` - Use toSorted() for immutability
+- `js-flatmap-filter` - Use flatMap to map and filter in one pass
+- `js-request-idle-callback` - Defer non-critical work to browser idle time
+
+### 8. Advanced Patterns (LOW)
+
+- `advanced-effect-event-deps` - Don't put `useEffectEvent` results in effect deps
+- `advanced-event-handler-refs` - Store event handlers in refs
+- `advanced-init-once` - Initialize app once per app load
+- `advanced-use-latest` - useLatest for stable callback refs
+
+## How to Use
+
+Read individual rule files for detailed explanations and code examples:
+
+```
+rules/async-parallel.md
+rules/bundle-barrel-imports.md
+```
+
+Each rule file contains:
+- Brief explanation of why it matters
+- Incorrect code example with explanation
+- Correct code example with explanation
+- Additional context and references
+
+## Full Compiled Document
+
+For the complete guide with all rules expanded: `AGENTS.md`

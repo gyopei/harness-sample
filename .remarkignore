@@ -4,3 +4,5 @@ spec/
 tickets/
 # 作業者のローカルの記録。リポジトリに入らない
 .work/
+# vercel-labs/agent-skills から写したスキル。取り込み元のまま保つので、取り込み元のリンク切れも直さない
+.claude/skills/react-best-practices/
