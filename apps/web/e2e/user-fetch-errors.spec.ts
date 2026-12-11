@@ -39,6 +39,7 @@ test("5xx なら unavailable で、URL を変えずにエラー画面と再読�
   await expect(errorPage(page)).toBeVisible();
   await expect(reloadButton(page)).toBeVisible();
   await expect(page).toHaveURL("/settings");
+  await expect(page.locator("nav.navbar")).toBeVisible();
   await expect(page.locator('nav.navbar a[href="/login"]')).toHaveCount(0);
 });
 
