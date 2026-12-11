@@ -44,7 +44,8 @@ const errorRoute = createRoute({
 
 /**
  * ホームの一覧と Popular Tags を並べて読み始める。
- * Your Feed はログインが要り、loader の時点では認証状態が決まっていないので、画面で読む。
+ * Your Feed の一覧だけはここで読まず、RequireAuth の内側の画面で読む。loader は認証状態が決まる前に走るので、
+ * ここで読むと未ログインのときに 401 でルートのエラーになり、`/login` へ移れない。
  */
 async function loadHome(
   queryClient: QueryClient,

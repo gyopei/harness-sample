@@ -56,16 +56,13 @@ api/client のほかのブロックは、ブラウザの通信の機能を直接
 
 - pages: 画面（SC-01〜SC-08）ごとに1つ。
 - features: articles、comments、profiles、user、tags ごとの、TanStack Query の読み込みの定義（`queryOptions`）と更新の処理。
-- components: ArticlePreview、Pagination、ErrorList、Avatar、Markdown。
+- components: ErrorList、Avatar、Markdown。
 
 ### 技術
 
-- パスの引数とクエリ（`page`、`feed`）は、ルートの定義で検証して型付きで受け取る。
-- サーバーの状態は TanStack Query で管理する。
 - データは TanStack Router の公式の組み合わせ方で読む。読み込みの定義（`queryOptions`）を1つ作り、ルートの loader で先に読み始め、画面の部品では同じ定義を `useSuspenseQuery` で読む。SSR 用の連携パッケージ（`@tanstack/react-router-ssr-query`）は使わない。
 - 更新したあとのキャッシュ:
   - お気に入りとフォローは、API が返した記事やプロフィールで、関係するキャッシュを直接書き換える（詳細と、その記事を含む一覧のすべて。フォローは同じ著者の記事すべての `author.following` も）。楽観的な更新はしない。
   - 記事の作成、更新、削除と、コメントの投稿、削除のあとは、関係する一覧を無効にして読み直させる。
 - フォームのライブラリは入れない。入力は React の状態で持ち、送信は TanStack Query の `useMutation` で行う。送る前の検証はしない（[エラー処理と入力検証](../concepts/errors.md#入力検証)）。タグの入力（Enter で追加し、×で外す）だけは小さな部品にする。
 - Markdown の描画は react-markdown で行う（[XSS 対策](../concepts/xss.md#実装までの決定事項)）。
-- アバターは全ユーザー共通の [`default-avatar.svg`](../../apps/web/public/default-avatar.svg) を使う。
