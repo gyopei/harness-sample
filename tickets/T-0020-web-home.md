@@ -2,7 +2,7 @@
 id: T-0020
 title: ホーム（記事一覧、フィード、タグ、ページング）を作る
 type: feature
-status: doing
+status: review
 refs: [F-05, F-06, F-07, SC-01]
 ---
 
