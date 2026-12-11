@@ -76,13 +76,13 @@ stateDiagram-v2
   [*] --> loading: 起動
   loading --> authenticated: 200
   loading --> unauthenticated: 4xx（401 はセッションなし、または期限切れ）
-  loading --> unavailable: 5xx、通信エラー、空の応答、不正なJSON
-  unavailable --> loading: 再接続（利用者の操作か再読み込み）
+  loading --> unavailable: 5xx、通信エラー、不正な応答（空、JSON として読めない、形が違う）
+  unavailable --> loading: エラー画面の Back to home（ページごと読み込み直す）
   unauthenticated --> authenticated: ログインか登録に成功
   authenticated --> unauthenticated: ログアウト、またはいずれかのAPIが401
 ```
 
-- `unavailable` の間は「Connecting」と表示し、ログインが要らない画面（Global Feed、タグ、記事の閲覧）は使えるようにする。
+- `unavailable` になったら、エラー画面（`/error`）へ移る。サーバー側のエラーは画面では解決できないため。ログインが要らない画面も api を使うので、使えるようにはしない。
 - `/settings`、`/editor`、`/?feed=following` は、未ログインなら `/login` に移る。
 
 ## 実装までの決定事項

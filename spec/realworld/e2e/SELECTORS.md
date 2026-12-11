@@ -190,14 +190,6 @@ See `helpers/debug.ts` for the full contract and implementation guide.
 
 ---
 
-## LocalStorage
-
-| Key        | Value      | Purpose              |
-| ---------- | ---------- | -------------------- |
-| `jwtToken` | JWT string | Authentication token |
-
----
-
 ## Default Avatar
 
 When a user's `image` is `null` or empty, the `src` attribute of avatar

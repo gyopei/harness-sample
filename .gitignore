@@ -5,3 +5,5 @@ coverage/
 test-results/
 # 作業者とローカルのエージェントのやり取り（AI レビューの記録など）。共有しない（docs/adr/0026-keep-ai-review-records-local.md）
 .work/
+# E2E のセットアップでログインしたブラウザの状態（セッションの Cookie）
+apps/web/e2e/.auth/
