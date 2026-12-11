@@ -34,6 +34,7 @@ export interface CreatedArticle {
   title: string;
   description: string;
   tagList: string[];
+  createdAt: string;
 }
 
 /** request の利用者として、記事を count 件作る。古い順に作り、作った順に返す。 */

@@ -18,7 +18,7 @@ const pageLink = (page: Page, n: number) =>
   });
 
 test.describe("未ログイン", () => {
-  test("/ は Global Feed で、新しい記事のプレビューに著者、題、説明、タグ、♡の数が出る", async ({
+  test("/ は Global Feed で、新しい記事のプレビューに著者、日付、題、説明、タグ、♡の数が出る", async ({
     page,
     browser,
     baseURL,
@@ -54,6 +54,16 @@ test.describe("未ログイン", () => {
       "b-tag",
       "a-tag",
     ]);
+    await expect(preview.locator(".date")).toHaveText(
+      new Intl.DateTimeFormat("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      }).format(new Date(article!.createdAt)),
+    );
+    await expect(preview.locator(".preview-link span")).toHaveText(
+      "Read more...",
+    );
     await expect(preview.locator("button")).toHaveText("0");
   });
 
@@ -135,7 +145,7 @@ test.describe("タグとページング", () => {
     await author.close();
   });
 
-  test("タグの一覧は、そのタグの記事を新しい順に1ページ10件出し、ページを押すと URL に ?page=N が付く", async ({
+  test("タグの一覧は、そのタグの記事を新しい順に1ページ10件出し、ページを押すと URL に ?page=N が付き、1を押すと page が消える", async ({
     page,
   }) => {
     await page.goto(`/tag/${tag}`);
@@ -159,6 +169,17 @@ test.describe("タグとページング", () => {
     await expect(previews(page).locator("h1")).toHaveText(
       articles
         .slice(0, 5)
+        .reverse()
+        .map((a) => a.title),
+    );
+
+    await pageLink(page, 1).locator(".page-link").click();
+
+    await expect(page).toHaveURL(`/tag/${tag}`);
+    await expect(pageLink(page, 1)).toHaveClass(/\bactive\b/);
+    await expect(previews(page).locator("h1")).toHaveText(
+      articles
+        .slice(5)
         .reverse()
         .map((a) => a.title),
     );
@@ -228,15 +249,35 @@ test.describe("ログイン済み", () => {
     );
   });
 
-  test("Your Feed から Global Feed を押すと / に移る", async ({ page }) => {
-    await page.goto("/?feed=following");
+  test("2ページ目から Global Feed と Your Feed を切り替えると、page のない URL に移り、1ページ目に戻る", async ({
+    page,
+    browser,
+    baseURL,
+  }) => {
+    const author = await signInAsNewUser(browser, baseURL!);
+    await createArticles(author.request, baseURL!, 11);
+    await author.close();
+    await follow(page.request, baseURL!, author.username);
+
+    await page.goto("/?page=2");
+    await waitForAuthState(page, "authenticated");
+    await expect(pageLink(page, 2)).toHaveClass(/\bactive\b/);
+
+    await tab(page, "Your Feed").click();
+
+    await expect(page).toHaveURL("/?feed=following");
     await expect(tab(page, "Your Feed")).toHaveClass(/\bactive\b/);
+    await expect(pageLink(page, 1)).toHaveClass(/\bactive\b/);
+
+    await pageLink(page, 2).locator(".page-link").click();
+    await expect(page).toHaveURL("/?feed=following&page=2");
 
     await tab(page, "Global Feed").click();
 
     await expect(page).toHaveURL("/");
     await expect(tab(page, "Global Feed")).toHaveClass(/\bactive\b/);
     await expect(tab(page, "Your Feed")).not.toHaveClass(/\bactive\b/);
+    await expect(pageLink(page, 1)).toHaveClass(/\bactive\b/);
   });
 });
 
