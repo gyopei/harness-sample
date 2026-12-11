@@ -8,7 +8,10 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 import { RequireAuth, useAuth } from "../auth/auth.tsx";
+import { tagsQuery } from "../features/tags.ts";
 import { ErrorPage } from "../pages/error-page.tsx";
+import { validateFeedSearch, validateTagSearch } from "../pages/home-search.ts";
+import { HomePage, homeListQuery, type HomeView } from "../pages/home.tsx";
 import { LoginPage } from "../pages/login.tsx";
 import { Header } from "./header.tsx";
 
@@ -39,14 +42,57 @@ const errorRoute = createRoute({
   component: ErrorPage,
 });
 
+/**
+ * ホームの一覧と Popular Tags を並べて読み始める。
+ * Your Feed はログインが要り、loader の時点では認証状態が決まっていないので、画面で読む。
+ */
+async function loadHome(
+  queryClient: QueryClient,
+  view: HomeView,
+  page: number | undefined,
+): Promise<void> {
+  await Promise.all([
+    queryClient.ensureQueryData(tagsQuery),
+    view.kind === "feed"
+      ? undefined
+      : queryClient.ensureQueryData(homeListQuery(view, page)),
+  ]);
+}
+
 const homeRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
-  validateSearch: (search): { feed?: "following" } =>
-    search.feed === "following" ? { feed: "following" } : {},
+  validateSearch: validateFeedSearch,
+  loaderDeps: ({ search }) => search,
+  loader: ({ context, deps }) =>
+    loadHome(
+      context.queryClient,
+      deps.feed === "following" ? { kind: "feed" } : { kind: "global" },
+      deps.page,
+    ),
   component: function Home() {
-    const { feed } = homeRoute.useSearch();
-    return feed === "following" ? <RequireAuth>{null}</RequireAuth> : null;
+    const { feed, page } = homeRoute.useSearch();
+    return feed === "following" ? (
+      <RequireAuth>
+        <HomePage view={{ kind: "feed" }} page={page} />
+      </RequireAuth>
+    ) : (
+      <HomePage view={{ kind: "global" }} page={page} />
+    );
+  },
+});
+
+const tagRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/tag/$tag",
+  validateSearch: validateTagSearch,
+  loaderDeps: ({ search }) => search,
+  loader: ({ context, params, deps }) =>
+    loadHome(context.queryClient, { kind: "tag", tag: params.tag }, deps.page),
+  component: function Tag() {
+    const { tag } = tagRoute.useParams();
+    const { page } = tagRoute.useSearch();
+    return <HomePage view={{ kind: "tag", tag }} page={page} />;
   },
 });
 
@@ -77,6 +123,7 @@ export function createRouter(queryClient: QueryClient) {
   return createTanStackRouter({
     routeTree: rootRoute.addChildren([
       homeRoute,
+      tagRoute,
       errorRoute,
       loginRoute,
       settingsRoute,
