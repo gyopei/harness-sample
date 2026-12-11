@@ -8,7 +8,10 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 import { RequireAuth, useAuth } from "../auth/auth.tsx";
+import { articleQuery } from "../features/articles.ts";
+import { commentsQuery } from "../features/comments.ts";
 import { tagsQuery } from "../features/tags.ts";
+import { ArticlePage } from "../pages/article.tsx";
 import { ErrorPage } from "../pages/error-page.tsx";
 import { validateFeedSearch, validateTagSearch } from "../pages/home-search.ts";
 import { HomePage, homeListQuery, type HomeView } from "../pages/home.tsx";
@@ -97,6 +100,21 @@ const tagRoute = createRoute({
   },
 });
 
+const articleRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/article/$slug",
+  loader: async ({ context, params }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(articleQuery(params.slug)),
+      context.queryClient.ensureQueryData(commentsQuery(params.slug)),
+    ]);
+  },
+  component: function Article() {
+    const { slug } = articleRoute.useParams();
+    return <ArticlePage slug={slug} />;
+  },
+});
+
 const loginRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/login",
@@ -125,6 +143,7 @@ export function createRouter(queryClient: QueryClient) {
     routeTree: rootRoute.addChildren([
       homeRoute,
       tagRoute,
+      articleRoute,
       errorRoute,
       loginRoute,
       settingsRoute,

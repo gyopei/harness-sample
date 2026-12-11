@@ -12,7 +12,8 @@
     "@tanstack/react-router": "^1.171.0",
     "ionicons": "2.0.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "react-markdown": "^10.1.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
