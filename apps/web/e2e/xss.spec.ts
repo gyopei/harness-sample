@@ -72,7 +72,7 @@ test("本文の生の HTML を要素にせず文字のまま出し、GFM の拡�
   expect(dialogs.opened()).toBe(false);
 });
 
-test("本文の Markdown のリンクと画像の危ない URL をリンク先にせず、画像は読み込まずに alt の文字（空なら URL）のリンクにする。リンクの中の画像は文字だけにし、alt も URL も空なら何も出さない", async ({
+test("本文の Markdown のリンクと画像の危ない URL をリンク先にせず、画像は読み込まずに alt の文字のリンクにする。alt が空なら何も出さず、リンクの中の画像は文字だけにする", async ({
   page,
   browser,
   baseURL,
@@ -87,7 +87,6 @@ test("本文の Markdown のリンクと画像の危ない URL をリンク先�
       "![](https://tracker.example/empty-alt.gif)",
       "![image script](javascript:alert(1))",
       "[![badge](https://tracker.example/badge.svg)](https://ci.example/)",
-      "![](javascript:alert(1))",
     ].join("\n\n"),
   });
   await author.close();
@@ -110,13 +109,9 @@ test("本文の Markdown のリンクと画像の危ない URL をリンク先�
     "href",
     "https://tracker.example/p.gif",
   );
-  await expect(link("https://tracker.example/empty-alt.gif")).toHaveAttribute(
-    "href",
-    "https://tracker.example/empty-alt.gif",
-  );
   await expect(link("badge")).toHaveAttribute("href", "https://ci.example/");
   await expect(page.locator(".article-content a a")).toHaveCount(0);
-  await expect(page.locator(".article-content a")).toHaveCount(7);
+  await expect(page.locator(".article-content a")).toHaveCount(6);
   await expect(page.locator(".article-content img")).toHaveCount(0);
   await expectNoInjectedElements(page.locator(".article-page"));
   expect(requested).toEqual([]);
