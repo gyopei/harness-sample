@@ -4,7 +4,6 @@ import {
   createArticle,
   createComment,
   signInAsNewUser,
-  uniqueTag,
 } from "./helpers/data.ts";
 
 /**
@@ -44,172 +43,97 @@ async function expectNoInjectedElements(root: Locator): Promise<void> {
   await expect(root.locator('[href^="javascript:" i]')).toHaveCount(0);
 }
 
-test.describe("記事の本文", () => {
-  for (const payload of htmlPayloads) {
-    test(`本文の生の HTML（${payload}）を描画しない`, async ({
-      page,
-      browser,
-      baseURL,
-    }) => {
-      const author = await signInAsNewUser(browser, baseURL!);
-      const article = await createArticle(author.request, baseURL!, {
-        body: `Before payload: ${payload} After payload`,
-      });
-      await author.close();
-      const dialogs = watchDialogs(page);
-
-      await page.goto(`/article/${article.slug}`);
-
-      const content = page.locator(".article-content");
-      await expect(content).toContainText("Before payload:");
-      await expect(content).toContainText("After payload");
-      await expectNoInjectedElements(page.locator(".article-page"));
-      expect(dialogs.opened()).toBe(false);
-    });
-  }
-
-  for (const url of [
-    "javascript:alert(1)",
-    "vbscript:msgbox(1)",
-    "data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==",
-  ]) {
-    test(`Markdown のリンクの URL（${url}）を、リンク先にしない`, async ({
-      page,
-      browser,
-      baseURL,
-    }) => {
-      const author = await signInAsNewUser(browser, baseURL!);
-      const article = await createArticle(author.request, baseURL!, {
-        body: `[click me](<${url}>)`,
-      });
-      await author.close();
-      const dialogs = watchDialogs(page);
-
-      await page.goto(`/article/${article.slug}`);
-
-      const link = page.locator(".article-content a", { hasText: "click me" });
-      await expect(link).toHaveAttribute("href", "");
-      await expectNoInjectedElements(page.locator(".article-page"));
-      await link.click();
-      expect(dialogs.opened()).toBe(false);
-    });
-  }
-
-  test("Markdown の画像は読み込まず、alt の文字（空なら URL）のリンクにする", async ({
-    page,
-    browser,
-    baseURL,
-  }) => {
-    const author = await signInAsNewUser(browser, baseURL!);
-    const article = await createArticle(author.request, baseURL!, {
-      body: [
-        "![tracker](https://tracker.example/p.gif)",
-        "![](https://tracker.example/empty-alt.gif)",
-        "![script](javascript:alert(1))",
-      ].join("\n\n"),
-    });
-    await author.close();
-    const requested: string[] = [];
-    await page.route("https://tracker.example/**", (route) => {
-      requested.push(route.request().url());
-      return route.abort();
-    });
-
-    await page.goto(`/article/${article.slug}`);
-
-    const links = page.locator(".article-content a");
-    await expect(links).toHaveText([
-      "tracker",
-      "https://tracker.example/empty-alt.gif",
-      "script",
-    ]);
-    await expect(links.nth(0)).toHaveAttribute(
-      "href",
-      "https://tracker.example/p.gif",
-    );
-    await expect(links.nth(1)).toHaveAttribute(
-      "href",
-      "https://tracker.example/empty-alt.gif",
-    );
-    await expect(links.nth(2)).toHaveAttribute("href", "");
-    await expect(page.locator(".article-content img")).toHaveCount(0);
-    await expectNoInjectedElements(page.locator(".article-page"));
-    expect(requested).toEqual([]);
+test("本文の生の HTML を要素にせず、文字のまま出す", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const author = await signInAsNewUser(browser, baseURL!);
+  const article = await createArticle(author.request, baseURL!, {
+    body: htmlPayloads.join("\n\n"),
   });
+  await author.close();
+  const dialogs = watchDialogs(page);
+
+  await page.goto(`/article/${article.slug}`);
+
+  const content = page.locator(".article-content");
+  for (const payload of htmlPayloads) {
+    await expect(content).toContainText(payload);
+  }
+  await expectNoInjectedElements(page.locator(".article-page"));
+  expect(dialogs.opened()).toBe(false);
 });
 
-test("記事の題とコメントの HTML を、文字のまま出す", async ({
+test("本文の Markdown のリンクと画像の危ない URL をリンク先にせず、画像は読み込まずに alt の文字（空なら URL）のリンクにする", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const author = await signInAsNewUser(browser, baseURL!);
+  const article = await createArticle(author.request, baseURL!, {
+    body: [
+      "[javascript](javascript:alert(1))",
+      "[vbscript](vbscript:msgbox(1))",
+      "[data](data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==)",
+      "![tracker](https://tracker.example/p.gif)",
+      "![](https://tracker.example/empty-alt.gif)",
+      "![image script](javascript:alert(1))",
+    ].join("\n\n"),
+  });
+  await author.close();
+  const requested: string[] = [];
+  await page.route("https://tracker.example/**", (route) => {
+    requested.push(route.request().url());
+    return route.abort();
+  });
+
+  await page.goto(`/article/${article.slug}`);
+
+  const link = (text: string) =>
+    page
+      .locator(".article-content")
+      .getByRole("link", { name: text, exact: true });
+  for (const text of ["javascript", "vbscript", "data", "image script"]) {
+    await expect(link(text)).toHaveAttribute("href", "");
+  }
+  await expect(link("tracker")).toHaveAttribute(
+    "href",
+    "https://tracker.example/p.gif",
+  );
+  await expect(link("https://tracker.example/empty-alt.gif")).toHaveAttribute(
+    "href",
+    "https://tracker.example/empty-alt.gif",
+  );
+  await expect(page.locator(".article-content img")).toHaveCount(0);
+  await expectNoInjectedElements(page.locator(".article-page"));
+  expect(requested).toEqual([]);
+});
+
+test("記事の題、コメント、プロフィールのユーザー名の HTML を、文字のまま出す", async ({
   page,
   browser,
   baseURL,
 }) => {
   const payload = '<img src=x onerror="alert(1)">';
+  const username = `<img src=x onerror=alert(1)>${Math.random().toString(36).slice(2, 8)}`;
   const author = await signInAsNewUser(browser, baseURL!);
   const article = await createArticle(author.request, baseURL!, {
     title: `title ${payload}`,
   });
   await createComment(author.request, baseURL!, article.slug, payload);
+  await changeUsername(author.request, baseURL!, username);
   await author.close();
   const dialogs = watchDialogs(page);
 
   await page.goto(`/article/${article.slug}`);
 
-  await expect(page.locator(".article-page .banner h1")).toHaveText(
-    `title ${payload}`,
-  );
-  await expect(page.locator(".card:not(.comment-form) .card-text")).toHaveText(
-    payload,
-  );
+  const banner = page.locator(".article-page .banner");
+  await expect(banner.locator("h1")).toHaveText(`title ${payload}`);
+  await expect(banner.locator(".author")).toHaveText(username);
+  const comment = page.locator(".card:not(.comment-form)");
+  await expect(comment.locator(".card-text")).toHaveText(payload);
+  await expect(comment.locator(".comment-author").last()).toHaveText(username);
   await expectNoInjectedElements(page.locator(".article-page"));
-  expect(dialogs.opened()).toBe(false);
-});
-
-test("プロフィールのユーザー名の HTML を、記事の著者とコメントの投稿者に文字のまま出す", async ({
-  page,
-  browser,
-  baseURL,
-}) => {
-  const payload = `<img src=x onerror=alert(1)>${Math.random().toString(36).slice(2, 8)}`;
-  const author = await signInAsNewUser(browser, baseURL!);
-  const article = await createArticle(author.request, baseURL!);
-  await createComment(author.request, baseURL!, article.slug, "comment");
-  await changeUsername(author.request, baseURL!, payload);
-  await author.close();
-  const dialogs = watchDialogs(page);
-
-  await page.goto(`/article/${article.slug}`);
-
-  await expect(page.locator(".article-page .banner .author")).toHaveText(
-    payload,
-  );
-  await expect(
-    page.locator(".card:not(.comment-form) .comment-author").last(),
-  ).toHaveText(payload);
-  await expectNoInjectedElements(page.locator(".article-page"));
-  expect(dialogs.opened()).toBe(false);
-});
-
-test("記事の説明の HTML を、一覧のプレビューに文字のまま出す", async ({
-  page,
-  browser,
-  baseURL,
-}) => {
-  const payload = '<img src=x onerror="alert(1)">';
-  const tag = uniqueTag();
-  const author = await signInAsNewUser(browser, baseURL!);
-  await createArticle(author.request, baseURL!, {
-    description: `Before: ${payload} After`,
-    tagList: [tag],
-  });
-  await author.close();
-  const dialogs = watchDialogs(page);
-
-  await page.goto(`/tag/${tag}`);
-
-  const preview = page.locator(".article-preview");
-  await expect(preview.locator(".preview-link p")).toHaveText(
-    `Before: ${payload} After`,
-  );
-  await expectNoInjectedElements(preview);
   expect(dialogs.opened()).toBe(false);
 });

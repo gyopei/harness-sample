@@ -11,6 +11,7 @@ import {
   useAddComment,
   useDeleteComment,
 } from "../features/comments.ts";
+import { canDeleteComment } from "./article-comments.ts";
 
 const avatar = "/default-avatar.svg";
 
@@ -83,7 +84,7 @@ function Comments({ slug }: { slug: string }) {
           key={comment.id}
           slug={slug}
           comment={comment}
-          deletable={user !== null && user.username === comment.author.username}
+          deletable={canDeleteComment(user, comment)}
         />
       ))}
     </>
