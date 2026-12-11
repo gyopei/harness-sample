@@ -68,7 +68,7 @@ IdP から `/` へのリダイレクトは別のサイトから始まった遷�
 
 ## 起動時の認証状態の決定
 
-SPA は Cookie を読めないので、ログインしているかどうかを API に問い合わせて決める。起動すると `loading` になり、`GET /api/user` を呼んで、その結果で分岐する。E2E（`user-fetch-errors.spec.ts`）で確かめる。
+SPA は Cookie を読めないので、ログインしているかどうかを API に問い合わせて決める。起動すると `loading` になり、`GET /api/user` を呼んで、その結果で分岐する。
 
 ```mermaid
 stateDiagram-v2
