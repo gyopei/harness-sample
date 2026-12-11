@@ -18,7 +18,7 @@ function profilePath(username: string): string {
   return `/profile/${encodeURIComponent(username)}`;
 }
 
-/** SC-07。記事の編集と削除、フォローとお気に入りのボタンはまだ置かない。 */
+/** SC-07 の記事の詳細。 */
 export function ArticlePage({ slug }: { slug: string }) {
   const { data } = useSuspenseQuery(articleQuery(slug));
   const { article } = data;
@@ -90,7 +90,6 @@ function Comments({ slug }: { slug: string }) {
   );
 }
 
-/** 投稿が終わったら入力を空に戻す。送る前の検証はしない（docs/concepts/errors.md）。 */
 function CommentForm({ slug }: { slug: string }) {
   const [body, setBody] = useState("");
   const addComment = useAddComment(slug);

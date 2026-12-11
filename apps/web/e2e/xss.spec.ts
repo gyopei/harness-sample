@@ -95,14 +95,18 @@ test.describe("記事の本文", () => {
     });
   }
 
-  test("Markdown の画像を描画せず、画像の URL に通信しない", async ({
+  test("Markdown の画像は読み込まず、alt の文字（空なら URL）のリンクにする", async ({
     page,
     browser,
     baseURL,
   }) => {
     const author = await signInAsNewUser(browser, baseURL!);
     const article = await createArticle(author.request, baseURL!, {
-      body: "Before ![tracker](https://tracker.example/p.gif) After",
+      body: [
+        "![tracker](https://tracker.example/p.gif)",
+        "![](https://tracker.example/empty-alt.gif)",
+        "![script](javascript:alert(1))",
+      ].join("\n\n"),
     });
     await author.close();
     const requested: string[] = [];
@@ -113,10 +117,23 @@ test.describe("記事の本文", () => {
 
     await page.goto(`/article/${article.slug}`);
 
-    const content = page.locator(".article-content");
-    await expect(content).toContainText("Before");
-    await expect(content).toContainText("After");
-    await expect(content.locator("img")).toHaveCount(0);
+    const links = page.locator(".article-content a");
+    await expect(links).toHaveText([
+      "tracker",
+      "https://tracker.example/empty-alt.gif",
+      "script",
+    ]);
+    await expect(links.nth(0)).toHaveAttribute(
+      "href",
+      "https://tracker.example/p.gif",
+    );
+    await expect(links.nth(1)).toHaveAttribute(
+      "href",
+      "https://tracker.example/empty-alt.gif",
+    );
+    await expect(links.nth(2)).toHaveAttribute("href", "");
+    await expect(page.locator(".article-content img")).toHaveCount(0);
+    await expectNoInjectedElements(page.locator(".article-page"));
     expect(requested).toEqual([]);
   });
 });

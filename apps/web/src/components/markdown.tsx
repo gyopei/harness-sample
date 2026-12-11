@@ -1,17 +1,15 @@
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { type Components } from "react-markdown";
 
-/** 利用者が書いた URL を、閲覧者のブラウザに読み込ませないため、画像は描画しない（docs/adr/0012-no-external-resources.md）。 */
-const disallowedElements = ["img"];
+const components: Components = {
+  // 画像は読み込ませず、alt の文字のリンクにする（docs/adr/0012-no-external-resources.md）。
+  // react-markdown 10 は、src にもリンクと同じ既定の urlTransform をかける
+  img: ({ src, alt }) => {
+    const url = typeof src === "string" ? src : "";
+    return <a href={url}>{alt || url}</a>;
+  },
+};
 
-/**
- * 記事の本文の Markdown を、HTML の文字列を経由せずに React の要素として描画する（docs/concepts/xss.md）。
- * 本文の生の HTML は描画しない。生の HTML を描画させる rehype-raw は入れず、リンクの URL を無害にする既定の urlTransform は差し替えない。
- * どちらも、入れると XSS の入り口になる。GFM の拡張は入れない。
- */
+/** 記事の本文の Markdown を、React の要素として描画する。生の HTML は要素にせず、文字のまま出す。 */
 export function Markdown({ children }: { children: string }) {
-  return (
-    <ReactMarkdown disallowedElements={disallowedElements}>
-      {children}
-    </ReactMarkdown>
-  );
+  return <ReactMarkdown components={components}>{children}</ReactMarkdown>;
 }
