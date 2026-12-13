@@ -2,7 +2,7 @@
 id: T-0022
 title: 記事の作成、編集、削除の画面を作る
 type: feature
-status: todo
+status: doing
 refs: [F-11, F-12, F-13, SC-05, SC-06]
 ---
 
