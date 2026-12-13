@@ -11,6 +11,20 @@ import {
   waitForAuthState,
 } from "./helpers/debug.ts";
 
+test("Sign in を押して IdP の画面に移った後、ブラウザバックするとホームに戻る", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await waitForAuthState(page, "unauthenticated");
+
+  await page.click('nav.navbar a[href="/login"]');
+  await expect(page).toHaveURL(idpSignInUrl);
+
+  await page.goBack();
+
+  await expect(page).toHaveURL("/");
+});
+
 test.describe("ログイン", () => {
   test("ヘッダーの Sign in から模擬の IdP でログインすると、ホームに戻り、ヘッダーに自分のプロフィールが出る", async ({
     page,
