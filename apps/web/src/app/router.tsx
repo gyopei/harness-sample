@@ -12,6 +12,7 @@ import { articleQuery } from "../features/articles.ts";
 import { commentsQuery } from "../features/comments.ts";
 import { tagsQuery } from "../features/tags.ts";
 import { ArticlePage } from "../pages/article.tsx";
+import { CreateEditorPage, EditEditorPage } from "../pages/editor.tsx";
 import { ErrorPage } from "../pages/error-page.tsx";
 import { validateFeedSearch, validateTagSearch } from "../pages/home-search.ts";
 import { HomePage, homeListQuery, type HomeView } from "../pages/home.tsx";
@@ -132,10 +133,30 @@ const settingsRoute = createRoute({
   component: () => <RequireAuth>{null}</RequireAuth>,
 });
 
-const editorRoute = createRoute({
+const editorCreateRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/editor",
-  component: () => <RequireAuth>{null}</RequireAuth>,
+  component: () => (
+    <RequireAuth>
+      <CreateEditorPage />
+    </RequireAuth>
+  ),
+});
+
+const editorEditRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/editor/$slug",
+  loader: async ({ context, params }) => {
+    await context.queryClient.ensureQueryData(articleQuery(params.slug));
+  },
+  component: function EditorEdit() {
+    const { slug } = editorEditRoute.useParams();
+    return (
+      <RequireAuth>
+        <EditEditorPage slug={slug} />
+      </RequireAuth>
+    );
+  },
 });
 
 export function createRouter(queryClient: QueryClient) {
@@ -147,7 +168,8 @@ export function createRouter(queryClient: QueryClient) {
       errorRoute,
       loginRoute,
       settingsRoute,
-      editorRoute,
+      editorCreateRoute,
+      editorEditRoute,
     ]),
     context: { queryClient },
     defaultPreload: "intent",
