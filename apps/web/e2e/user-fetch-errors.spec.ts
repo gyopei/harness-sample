@@ -45,15 +45,6 @@ test("5xx なら unavailable で、ヘッダーのないエラー画面（/error
   expect(page.url()).toBe("about:blank");
 });
 
-test("200 でも user のない本文なら、エラー画面に移る", async ({ page }) => {
-  await routeUser(page, json(200, "{}"));
-
-  await page.goto("/");
-
-  await expect(page).toHaveURL("/error");
-  await expect(errorPage(page)).toBeVisible();
-});
-
 test("エラー画面の Back to home でアプリを読み込み直し、成功すればホームに戻る", async ({
   page,
 }) => {

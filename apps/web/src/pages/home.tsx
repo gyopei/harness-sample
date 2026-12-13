@@ -5,15 +5,12 @@ import { useAuth } from "../auth/auth.tsx";
 import { ArticlePreview } from "../components/article-preview.tsx";
 import { Pagination } from "../components/pagination.tsx";
 import { articlesQuery, feedQuery } from "../features/articles.ts";
-import { tagsQuery } from "../features/tags.ts";
+import { popularTags, tagsQuery } from "../features/tags.ts";
 import { listRange, pageCount } from "./home-search.ts";
 
 /** ホームで見ている一覧。Your Feed、Global Feed、タグのどれか。 */
 export type HomeView =
   { kind: "feed" } | { kind: "global" } | { kind: "tag"; tag: string };
-
-/** Popular Tags に出す件数。 */
-const popularTagsLimit = 20;
 
 /** view の一覧の page ページ目を読む定義。ルートの loader と画面で同じものを使う。 */
 export function homeListQuery(view: HomeView, page: number | undefined) {
@@ -158,7 +155,7 @@ function PopularTags() {
   const { data } = useSuspenseQuery(tagsQuery);
   return (
     <div className="tag-list">
-      {data.tags.slice(0, popularTagsLimit).map((tag) => (
+      {popularTags(data.tags).map((tag) => (
         <Link
           key={tag}
           className="tag-pill tag-default"
