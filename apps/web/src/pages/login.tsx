@@ -5,7 +5,7 @@ const startLoginPath = "/api/auth/login";
 /** SC-02。入力欄は持たず、ログインと新規登録は IdP の画面で行う。 */
 export function LoginPage({ error }: { error: "login_failed" | undefined }) {
   useEffect(() => {
-    if (error === undefined) window.location.assign(startLoginPath);
+    if (error === undefined) window.location.replace(startLoginPath);
   }, [error]);
 
   if (error === undefined) return null;
