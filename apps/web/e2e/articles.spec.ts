@@ -6,7 +6,7 @@ import { waitForAuthState } from "./helpers/debug.ts";
 test.describe("ログイン済み", () => {
   test.use({ storageState: loggedInState });
 
-  test("記事を作成すると記事の詳細に移る", async ({ page, baseURL }) => {
+  test("記事を作成すると記事の詳細に移る", async ({ page }) => {
     await page.goto("/editor");
     await waitForAuthState(page, "authenticated");
 
@@ -23,17 +23,14 @@ test.describe("ログイン済み", () => {
 
   test("記事を編集して保存すると記事の詳細に移り内容が変わる", async ({
     page,
-    browser,
     baseURL,
   }) => {
-    const author = await signInAsNewUser(browser, baseURL!);
-    const article = await createArticle(author.request, baseURL!, {
+    const article = await createArticle(page.request, baseURL!, {
       title: "Original Title",
       description: "original desc",
       body: "original body",
       tagList: ["keep-tag", "remove-tag"],
     });
-    await author.close();
 
     await page.goto(`/editor/${article.slug}`);
     await waitForAuthState(page, "authenticated");
@@ -53,14 +50,11 @@ test.describe("ログイン済み", () => {
 
   test("エディターでタグを削除して保存すると記事からタグが消える", async ({
     page,
-    browser,
     baseURL,
   }) => {
-    const author = await signInAsNewUser(browser, baseURL!);
-    const article = await createArticle(author.request, baseURL!, {
+    const article = await createArticle(page.request, baseURL!, {
       tagList: ["keep-tag", "remove-tag"],
     });
-    await author.close();
 
     await page.goto(`/editor/${article.slug}`);
     await waitForAuthState(page, "authenticated");
@@ -79,14 +73,8 @@ test.describe("ログイン済み", () => {
     );
   });
 
-  test("著者として記事を削除するとホームに移る", async ({
-    page,
-    browser,
-    baseURL,
-  }) => {
-    const author = await signInAsNewUser(browser, baseURL!);
-    const article = await createArticle(author.request, baseURL!);
-    await author.close();
+  test("著者として記事を削除するとホームに移る", async ({ page, baseURL }) => {
+    const article = await createArticle(page.request, baseURL!);
 
     await page.goto(`/article/${article.slug}`);
     await waitForAuthState(page, "authenticated");

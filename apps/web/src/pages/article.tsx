@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useAuth } from "../auth/auth.tsx";
 import { formatDate } from "../components/date.ts";
 import { Markdown } from "../components/markdown.tsx";
-import { articleQuery } from "../features/articles.ts";
+import { articleQuery, useDeleteArticle } from "../features/articles.ts";
 import {
   commentsQuery,
   type Comment,
@@ -22,8 +22,10 @@ function profilePath(username: string): string {
 /** SC-07 の記事の詳細。 */
 export function ArticlePage({ slug }: { slug: string }) {
   const { data } = useSuspenseQuery(articleQuery(slug));
+  const { user } = useAuth();
   const { article } = data;
   const profile = profilePath(article.author.username);
+  const isAuthor = user?.username === article.author.username;
 
   return (
     <div className="article-page">
@@ -40,6 +42,7 @@ export function ArticlePage({ slug }: { slug: string }) {
               </a>
               <span className="date">{formatDate(article.createdAt)}</span>
             </div>
+            {isAuthor && <ArticleActions slug={article.slug} />}
           </div>
         </div>
       </div>
@@ -64,6 +67,30 @@ export function ArticlePage({ slug }: { slug: string }) {
         </div>
       </div>
     </div>
+  );
+}
+
+function ArticleActions({ slug }: { slug: string }) {
+  const deleteArticle = useDeleteArticle(slug);
+  return (
+    <span>
+      <Link
+        to="/editor/$slug"
+        params={{ slug }}
+        className="btn btn-sm btn-outline-secondary"
+      >
+        <i className="ion-edit" /> Edit Article
+      </Link>{" "}
+      <button
+        className="btn btn-sm btn-outline-danger"
+        disabled={deleteArticle.isPending}
+        onClick={() => {
+          if (!deleteArticle.isPending) deleteArticle.mutate();
+        }}
+      >
+        <i className="ion-trash-a" /> Delete Article
+      </button>
+    </span>
   );
 }
 
