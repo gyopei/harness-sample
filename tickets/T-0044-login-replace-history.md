@@ -2,7 +2,7 @@
 id: T-0044
 title: ログイン画面から IdP へ戻るとホームに戻れない
 type: debt
-status: doing
+status: review
 refs: []
 ---
 
