@@ -83,6 +83,39 @@ test.describe("ログイン済み", () => {
 
     await expect(page).toHaveURL("/");
   });
+
+  test("ログイン済みの非著者には編集・削除のボタンが出ない", async ({
+    page,
+    browser,
+    baseURL,
+  }) => {
+    const author = await signInAsNewUser(browser, baseURL!);
+    const article = await createArticle(author.request, baseURL!);
+    await author.close();
+
+    await page.goto(`/article/${article.slug}`);
+    await waitForAuthState(page, "authenticated");
+
+    await expect(page.locator('a:has-text("Edit Article")')).toHaveCount(0);
+    await expect(page.locator('button:has-text("Delete Article")')).toHaveCount(
+      0,
+    );
+  });
+
+  test("非著者が /editor/:slug を開くと記事の詳細へ移る", async ({
+    page,
+    browser,
+    baseURL,
+  }) => {
+    const author = await signInAsNewUser(browser, baseURL!);
+    const article = await createArticle(author.request, baseURL!);
+    await author.close();
+
+    await page.goto(`/editor/${article.slug}`);
+    await waitForAuthState(page, "authenticated");
+
+    await expect(page).toHaveURL(`/article/${article.slug}`);
+  });
 });
 
 test("著者以外には編集・削除のボタンが出ない", async ({

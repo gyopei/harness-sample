@@ -1,5 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { Navigate } from "@tanstack/react-router";
 import { type FormEvent, type KeyboardEvent, useState } from "react";
+import { useAuth } from "../auth/auth.tsx";
 import {
   ApiError,
   articleQuery,
@@ -20,10 +22,16 @@ export function CreateEditorPage() {
   );
 }
 
-/** SC-06: 記事の編集。slug の記事を読み込んでフォームに表示する。 */
+/** SC-06: 記事の編集。著者以外が開いたら記事の詳細へ戻す。 */
 export function EditEditorPage({ slug }: { slug: string }) {
   const { data } = useSuspenseQuery(articleQuery(slug));
+  const { user } = useAuth();
   const mutation = useUpdateArticle(slug);
+
+  if (user === null || user.username !== data.article.author.username) {
+    return <Navigate to="/article/$slug" params={{ slug }} replace />;
+  }
+
   return (
     <EditorForm
       article={data.article}
