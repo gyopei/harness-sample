@@ -2,7 +2,7 @@
 id: T-0046
 title: web で、認証状態が決まってから画面を描画する
 type: debt
-status: doing
+status: review
 refs: []
 ---
 
@@ -45,3 +45,12 @@ TanStack Router（[How to Set Up Authentication Providers](https://tanstack.com/
 
 T-0023 の作業中に、作業者と議論して起こした。
 表示の遅れが小さいという見込みは測っていない。stg で `/api/user` と記事の読み込みの時間を比べると確かめられる。
+
+### AI レビュー
+
+- 判断したこと: 認証状態が決まるまでの描画は、ルートの部品で止める。ルーターは描画するので、loader は走り、`GET /api/user` を待つ間も画面のデータの読み込みは進む。AuthProvider でルーターごと止める形と、描画の前に `router.load()` を呼ぶ形は採らなかった（[ADR-0035](../docs/adr/0035-web-wait-for-auth-before-render.md)）
+- 判断したこと: 記事の詳細とプロフィールのボタンを loading の間に出さないことを確かめていた E2E（T-0023 で足したもの）を消した。loading の間はルートの部品が何も描画しないので、画面ごとに確かめる意味がなくなった
+- 判断したこと: loading の間に何も出さないことは、ルートの部品の1つの分岐なので、E2E は記事の詳細の1画面で確かめる（`apps/web/e2e/user-fetch-errors.spec.ts`）。画面のデータの応答の本文を受け取り、2フレーム待ってから `/api/user` の応答を返し、それまでに `#root` へ描画されたかを確かめる
+- 手を付けなかった観点: 描画が2フレームより遅い環境では、ヘッダーだけ隠して画面を出す誤った実装が E2E を通りうる。ルートの部品の待ちを特定の画面だけに効かせる誤った実装も、記事の詳細しか開かない E2E を通る
+- 手を付けなかった観点: RequireAuth は、ログインしていなければ `/login` へ移る形になった。ルートの部品が loading の間に描画しない前提で正しい。その前提を外すと、ログイン済みの人が `/settings` を開いたときに `/login` へ送られるが、`/settings` を loading の間に開く E2E はない
+- 見ていない範囲: レビュー役は React の書き方のスキルの個々の規則と、`docs/concepts/xss.md`、`errors.md`、`docs/risks.md` を読んでいない。差分は認可、入力、出力の経路を変えていない
