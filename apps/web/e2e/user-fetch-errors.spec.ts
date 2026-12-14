@@ -61,16 +61,21 @@ test("エラー画面の Back to home でアプリを読み込み直し、成功
   await expect(errorPage(page)).toHaveCount(0);
 });
 
-test("応答を待つ間は loading で、Sign in もエラー画面も出さない", async ({
+test("応答を待つ間は loading で、画面の読み込みが終わっても、ヘッダーも画面もエラー画面も出さない", async ({
   page,
 }) => {
   await routeUser(page, neverRespond);
+  const articles = page.waitForResponse((response) =>
+    new URL(response.url()).pathname.startsWith("/api/articles"),
+  );
 
   await page.goto("/");
+  await articles;
 
   await page.waitForFunction(() => window.__conduit_debug__ !== undefined);
   expect(await getAuthState(page)).toBe("loading");
-  await expect(page.locator('nav.navbar a[href="/login"]')).toHaveCount(0);
+  await expect(page.locator("nav.navbar")).toHaveCount(0);
+  await expect(page.locator(".home-page")).toHaveCount(0);
   await expect(errorPage(page)).toHaveCount(0);
 });
 
