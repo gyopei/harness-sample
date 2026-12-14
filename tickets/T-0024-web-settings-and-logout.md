@@ -2,7 +2,7 @@
 id: T-0024
 title: 設定画面とログアウトを作る
 type: feature
-status: todo
+status: doing
 refs: [F-03, F-04, SC-04, D-04, D-06]
 ---
 
