@@ -3,7 +3,7 @@ import {
   listRange,
   pageCount,
   validateFeedSearch,
-  validateTagSearch,
+  validatePageSearch,
 } from "../../src/pages/home-search.ts";
 
 const invalidPages: [string, unknown][] = [
@@ -53,17 +53,17 @@ describe("validateFeedSearch", () => {
   });
 });
 
-describe("validateTagSearch", () => {
+describe("validatePageSearch", () => {
   it("2以上の整数の page を残す", () => {
-    expect(validateTagSearch({ page: 2 })).toEqual({ page: 2 });
+    expect(validatePageSearch({ page: 2 })).toEqual({ page: 2 });
   });
 
   it.each(invalidPages)("page が %s なら落とす", (_, page) => {
-    expect(validateTagSearch({ page })).toEqual({});
+    expect(validatePageSearch({ page })).toEqual({});
   });
 
   it("feed を落とす。タグの一覧はフィードと組み合わせない", () => {
-    expect(validateTagSearch({ feed: "following", page: 2 })).toEqual({
+    expect(validatePageSearch({ feed: "following", page: 2 })).toEqual({
       page: 2,
     });
   });

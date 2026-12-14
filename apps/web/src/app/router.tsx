@@ -10,13 +10,22 @@ import {
 import { RequireAuth, useAuth } from "../auth/auth.tsx";
 import { articleQuery } from "../features/articles.ts";
 import { commentsQuery } from "../features/comments.ts";
+import { profileQuery } from "../features/profiles.ts";
 import { tagsQuery } from "../features/tags.ts";
 import { ArticlePage } from "../pages/article.tsx";
 import { CreateEditorPage, EditEditorPage } from "../pages/editor.tsx";
 import { ErrorPage } from "../pages/error-page.tsx";
-import { validateFeedSearch, validateTagSearch } from "../pages/home-search.ts";
+import {
+  validateFeedSearch,
+  validatePageSearch,
+} from "../pages/home-search.ts";
 import { HomePage, homeListQuery, type HomeView } from "../pages/home.tsx";
 import { LoginPage } from "../pages/login.tsx";
+import {
+  ProfilePage,
+  profileListQuery,
+  type ProfileTab,
+} from "../pages/profile.tsx";
 import { Header } from "./header.tsx";
 
 interface RouterContext {
@@ -90,7 +99,7 @@ const homeRoute = createRoute({
 const tagRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/tag/$tag",
-  validateSearch: validateTagSearch,
+  validateSearch: validatePageSearch,
   loaderDeps: ({ search }) => search,
   loader: ({ context, params, deps }) =>
     loadHome(context.queryClient, { kind: "tag", tag: params.tag }, deps.page),
@@ -113,6 +122,47 @@ const articleRoute = createRoute({
   component: function Article() {
     const { slug } = articleRoute.useParams();
     return <ArticlePage slug={slug} />;
+  },
+});
+
+/** プロフィールとその一覧の page ページ目を並べて読み始める。 */
+async function loadProfile(
+  queryClient: QueryClient,
+  username: string,
+  tab: ProfileTab,
+  page: number | undefined,
+): Promise<void> {
+  await Promise.all([
+    queryClient.ensureQueryData(profileQuery(username)),
+    queryClient.ensureQueryData(profileListQuery(username, tab, page)),
+  ]);
+}
+
+const profileRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/profile/$username",
+  validateSearch: validatePageSearch,
+  loaderDeps: ({ search }) => search,
+  loader: ({ context, params, deps }) =>
+    loadProfile(context.queryClient, params.username, "articles", deps.page),
+  component: function Profile() {
+    const { username } = profileRoute.useParams();
+    const { page } = profileRoute.useSearch();
+    return <ProfilePage username={username} tab="articles" page={page} />;
+  },
+});
+
+const profileFavoritesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/profile/$username/favorites",
+  validateSearch: validatePageSearch,
+  loaderDeps: ({ search }) => search,
+  loader: ({ context, params, deps }) =>
+    loadProfile(context.queryClient, params.username, "favorites", deps.page),
+  component: function ProfileFavorites() {
+    const { username } = profileFavoritesRoute.useParams();
+    const { page } = profileFavoritesRoute.useSearch();
+    return <ProfilePage username={username} tab="favorites" page={page} />;
   },
 });
 
@@ -165,6 +215,8 @@ export function createRouter(queryClient: QueryClient) {
       homeRoute,
       tagRoute,
       articleRoute,
+      profileRoute,
+      profileFavoritesRoute,
       errorRoute,
       loginRoute,
       settingsRoute,

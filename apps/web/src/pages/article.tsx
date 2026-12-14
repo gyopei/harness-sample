@@ -12,19 +12,16 @@ import {
   useDeleteComment,
 } from "../features/comments.ts";
 import { canDeleteComment } from "./article-comments.ts";
+import { FavoriteButton, FollowButton } from "./social-buttons.tsx";
 
 const avatar = "/default-avatar.svg";
-
-function profilePath(username: string): string {
-  return `/profile/${encodeURIComponent(username)}`;
-}
 
 /** SC-07 の記事の詳細。 */
 export function ArticlePage({ slug }: { slug: string }) {
   const { data } = useSuspenseQuery(articleQuery(slug));
   const { user } = useAuth();
   const { article } = data;
-  const profile = profilePath(article.author.username);
+  const author = { username: article.author.username };
   const isAuthor = user?.username === article.author.username;
 
   return (
@@ -33,16 +30,23 @@ export function ArticlePage({ slug }: { slug: string }) {
         <div className="container">
           <h1>{article.title}</h1>
           <div className="article-meta">
-            <a href={profile}>
+            <Link to="/profile/$username" params={author}>
               <img src={avatar} alt="" />
-            </a>
+            </Link>
             <div className="info">
-              <a href={profile} className="author">
+              <Link to="/profile/$username" params={author} className="author">
                 {article.author.username}
-              </a>
+              </Link>
               <span className="date">{formatDate(article.createdAt)}</span>
             </div>
-            {isAuthor && <ArticleActions slug={article.slug} />}
+            {isAuthor ? (
+              <ArticleActions slug={article.slug} />
+            ) : (
+              <span>
+                <FollowButton profile={article.author} />{" "}
+                <FavoriteButton article={article} variant="banner" />
+              </span>
+            )}
           </div>
         </div>
       </div>
@@ -162,7 +166,7 @@ function CommentCard({
   deletable: boolean;
 }) {
   const deleteComment = useDeleteComment(slug);
-  const profile = profilePath(comment.author.username);
+  const author = { username: comment.author.username };
 
   return (
     <div className="card">
@@ -170,13 +174,21 @@ function CommentCard({
         <p className="card-text">{comment.body}</p>
       </div>
       <div className="card-footer">
-        <a href={profile} className="comment-author">
+        <Link
+          to="/profile/$username"
+          params={author}
+          className="comment-author"
+        >
           <img src={avatar} className="comment-author-img" alt="" />
-        </a>
+        </Link>
         &nbsp;
-        <a href={profile} className="comment-author">
+        <Link
+          to="/profile/$username"
+          params={author}
+          className="comment-author"
+        >
           {comment.author.username}
-        </a>
+        </Link>
         <span className="date-posted">{formatDate(comment.createdAt)}</span>
         {deletable ? (
           <span className="mod-options">
