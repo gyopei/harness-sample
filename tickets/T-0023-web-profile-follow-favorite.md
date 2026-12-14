@@ -2,7 +2,7 @@
 id: T-0023
 title: プロフィール、フォロー、お気に入りを作る
 type: feature
-status: todo
+status: doing
 refs: [F-10, F-14, F-15, SC-08]
 ---
 
