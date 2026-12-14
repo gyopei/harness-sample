@@ -125,10 +125,12 @@ function ProfileArticleList({
           <div className="empty-feed-message">No articles are here... yet.</div>
         }
       />
-      <Pagination
-        pageCount={pageCount(data.articlesCount)}
-        current={page ?? 1}
-      />
+      {data.articles.length === 0 ? null : (
+        <Pagination
+          pageCount={pageCount(data.articlesCount)}
+          current={page ?? 1}
+        />
+      )}
     </>
   );
 }
