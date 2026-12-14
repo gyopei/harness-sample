@@ -118,19 +118,17 @@ function ProfileArticleList({
 }) {
   const { data } = useSuspenseQuery(profileListQuery(username, tab, page));
   return (
-    <>
-      <ArticleList
-        articles={data.articles}
-        empty={
-          <div className="empty-feed-message">No articles are here... yet.</div>
-        }
-      />
-      {data.articles.length === 0 ? null : (
+    <ArticleList
+      articles={data.articles}
+      empty={
+        <div className="empty-feed-message">No articles are here... yet.</div>
+      }
+      footer={
         <Pagination
           pageCount={pageCount(data.articlesCount)}
           current={page ?? 1}
         />
-      )}
-    </>
+      }
+    />
   );
 }

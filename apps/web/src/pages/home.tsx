@@ -124,32 +124,28 @@ function HomeArticleList({
 }) {
   const { data } = useSuspenseQuery(homeListQuery(view, page));
   return (
-    <>
-      <ArticleList
-        articles={data.articles}
-        empty={
-          view.kind === "feed" ? (
-            <div className="empty-feed-message">
-              Your feed is empty. Follow some authors, or browse the{" "}
-              <Link to="/" search={{}}>
-                Global Feed
-              </Link>
-              .
-            </div>
-          ) : (
-            <div className="empty-feed-message">
-              No articles are here... yet.
-            </div>
-          )
-        }
-      />
-      {data.articles.length === 0 ? null : (
+    <ArticleList
+      articles={data.articles}
+      empty={
+        view.kind === "feed" ? (
+          <div className="empty-feed-message">
+            Your feed is empty. Follow some authors, or browse the{" "}
+            <Link to="/" search={{}}>
+              Global Feed
+            </Link>
+            .
+          </div>
+        ) : (
+          <div className="empty-feed-message">No articles are here... yet.</div>
+        )
+      }
+      footer={
         <Pagination
           pageCount={pageCount(data.articlesCount)}
           current={page ?? 1}
         />
-      )}
-    </>
+      }
+    />
   );
 }
 
