@@ -3,13 +3,22 @@ import { useAuth } from "../auth/auth.tsx";
 import { useToggleFavorite } from "../features/articles.ts";
 import { useToggleFollow, type Profile } from "../features/profiles.ts";
 
-/** ログインしていれば action を呼び、していなければログインへ移る関数を返す。 */
-function useLoggedInAction(action: () => void): () => void {
+/**
+ * 押したときに、ログインしていれば action を呼び、していなければログインへ移る。
+ * 認証状態が決まるまでは押せない。ログイン済みの人をログインへ送らないため。
+ */
+function useLoggedInAction(action: () => void): {
+  onClick: () => void;
+  waiting: boolean;
+} {
   const { state } = useAuth();
   const navigate = useNavigate();
-  return () => {
-    if (state === "authenticated") action();
-    else void navigate({ to: "/login" });
+  return {
+    onClick: () => {
+      if (state === "authenticated") action();
+      else void navigate({ to: "/login" });
+    },
+    waiting: state === "loading",
   };
 }
 
@@ -25,7 +34,7 @@ export function FavoriteButton({
   variant: "preview" | "banner";
 }) {
   const toggle = useToggleFavorite();
-  const onClick = useLoggedInAction(() => {
+  const { onClick, waiting } = useLoggedInAction(() => {
     if (!toggle.isPending) toggle.mutate(article);
   });
   const color = article.favorited ? "btn-primary" : "btn-outline-primary";
@@ -34,7 +43,7 @@ export function FavoriteButton({
     <button
       type="button"
       className={`btn btn-sm pull-xs-right ${color}`}
-      disabled={toggle.isPending}
+      disabled={waiting || toggle.isPending}
       onClick={onClick}
     >
       <i className="ion-heart"></i> {article.favoritesCount}
@@ -43,7 +52,7 @@ export function FavoriteButton({
     <button
       type="button"
       className={`btn btn-sm ${color}`}
-      disabled={toggle.isPending}
+      disabled={waiting || toggle.isPending}
       onClick={onClick}
     >
       <i className="ion-heart"></i>{" "}
@@ -56,7 +65,7 @@ export function FavoriteButton({
 /** profile の人のフォローを切り替えるボタン。「Follow / Unfollow {username}」。 */
 export function FollowButton({ profile }: { profile: Profile }) {
   const toggle = useToggleFollow();
-  const onClick = useLoggedInAction(() => {
+  const { onClick, waiting } = useLoggedInAction(() => {
     if (!toggle.isPending) toggle.mutate(profile);
   });
 
@@ -64,7 +73,7 @@ export function FollowButton({ profile }: { profile: Profile }) {
     <button
       type="button"
       className={`btn btn-sm action-btn ${profile.following ? "btn-secondary" : "btn-outline-secondary"}`}
-      disabled={toggle.isPending}
+      disabled={waiting || toggle.isPending}
       onClick={onClick}
     >
       <i className="ion-plus-round"></i>{" "}

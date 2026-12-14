@@ -12,12 +12,16 @@ import { article, listItem } from "./fixtures.ts";
 it("お気に入りの API が返した記事で、記事の詳細と、その記事を含む一覧のすべてを書き換え、ほかの記事は変えない", () => {
   const queryClient = new QueryClient();
   const target = article("target", "alice");
-  const other = listItem(article("other", "bob"));
+  const otherDetail = article("other", "bob");
+  const other = listItem(otherDetail);
   const global = articlesQuery({ limit: 10, offset: 0 });
   const byAuthor = articlesQuery({ author: "alice", limit: 10, offset: 0 });
   const feed = feedQuery({ limit: 10, offset: 0 });
   queryClient.setQueryData(articleQuery("target").queryKey, {
     article: target,
+  });
+  queryClient.setQueryData(articleQuery("other").queryKey, {
+    article: otherDetail,
   });
   queryClient.setQueryData(global.queryKey, {
     articles: [other, listItem(target)],
@@ -37,6 +41,9 @@ it("お気に入りの API が返した記事で、記事の詳細と、その�
 
   expect(queryClient.getQueryData(articleQuery("target").queryKey)).toEqual({
     article: favorited,
+  });
+  expect(queryClient.getQueryData(articleQuery("other").queryKey)).toEqual({
+    article: otherDetail,
   });
   expect(queryClient.getQueryData(global.queryKey)).toEqual({
     articles: [other, listItem(favorited)],

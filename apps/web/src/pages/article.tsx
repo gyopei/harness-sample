@@ -19,7 +19,7 @@ const avatar = "/default-avatar.svg";
 /** SC-07 の記事の詳細。 */
 export function ArticlePage({ slug }: { slug: string }) {
   const { data } = useSuspenseQuery(articleQuery(slug));
-  const { user } = useAuth();
+  const { state, user } = useAuth();
   const { article } = data;
   const author = { username: article.author.username };
   const isAuthor = user?.username === article.author.username;
@@ -39,7 +39,7 @@ export function ArticlePage({ slug }: { slug: string }) {
               </Link>
               <span className="date">{formatDate(article.createdAt)}</span>
             </div>
-            {isAuthor ? (
+            {state === "loading" ? null : isAuthor ? (
               <ArticleActions slug={article.slug} />
             ) : (
               <span>
