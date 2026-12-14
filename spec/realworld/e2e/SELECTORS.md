@@ -14,11 +14,10 @@ Inputs are located via the standard HTML `name` attribute.
 | -------------------------------------------- | ------------------------- |
 | `input[name="username"]`                     | Register, Settings        |
 | `input[name="email"]`                        | Login, Register, Settings |
-| `input[name="password"]`                     | Login, Register, Settings |
+| `input[name="password"]`                     | Login, Register           |
 | `input[name="title"]`                        | Editor                    |
 | `input[name="description"]`                  | Editor                    |
 | `textarea[name="body"]`                      | Editor                    |
-| `input[name="image"]`                        | Settings                  |
 | `textarea[name="bio"]`                       | Settings                  |
 | `input[placeholder="Enter tags"]`            | Editor                    |
 | `textarea[placeholder="Write a comment..."]` | Article detail            |
@@ -182,7 +181,7 @@ Implementations **must** expose this on `window.__conduit_debug__`:
 interface ConduitDebug {
   getToken(): string | null;
   getAuthState(): 'authenticated' | 'unauthenticated' | 'unavailable' | 'loading';
-  getCurrentUser(): { username: string; email: string; bio: string | null; image: string | null; token: string } | null;
+  getCurrentUser(): { username: string; email: string; bio: string | null; token: string } | null;
 }
 ```
 
@@ -192,9 +191,9 @@ See `helpers/debug.ts` for the full contract and implementation guide.
 
 ## Default Avatar
 
-When a user's `image` is `null` or empty, the `src` attribute of avatar
-images (`.user-img`, `.user-pic`, `.comment-author-img`, `.article-meta img`)
-must contain `default-avatar.svg`.
+Users have no profile image. The `src` attribute of avatar images
+(`.user-img`, `.user-pic`, `.comment-author-img`, `.article-meta img`) is
+always `/default-avatar.svg`.
 
 ---
 

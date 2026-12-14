@@ -3,6 +3,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useMemo,
   useState,
   type ReactNode,
 } from "react";
@@ -25,7 +26,12 @@ declare global {
   }
 }
 
-const AuthContext = createContext<Auth | null>(null);
+/** 認証状態と、ログイン中のユーザーを更新した結果で置き換える関数。 */
+export interface AuthValue extends Auth {
+  setUser(user: CurrentUser): void;
+}
+
+const AuthContext = createContext<AuthValue | null>(null);
 
 /**
  * 起動時に GET /api/user を呼び、その結果で認証状態を決める。アプリの読み込みごとに1回だけ、エントリーで呼ぶ。
@@ -70,10 +76,18 @@ export function AuthProvider({
     };
   }, [auth]);
 
-  return <AuthContext value={auth}>{children}</AuthContext>;
+  const value = useMemo<AuthValue>(
+    () => ({
+      ...auth,
+      setUser: (user) => setAuth({ state: "authenticated", user }),
+    }),
+    [auth],
+  );
+
+  return <AuthContext value={value}>{children}</AuthContext>;
 }
 
-export function useAuth(): Auth {
+export function useAuth(): AuthValue {
   const auth = useContext(AuthContext);
   if (auth === null) throw new Error("AuthProvider の中で使う");
   return auth;

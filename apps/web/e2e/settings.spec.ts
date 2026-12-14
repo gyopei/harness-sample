@@ -201,5 +201,9 @@ test("Or click here to logout. を押すと、IdP のログアウトを経てホ
 
   await page.reload();
   await waitForAuthState(page, "unauthenticated");
+
+  // 設定の画面は履歴から置き換わっているので、戻ってもログインへ送られない
+  await page.goBack();
+  await expect(page).toHaveURL("/");
   await user.close();
 });
