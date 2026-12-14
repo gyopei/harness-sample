@@ -4,9 +4,10 @@ import { Suspense } from "react";
 import { useAuth } from "../auth/auth.tsx";
 import { articlesQuery } from "../features/articles.ts";
 import { profileQuery } from "../features/profiles.ts";
-import { ArticleList } from "./article-list.tsx";
-import { listRange } from "./home-search.ts";
-import { FollowButton } from "./social-buttons.tsx";
+import { Pagination } from "../components/pagination.tsx";
+import { ArticleList } from "../features/article-list.tsx";
+import { FollowButton } from "../features/social-buttons.tsx";
+import { listRange, pageCount } from "./home-search.ts";
 
 /** プロフィールで見ている一覧。その人の記事か、その人がお気に入りにした記事。 */
 export type ProfileTab = "articles" | "favorites";
@@ -117,12 +118,17 @@ function ProfileArticleList({
 }) {
   const { data } = useSuspenseQuery(profileListQuery(username, tab, page));
   return (
-    <ArticleList
-      data={data}
-      page={page}
-      empty={
-        <div className="empty-feed-message">No articles are here... yet.</div>
-      }
-    />
+    <>
+      <ArticleList
+        articles={data.articles}
+        empty={
+          <div className="empty-feed-message">No articles are here... yet.</div>
+        }
+      />
+      <Pagination
+        pageCount={pageCount(data.articlesCount)}
+        current={page ?? 1}
+      />
+    </>
   );
 }

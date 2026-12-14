@@ -4,8 +4,9 @@ import { Suspense } from "react";
 import { useAuth } from "../auth/auth.tsx";
 import { articlesQuery, feedQuery } from "../features/articles.ts";
 import { popularTags, tagsQuery } from "../features/tags.ts";
-import { ArticleList } from "./article-list.tsx";
-import { listRange } from "./home-search.ts";
+import { Pagination } from "../components/pagination.tsx";
+import { ArticleList } from "../features/article-list.tsx";
+import { listRange, pageCount } from "./home-search.ts";
 
 /** ホームで見ている一覧。Your Feed、Global Feed、タグのどれか。 */
 export type HomeView =
@@ -123,23 +124,30 @@ function HomeArticleList({
 }) {
   const { data } = useSuspenseQuery(homeListQuery(view, page));
   return (
-    <ArticleList
-      data={data}
-      page={page}
-      empty={
-        view.kind === "feed" ? (
-          <div className="empty-feed-message">
-            Your feed is empty. Follow some authors, or browse the{" "}
-            <Link to="/" search={{}}>
-              Global Feed
-            </Link>
-            .
-          </div>
-        ) : (
-          <div className="empty-feed-message">No articles are here... yet.</div>
-        )
-      }
-    />
+    <>
+      <ArticleList
+        articles={data.articles}
+        empty={
+          view.kind === "feed" ? (
+            <div className="empty-feed-message">
+              Your feed is empty. Follow some authors, or browse the{" "}
+              <Link to="/" search={{}}>
+                Global Feed
+              </Link>
+              .
+            </div>
+          ) : (
+            <div className="empty-feed-message">
+              No articles are here... yet.
+            </div>
+          )
+        }
+      />
+      <Pagination
+        pageCount={pageCount(data.articlesCount)}
+        current={page ?? 1}
+      />
+    </>
   );
 }
 

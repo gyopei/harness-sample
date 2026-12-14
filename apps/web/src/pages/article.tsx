@@ -12,7 +12,7 @@ import {
   useDeleteComment,
 } from "../features/comments.ts";
 import { canDeleteComment } from "./article-comments.ts";
-import { FavoriteButton, FollowButton } from "./social-buttons.tsx";
+import { FavoriteButton, FollowButton } from "../features/social-buttons.tsx";
 
 const avatar = "/default-avatar.svg";
 
