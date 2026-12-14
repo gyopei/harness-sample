@@ -125,7 +125,6 @@ const articleRoute = createRoute({
   },
 });
 
-/** プロフィールとその一覧の page ページ目を並べて読み始める。 */
 async function loadProfile(
   queryClient: QueryClient,
   username: string,

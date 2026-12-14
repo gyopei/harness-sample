@@ -80,10 +80,6 @@ export function useUpdateArticle(slug: string) {
   });
 }
 
-/**
- * キャッシュにある記事の詳細と一覧（Your Feed を含む）のすべての記事に update を当てる。
- * キャッシュにないものは作らない。
- */
 function updateCachedArticles(
   queryClient: QueryClient,
   update: <T extends ArticleListItem>(article: T) => T,

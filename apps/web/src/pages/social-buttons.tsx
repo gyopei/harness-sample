@@ -3,10 +3,6 @@ import { useAuth } from "../auth/auth.tsx";
 import { useToggleFavorite } from "../features/articles.ts";
 import { useToggleFollow, type Profile } from "../features/profiles.ts";
 
-/**
- * 押したときに、ログインしていれば action を呼び、していなければログインへ移る。
- * 認証状態が決まるまでは押せない。ログイン済みの人をログインへ送らないため。
- */
 function useLoggedInAction(action: () => void): {
   onClick: () => void;
   waiting: boolean;

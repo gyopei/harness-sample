@@ -24,7 +24,7 @@ export function profileListQuery(
   );
 }
 
-/** タブの active は見ている一覧で決める。Link は `/profile/:username/favorites` でも My Articles を active にしてしまう。 */
+// タブの active は見ている一覧で決める。Link は `/profile/:username/favorites` でも My Articles を active にしてしまう
 const noLinkActive = {};
 
 /** SC-08。タブを切り替えると page のない URL に移るので、1ページ目に戻る。 */

@@ -17,7 +17,6 @@ const tab = (page: Page, name: string) =>
 const previews = (page: Page) => page.locator(".article-preview");
 const userInfo = (page: Page) => page.locator(".user-info");
 
-/** request の利用者から見た、username の人をフォローしているか。 */
 async function following(
   request: APIRequestContext,
   username: string,
@@ -31,7 +30,6 @@ async function following(
   return profile.following;
 }
 
-/** request の利用者から見た、slug の記事のお気に入りの状態。 */
 async function favorites(
   request: APIRequestContext,
   slug: string,
