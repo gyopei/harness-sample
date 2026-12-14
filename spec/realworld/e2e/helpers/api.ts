@@ -65,24 +65,6 @@ export async function createArticleViaAPI(
   return data.article.slug;
 }
 
-export async function updateUserViaAPI(
-  request: APIRequestContext,
-  token: string,
-  updates: { image?: string; bio?: string; username?: string; email?: string },
-): Promise<void> {
-  const response = await request.put(`${API_BASE}/user`, {
-    headers: {
-      Authorization: `Token ${token}`,
-    },
-    data: {
-      user: updates,
-    },
-  });
-  if (!response.ok()) {
-    throw new Error(`Failed to update user: ${response.status()}`);
-  }
-}
-
 export async function createManyArticles(
   request: APIRequestContext,
   token: string,

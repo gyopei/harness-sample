@@ -43,11 +43,6 @@ export async function login(page: Page, email: string, password: string) {
   }
 }
 
-export async function logout(page: Page) {
-  await page.click('a[href="/settings"]');
-  await Promise.all([page.waitForURL('/'), page.click('button:has-text("Or click here to logout")')]);
-}
-
 export function generateUniqueUser() {
   const timestamp = Date.now();
   return {
