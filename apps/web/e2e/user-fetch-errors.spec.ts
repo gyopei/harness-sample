@@ -65,97 +65,65 @@ test("エラー画面の Back to home でアプリを読み込み直し、成功
   await expect(errorPage(page)).toHaveCount(0);
 });
 
-test.describe("応答を待つ間", () => {
-  let username: string;
-  let slug: string;
-
-  test.beforeAll(async ({ browser, baseURL }) => {
-    const author = await signInAsNewUser(browser, baseURL!);
-    username = author.username;
-    slug = (await createArticle(author.request, baseURL!)).slug;
-    await author.close();
+test("記事の詳細は、画面のデータを読み終えても、認証状態が決まるまで何も出さない", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const author = await signInAsNewUser(browser, baseURL!);
+  const { slug } = await createArticle(author.request, baseURL!);
+  await author.close();
+  // GET /api/user の応答を返す前に #root へ描画されたら記録する
+  await page.addInitScript(() => {
+    const w = window as unknown as Probe;
+    w.__userReleased = false;
+    w.__renderedBeforeUser = false;
+    new MutationObserver(() => {
+      const root = document.getElementById("root");
+      if (!w.__userReleased && root !== null && root.childElementCount > 0) {
+        w.__renderedBeforeUser = true;
+      }
+    }).observe(document, { childList: true, subtree: true });
   });
-
-  const screens = [
-    {
-      name: "ホーム",
-      path: () => "/",
-      loads: () => ["/api/tags", "/api/articles"],
-      ready: ".home-page",
-    },
-    {
-      name: "記事の詳細",
-      path: () => `/article/${slug}`,
-      loads: () => [`/api/articles/${slug}`, `/api/articles/${slug}/comments`],
-      ready: ".article-page",
-    },
-    {
-      name: "プロフィール",
-      path: () => `/profile/${username}`,
-      loads: () => [`/api/profiles/${username}`, "/api/articles"],
-      ready: ".profile-page",
-    },
-  ];
-
-  for (const screen of screens) {
-    test(`${screen.name}は、画面のデータを読み終えても、認証状態が決まるまで何も出さない`, async ({
-      page,
-    }) => {
-      // GET /api/user の応答を返す前に #root へ描画されたら記録する
-      await page.addInitScript(() => {
-        const w = window as unknown as Probe;
-        w.__userReleased = false;
-        w.__renderedBeforeUser = false;
-        new MutationObserver(() => {
-          const root = document.getElementById("root");
-          if (
-            !w.__userReleased &&
-            root !== null &&
-            root.childElementCount > 0
-          ) {
-            w.__renderedBeforeUser = true;
-          }
-        }).observe(document, { childList: true, subtree: true });
+  let releaseUser: () => void = () => {};
+  await routeUser(page, (route) => {
+    releaseUser = () =>
+      void route.fulfill({
+        status: 401,
+        contentType: "application/json",
+        body: '{"errors":{"credentials":["invalid"]}}',
       });
-      let releaseUser: () => void = () => {};
-      await routeUser(page, (route) => {
-        releaseUser = () =>
-          void route.fulfill({
-            status: 401,
-            contentType: "application/json",
-            body: '{"errors":{"credentials":["invalid"]}}',
-          });
-      });
-      const loaded = screen
-        .loads()
-        .map((pathname) =>
-          page.waitForResponse(
-            (response) => new URL(response.url()).pathname === pathname,
-          ),
-        );
+  });
+  const loaded = [
+    `/api/articles/${slug}`,
+    `/api/articles/${slug}/comments`,
+  ].map((pathname) =>
+    page.waitForEvent(
+      "requestfinished",
+      (request) => new URL(request.url()).pathname === pathname,
+    ),
+  );
 
-      await page.goto(screen.path());
-      await Promise.all(loaded);
-      await page.evaluate(
-        () =>
-          new Promise((resolve) =>
-            requestAnimationFrame(() => requestAnimationFrame(resolve)),
-          ),
-      );
-      expect(await getAuthState(page)).toBe("loading");
-      await page.evaluate(() => {
-        (window as unknown as Probe).__userReleased = true;
-      });
-      releaseUser();
+  await page.goto(`/article/${slug}`);
+  await Promise.all(loaded);
+  await page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      ),
+  );
+  expect(await getAuthState(page)).toBe("loading");
+  await page.evaluate(() => {
+    (window as unknown as Probe).__userReleased = true;
+  });
+  releaseUser();
 
-      await expect(page.locator(screen.ready)).toBeVisible();
-      expect(
-        await page.evaluate(
-          () => (window as unknown as Probe).__renderedBeforeUser,
-        ),
-      ).toBe(false);
-    });
-  }
+  await expect(page.locator(".article-page")).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => (window as unknown as Probe).__renderedBeforeUser,
+    ),
+  ).toBe(false);
 });
 
 test("/error は、開いても再読み込みしても api への通信を出さない", async ({

@@ -4,7 +4,7 @@ import { useAuth } from "../auth/auth.tsx";
 const active = { className: "active" };
 
 export function Header() {
-  const { state, user } = useAuth();
+  const { user } = useAuth();
 
   return (
     <nav className="navbar navbar-light">
@@ -23,14 +23,13 @@ export function Header() {
               Home
             </Link>
           </li>
-          {state === "unauthenticated" && (
+          {user === null ? (
             <li className="nav-item">
               <Link className="nav-link" to="/login" activeProps={active}>
                 Sign in
               </Link>
             </li>
-          )}
-          {state === "authenticated" && user !== null && (
+          ) : (
             <>
               <li className="nav-item">
                 <Link className="nav-link" to="/editor" activeProps={active}>
