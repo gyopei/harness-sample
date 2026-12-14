@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
+import { createArticle, signInAsNewUser } from "./helpers/data.ts";
 import { getAuthState, waitForAuthState } from "./helpers/debug.ts";
 
 function json(status: number, body: string) {
@@ -6,7 +7,10 @@ function json(status: number, body: string) {
     route.fulfill({ status, contentType: "application/json", body });
 }
 
-const neverRespond = () => {};
+interface Probe {
+  __userReleased: boolean;
+  __renderedBeforeUser: boolean;
+}
 
 async function routeUser(page: Page, handler: (route: Route) => unknown) {
   await page.route("**/api/user", handler);
@@ -61,22 +65,97 @@ test("エラー画面の Back to home でアプリを読み込み直し、成功
   await expect(errorPage(page)).toHaveCount(0);
 });
 
-test("応答を待つ間は loading で、画面の読み込みが終わっても、ヘッダーも画面もエラー画面も出さない", async ({
-  page,
-}) => {
-  await routeUser(page, neverRespond);
-  const articles = page.waitForResponse((response) =>
-    new URL(response.url()).pathname.startsWith("/api/articles"),
-  );
+test.describe("応答を待つ間", () => {
+  let username: string;
+  let slug: string;
 
-  await page.goto("/");
-  await articles;
+  test.beforeAll(async ({ browser, baseURL }) => {
+    const author = await signInAsNewUser(browser, baseURL!);
+    username = author.username;
+    slug = (await createArticle(author.request, baseURL!)).slug;
+    await author.close();
+  });
 
-  await page.waitForFunction(() => window.__conduit_debug__ !== undefined);
-  expect(await getAuthState(page)).toBe("loading");
-  await expect(page.locator("nav.navbar")).toHaveCount(0);
-  await expect(page.locator(".home-page")).toHaveCount(0);
-  await expect(errorPage(page)).toHaveCount(0);
+  const screens = [
+    {
+      name: "ホーム",
+      path: () => "/",
+      loads: () => ["/api/tags", "/api/articles"],
+      ready: ".home-page",
+    },
+    {
+      name: "記事の詳細",
+      path: () => `/article/${slug}`,
+      loads: () => [`/api/articles/${slug}`, `/api/articles/${slug}/comments`],
+      ready: ".article-page",
+    },
+    {
+      name: "プロフィール",
+      path: () => `/profile/${username}`,
+      loads: () => [`/api/profiles/${username}`, "/api/articles"],
+      ready: ".profile-page",
+    },
+  ];
+
+  for (const screen of screens) {
+    test(`${screen.name}は、画面のデータを読み終えても、認証状態が決まるまで何も出さない`, async ({
+      page,
+    }) => {
+      // GET /api/user の応答を返す前に #root へ描画されたら記録する
+      await page.addInitScript(() => {
+        const w = window as unknown as Probe;
+        w.__userReleased = false;
+        w.__renderedBeforeUser = false;
+        new MutationObserver(() => {
+          const root = document.getElementById("root");
+          if (
+            !w.__userReleased &&
+            root !== null &&
+            root.childElementCount > 0
+          ) {
+            w.__renderedBeforeUser = true;
+          }
+        }).observe(document, { childList: true, subtree: true });
+      });
+      let releaseUser: () => void = () => {};
+      await routeUser(page, (route) => {
+        releaseUser = () =>
+          void route.fulfill({
+            status: 401,
+            contentType: "application/json",
+            body: '{"errors":{"credentials":["invalid"]}}',
+          });
+      });
+      const loaded = screen
+        .loads()
+        .map((pathname) =>
+          page.waitForResponse(
+            (response) => new URL(response.url()).pathname === pathname,
+          ),
+        );
+
+      await page.goto(screen.path());
+      await Promise.all(loaded);
+      await page.evaluate(
+        () =>
+          new Promise((resolve) =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          ),
+      );
+      expect(await getAuthState(page)).toBe("loading");
+      await page.evaluate(() => {
+        (window as unknown as Probe).__userReleased = true;
+      });
+      releaseUser();
+
+      await expect(page.locator(screen.ready)).toBeVisible();
+      expect(
+        await page.evaluate(
+          () => (window as unknown as Probe).__renderedBeforeUser,
+        ),
+      ).toBe(false);
+    });
+  }
 });
 
 test("/error は、開いても再読み込みしても api への通信を出さない", async ({
