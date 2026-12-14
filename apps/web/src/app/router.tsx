@@ -37,6 +37,7 @@ const rootRoute = createRootRouteWithContext<RouterContext>()({
     const { state } = useAuth();
     const pathname = useRouterState({ select: (s) => s.location.pathname });
     if (pathname === errorPath) return <Outlet />;
+    if (state === "loading") return null;
     if (state === "unavailable") return <Navigate to={errorPath} replace />;
     return (
       <>

@@ -79,10 +79,12 @@ export function useAuth(): Auth {
   return auth;
 }
 
-/** ログインが要る画面を包む。未ログインならログインの画面へ移り、状態が決まるまでと unavailable の間は何も出さない。 */
+/** ログインが要る画面を包む。ログインしていなければ、ログインの画面へ移る。 */
 export function RequireAuth({ children }: { children: ReactNode }) {
   const { state } = useAuth();
-  if (state === "unauthenticated") return <Navigate to="/login" replace />;
-  if (state !== "authenticated") return null;
-  return children;
+  return state === "authenticated" ? (
+    children
+  ) : (
+    <Navigate to="/login" replace />
+  );
 }
