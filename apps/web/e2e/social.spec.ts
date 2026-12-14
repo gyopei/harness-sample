@@ -106,11 +106,14 @@ test.describe("未ログイン", () => {
 test.describe("ログイン済み", () => {
   test.use({ storageState: loggedInState });
 
-  test("認証状態が決まるまでは、♡を押せず、記事の詳細に Follow、Favorite、Edit Article のボタンを出さない", async ({
+  test("認証状態が決まるまでは、♡を押せず、記事の詳細に Follow、Favorite、Edit Article のボタンを、自分のプロフィールに Follow と Edit Profile Settings を出さない", async ({
     page,
     baseURL,
   }) => {
     const article = await createArticle(page.request, baseURL!);
+    const { user } = (await (await page.request.get("/api/user")).json()) as {
+      user: { username: string };
+    };
     await page.route("**/api/user", () => {});
 
     await page.goto("/");
@@ -133,6 +136,13 @@ test.describe("ログイン済み", () => {
     await expect(
       page.locator(".article-page .banner a", { hasText: "Edit Article" }),
     ).toHaveCount(0);
+
+    await page.goto(`/profile/${user.username}`);
+    await expect(userInfo(page).locator("h4")).toHaveText(user.username);
+    expect(await getAuthState(page)).toBe("loading");
+
+    await expect(userInfo(page).locator("button")).toHaveCount(0);
+    await expect(userInfo(page).locator('a[href="/settings"]')).toHaveCount(0);
   });
 
   test("自分のプロフィールには、Follow のボタンの代わりに Edit Profile Settings を出す", async ({

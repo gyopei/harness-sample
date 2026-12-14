@@ -38,7 +38,7 @@ export function ProfilePage({
   page: number | undefined;
 }) {
   const { data } = useSuspenseQuery(profileQuery(username));
-  const { user } = useAuth();
+  const { state, user } = useAuth();
   const { profile } = data;
   const tabClass = (name: ProfileTab) =>
     name === tab ? "nav-link active" : "nav-link";
@@ -52,7 +52,8 @@ export function ProfilePage({
               <img src="/default-avatar.svg" className="user-img" alt="" />
               <h4>{profile.username}</h4>
               {profile.bio === null ? null : <p>{profile.bio}</p>}
-              {user?.username === profile.username ? (
+              {state === "loading" ? null : user?.username ===
+                profile.username ? (
                 <Link
                   to="/settings"
                   className="btn btn-sm btn-outline-secondary action-btn"
