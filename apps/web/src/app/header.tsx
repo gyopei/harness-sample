@@ -43,10 +43,15 @@ export function Header() {
                 </Link>
               </li>
               <li className="nav-item">
-                <a className="nav-link" href={`/profile/${user.username}`}>
+                <Link
+                  className="nav-link"
+                  to="/profile/$username"
+                  params={{ username: user.username }}
+                  activeProps={active}
+                >
                   <img src="/default-avatar.svg" className="user-pic" alt="" />
                   {user.username}
-                </a>
+                </Link>
               </li>
             </>
           )}

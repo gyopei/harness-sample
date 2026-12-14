@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { formatDate } from "./date.ts";
 
 /** プレビューに出す記事の項目。API の一覧の記事は、この形を満たす。 */
@@ -8,31 +9,31 @@ export interface ArticlePreviewItem {
   description: string;
   tagList: string[];
   createdAt: string;
-  favorited: boolean;
-  favoritesCount: number;
   author: { username: string };
 }
 
-export function ArticlePreview({ article }: { article: ArticlePreviewItem }) {
-  const profile = `/profile/${encodeURIComponent(article.author.username)}`;
+/** 記事のプレビュー。favoriteButton は、日付の右に置くお気に入りのボタン。 */
+export function ArticlePreview({
+  article,
+  favoriteButton,
+}: {
+  article: ArticlePreviewItem;
+  favoriteButton: ReactNode;
+}) {
+  const author = { username: article.author.username };
   return (
     <div className="article-preview">
       <div className="article-meta">
-        <a href={profile}>
+        <Link to="/profile/$username" params={author}>
           <img src="/default-avatar.svg" alt="" />
-        </a>
+        </Link>
         <div className="info">
-          <a href={profile} className="author">
+          <Link to="/profile/$username" params={author} className="author">
             {article.author.username}
-          </a>
+          </Link>
           <span className="date">{formatDate(article.createdAt)}</span>
         </div>
-        <button
-          type="button"
-          className={`btn btn-sm pull-xs-right ${article.favorited ? "btn-primary" : "btn-outline-primary"}`}
-        >
-          <i className="ion-heart"></i> {article.favoritesCount}
-        </button>
+        {favoriteButton}
       </div>
       <Link
         to="/article/$slug"

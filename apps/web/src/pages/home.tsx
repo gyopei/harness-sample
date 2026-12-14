@@ -2,11 +2,10 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Suspense } from "react";
 import { useAuth } from "../auth/auth.tsx";
-import { ArticlePreview } from "../components/article-preview.tsx";
-import { Pagination } from "../components/pagination.tsx";
 import { articlesQuery, feedQuery } from "../features/articles.ts";
 import { popularTags, tagsQuery } from "../features/tags.ts";
-import { listRange, pageCount } from "./home-search.ts";
+import { ArticleList } from "./article-list.tsx";
+import { listRange } from "./home-search.ts";
 
 /** ホームで見ている一覧。Your Feed、Global Feed、タグのどれか。 */
 export type HomeView =
@@ -98,7 +97,7 @@ export function HomePage({
               </ul>
             </div>
             <Suspense fallback={<p>Loading articles...</p>}>
-              <ArticleList view={view} page={page} />
+              <HomeArticleList view={view} page={page} />
             </Suspense>
           </div>
           <div className="col-md-3">
@@ -115,7 +114,7 @@ export function HomePage({
   );
 }
 
-function ArticleList({
+function HomeArticleList({
   view,
   page,
 }: {
@@ -123,31 +122,24 @@ function ArticleList({
   page: number | undefined;
 }) {
   const { data } = useSuspenseQuery(homeListQuery(view, page));
-
-  if (data.articles.length === 0) {
-    return view.kind === "feed" ? (
-      <div className="empty-feed-message">
-        Your feed is empty. Follow some authors, or browse the{" "}
-        <Link to="/" search={{}}>
-          Global Feed
-        </Link>
-        .
-      </div>
-    ) : (
-      <div className="empty-feed-message">No articles are here... yet.</div>
-    );
-  }
-
   return (
-    <>
-      {data.articles.map((article) => (
-        <ArticlePreview key={article.slug} article={article} />
-      ))}
-      <Pagination
-        pageCount={pageCount(data.articlesCount)}
-        current={page ?? 1}
-      />
-    </>
+    <ArticleList
+      data={data}
+      page={page}
+      empty={
+        view.kind === "feed" ? (
+          <div className="empty-feed-message">
+            Your feed is empty. Follow some authors, or browse the{" "}
+            <Link to="/" search={{}}>
+              Global Feed
+            </Link>
+            .
+          </div>
+        ) : (
+          <div className="empty-feed-message">No articles are here... yet.</div>
+        )
+      }
+    />
   );
 }
 

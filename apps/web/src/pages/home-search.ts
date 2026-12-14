@@ -7,8 +7,8 @@ export interface FeedSearch {
   page?: number;
 }
 
-/** `/tag/:tag` のクエリ。page がなければ1ページ目。 */
-export interface TagSearch {
+/** `/tag/:tag` とプロフィールのクエリ。page がなければ1ページ目。 */
+export interface PageSearch {
   page?: number;
 }
 
@@ -23,8 +23,10 @@ export function validateFeedSearch(
   return result;
 }
 
-/** `/tag/:tag` のクエリを検証する。不正な値と知らないキーは落とす。 */
-export function validateTagSearch(search: Record<string, unknown>): TagSearch {
+/** `/tag/:tag` とプロフィールのクエリを検証する。不正な値と知らないキーは落とす。 */
+export function validatePageSearch(
+  search: Record<string, unknown>,
+): PageSearch {
   const page = pageOf(search.page);
   return page === undefined ? {} : { page };
 }
