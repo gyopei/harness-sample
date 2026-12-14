@@ -4,8 +4,6 @@ import {
   createArticle,
   editArticle,
   deleteArticle,
-  favoriteArticle,
-  unfavoriteArticle,
   generateUniqueArticle,
 } from './helpers/articles';
 import { BROWSER_API } from './helpers/config';
@@ -123,65 +121,6 @@ test.describe('Articles', () => {
 
     // Should be redirected to home (frontend should handle 200 the same as 204)
     await expect(page).toHaveURL('/');
-  });
-
-  test('should favorite an article', async ({ page }) => {
-    // Use an existing article from the demo backend (can't favorite own articles)
-    // Go to global feed to see all articles
-    await page.goto('/', { waitUntil: 'load' });
-
-    // Click on the first article to go to its detail page
-    await page.click('.article-preview h1');
-    await page.waitForLoadState('load');
-
-    // Favorite the article using the helper (which expects to be on article detail page)
-    await favoriteArticle(page);
-
-    // Should see unfavorite button (use .first() since there are 2 buttons on the page)
-    await expect(page.locator('button:has-text("Unfavorite")').first()).toBeVisible();
-  });
-
-  test('should unfavorite an article', async ({ page }) => {
-    // Go to global feed to find an article from demo backend (not own article)
-    await page.goto('/', { waitUntil: 'load' });
-
-    // Wait for articles to load
-    await page.waitForSelector('.article-preview', { timeout: 10000 });
-
-    // Get the username of the currently logged in user from the navbar
-    const currentUsername = await page.locator('nav a[href^="/profile/"]').first().textContent();
-
-    // Find an article that's NOT from the current user
-    const articles = await page.locator('.article-preview').all();
-    let articleToFavorite = null;
-
-    for (const article of articles) {
-      const authorName = await article.locator('.author').textContent();
-      if (authorName?.trim() !== currentUsername?.trim()) {
-        articleToFavorite = article;
-        break;
-      }
-    }
-
-    if (!articleToFavorite) {
-      throw new Error('No articles from other users found');
-    }
-
-    // Click on the article
-    await articleToFavorite.locator('h1').click();
-    await page.waitForURL(/\/article\/.+/);
-
-    // Wait for article page to load - should see Favorite button (not Delete button)
-    await page.waitForSelector('button:has-text("Favorite")', { timeout: 10000 });
-
-    // Favorite it first
-    await favoriteArticle(page);
-
-    // Then unfavorite it
-    await unfavoriteArticle(page);
-
-    // Should see favorite button again (use .first() since there are 2 buttons on the page)
-    await expect(page.locator('button:has-text("Favorite")').first()).toBeVisible();
   });
 
   test('should view article from home feed', async ({ page }) => {

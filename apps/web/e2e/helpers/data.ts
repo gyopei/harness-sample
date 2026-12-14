@@ -145,6 +145,21 @@ export async function follow(
   }
 }
 
+/** request の利用者として、slug の記事をお気に入りにする。 */
+export async function favorite(
+  request: APIRequestContext,
+  baseURL: string,
+  slug: string,
+): Promise<void> {
+  const response = await request.post(
+    `/api/articles/${encodeURIComponent(slug)}/favorite`,
+    { headers: { origin: new URL(baseURL).origin } },
+  );
+  if (response.status() !== 200) {
+    throw new Error(`お気に入りにできない: ${response.status()}`);
+  }
+}
+
 /** テストごとに違うタグの名前を作る。 */
 export function uniqueTag(): string {
   return `e2e-${Date.now()}${Math.random().toString(36).slice(2, 6)}`;
