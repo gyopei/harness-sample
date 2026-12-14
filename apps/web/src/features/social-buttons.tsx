@@ -1,7 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useAuth } from "../auth/auth.tsx";
-import { useToggleFavorite } from "../features/articles.ts";
-import { useToggleFollow, type Profile } from "../features/profiles.ts";
+import { useToggleFavorite } from "./articles.ts";
+import { useToggleFollow, type Profile } from "./profiles.ts";
 
 function useLoggedInAction(action: () => void): {
   onClick: () => void;

@@ -65,6 +65,7 @@
 | [0031](0031-fixed-session-lifetime.md) | セッションの有効期限をログインから7日に固定し、使われていない期間では切らない | Accepted | セキュリティ |
 | [0032](0032-sessions-in-postgresql-without-cleanup.md) | セッションとログインの照合値は PostgreSQL に置き、期限切れの行は消さない | Accepted | 運用性、保守性 |
 | [0033](0033-transaction-boundary-in-transaction-scripts.md) | トランザクションはトランザクションスクリプトで張り、リポジトリにはその tx を渡す | Accepted | 保守性、機能適合性 |
+| [0034](0034-web-features-own-ui.md) | web の features に、API と認証状態を使い、複数の画面で使う部品を置く | Accepted | 保守性 |
 
 ## 新しいADRの作り方
 

@@ -179,6 +179,17 @@ test.describe("タグとページング", () => {
     await expect(previews(page)).toHaveCount(5);
   });
 
+  test("記事のないページを開くと、記事がないことだけを出し、ページの一覧は出さない", async ({
+    page,
+  }) => {
+    await page.goto(`/tag/${tag}?page=5`);
+
+    await expect(page.locator(".empty-feed-message")).toHaveText(
+      "No articles are here... yet.",
+    );
+    await expect(page.locator(".pagination")).toHaveCount(0);
+  });
+
   test("2ページ目から Global Feed に切り替えると、URL は / になり、1ページ目に戻る", async ({
     page,
   }) => {

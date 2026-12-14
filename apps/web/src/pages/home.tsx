@@ -4,8 +4,9 @@ import { Suspense } from "react";
 import { useAuth } from "../auth/auth.tsx";
 import { articlesQuery, feedQuery } from "../features/articles.ts";
 import { popularTags, tagsQuery } from "../features/tags.ts";
-import { ArticleList } from "./article-list.tsx";
-import { listRange } from "./home-search.ts";
+import { Pagination } from "../components/pagination.tsx";
+import { ArticleList } from "../features/article-list.tsx";
+import { listRange, pageCount } from "./home-search.ts";
 
 /** ホームで見ている一覧。Your Feed、Global Feed、タグのどれか。 */
 export type HomeView =
@@ -124,8 +125,7 @@ function HomeArticleList({
   const { data } = useSuspenseQuery(homeListQuery(view, page));
   return (
     <ArticleList
-      data={data}
-      page={page}
+      articles={data.articles}
       empty={
         view.kind === "feed" ? (
           <div className="empty-feed-message">
@@ -138,6 +138,12 @@ function HomeArticleList({
         ) : (
           <div className="empty-feed-message">No articles are here... yet.</div>
         )
+      }
+      footer={
+        <Pagination
+          pageCount={pageCount(data.articlesCount)}
+          current={page ?? 1}
+        />
       }
     />
   );
