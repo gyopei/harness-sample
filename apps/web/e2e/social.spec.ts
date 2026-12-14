@@ -6,11 +6,7 @@ import {
 } from "@playwright/test";
 import { idpSignInUrl, loggedInState } from "./helpers/auth.ts";
 import { createArticle, favorite, signInAsNewUser } from "./helpers/data.ts";
-import {
-  getAuthState,
-  getCurrentUser,
-  waitForAuthState,
-} from "./helpers/debug.ts";
+import { getCurrentUser, waitForAuthState } from "./helpers/debug.ts";
 
 const tab = (page: Page, name: string) =>
   page.locator(".articles-toggle .nav-link", { hasText: name });
@@ -105,45 +101,6 @@ test.describe("未ログイン", () => {
 
 test.describe("ログイン済み", () => {
   test.use({ storageState: loggedInState });
-
-  test("認証状態が決まるまでは、♡を押せず、記事の詳細に Follow、Favorite、Edit Article のボタンを、自分のプロフィールに Follow と Edit Profile Settings を出さない", async ({
-    page,
-    baseURL,
-  }) => {
-    const article = await createArticle(page.request, baseURL!);
-    const { user } = (await (await page.request.get("/api/user")).json()) as {
-      user: { username: string };
-    };
-    await page.route("**/api/user", () => {});
-
-    await page.goto("/");
-    await page.waitForFunction(() => window.__conduit_debug__ !== undefined);
-    expect(await getAuthState(page)).toBe("loading");
-
-    await expect(
-      previews(page)
-        .filter({ has: page.locator("h1", { hasText: article.title }) })
-        .locator("button"),
-    ).toBeDisabled();
-
-    await page.goto(`/article/${article.slug}`);
-    await expect(page.locator(".article-page .banner h1")).toHaveText(
-      article.title,
-    );
-    expect(await getAuthState(page)).toBe("loading");
-
-    await expect(page.locator(".article-page .banner button")).toHaveCount(0);
-    await expect(
-      page.locator(".article-page .banner a", { hasText: "Edit Article" }),
-    ).toHaveCount(0);
-
-    await page.goto(`/profile/${user.username}`);
-    await expect(userInfo(page).locator("h4")).toHaveText(user.username);
-    expect(await getAuthState(page)).toBe("loading");
-
-    await expect(userInfo(page).locator("button")).toHaveCount(0);
-    await expect(userInfo(page).locator('a[href="/settings"]')).toHaveCount(0);
-  });
 
   test("自分のプロフィールには、Follow のボタンの代わりに Edit Profile Settings を出す", async ({
     page,

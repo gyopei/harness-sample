@@ -82,6 +82,7 @@ stateDiagram-v2
   authenticated --> unauthenticated: ログアウト、またはいずれかのAPIが401
 ```
 
+- `loading` の間は、ヘッダーも画面も出さない。画面ごとに `loading` を扱わずに済ませるため（[ADR-0035](../adr/0035-web-wait-for-auth-before-render.md)）。ルートの loader は走らせ、その間も画面のデータの読み込みは進める。
 - `unavailable` になったら、エラー画面（`/error`）へ移る。サーバー側のエラーは画面では解決できないため。ログインが要らない画面も api を使うので、使えるようにはしない。
 - `/settings`、`/editor`、`/?feed=following` は、未ログインなら `/login` に移る。
 

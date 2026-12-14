@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
+import { createArticle, signInAsNewUser } from "./helpers/data.ts";
 import { getAuthState, waitForAuthState } from "./helpers/debug.ts";
 
 function json(status: number, body: string) {
@@ -6,7 +7,10 @@ function json(status: number, body: string) {
     route.fulfill({ status, contentType: "application/json", body });
 }
 
-const neverRespond = () => {};
+interface Probe {
+  __userReleased: boolean;
+  __renderedBeforeUser: boolean;
+}
 
 async function routeUser(page: Page, handler: (route: Route) => unknown) {
   await page.route("**/api/user", handler);
@@ -61,17 +65,65 @@ test("エラー画面の Back to home でアプリを読み込み直し、成功
   await expect(errorPage(page)).toHaveCount(0);
 });
 
-test("応答を待つ間は loading で、Sign in もエラー画面も出さない", async ({
+test("記事の詳細は、画面のデータを読み終えても、認証状態が決まるまで何も出さない", async ({
   page,
+  browser,
+  baseURL,
 }) => {
-  await routeUser(page, neverRespond);
+  const author = await signInAsNewUser(browser, baseURL!);
+  const { slug } = await createArticle(author.request, baseURL!);
+  await author.close();
+  // GET /api/user の応答を返す前に #root へ描画されたら記録する
+  await page.addInitScript(() => {
+    const w = window as unknown as Probe;
+    w.__userReleased = false;
+    w.__renderedBeforeUser = false;
+    new MutationObserver(() => {
+      const root = document.getElementById("root");
+      if (!w.__userReleased && root !== null && root.childElementCount > 0) {
+        w.__renderedBeforeUser = true;
+      }
+    }).observe(document, { childList: true, subtree: true });
+  });
+  let releaseUser: () => void = () => {};
+  await routeUser(page, (route) => {
+    releaseUser = () =>
+      void route.fulfill({
+        status: 401,
+        contentType: "application/json",
+        body: '{"errors":{"credentials":["invalid"]}}',
+      });
+  });
+  const loaded = [
+    `/api/articles/${slug}`,
+    `/api/articles/${slug}/comments`,
+  ].map((pathname) =>
+    page.waitForEvent(
+      "requestfinished",
+      (request) => new URL(request.url()).pathname === pathname,
+    ),
+  );
 
-  await page.goto("/");
-
-  await page.waitForFunction(() => window.__conduit_debug__ !== undefined);
+  await page.goto(`/article/${slug}`);
+  await Promise.all(loaded);
+  await page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      ),
+  );
   expect(await getAuthState(page)).toBe("loading");
-  await expect(page.locator('nav.navbar a[href="/login"]')).toHaveCount(0);
-  await expect(errorPage(page)).toHaveCount(0);
+  await page.evaluate(() => {
+    (window as unknown as Probe).__userReleased = true;
+  });
+  releaseUser();
+
+  await expect(page.locator(".article-page")).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => (window as unknown as Probe).__renderedBeforeUser,
+    ),
+  ).toBe(false);
 });
 
 test("/error は、開いても再読み込みしても api への通信を出さない", async ({
