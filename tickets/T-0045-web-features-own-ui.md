@@ -2,7 +2,7 @@
 id: T-0045
 title: web の features に UI を置けるようにし、画面ではない部品を pages から移す
 type: debt
-status: proposed
+status: doing
 refs: []
 ---
 

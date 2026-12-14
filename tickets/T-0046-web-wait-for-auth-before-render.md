@@ -2,7 +2,7 @@
 id: T-0046
 title: web で、認証状態が決まってから画面を描画する
 type: debt
-status: proposed
+status: todo
 refs: []
 ---
 
