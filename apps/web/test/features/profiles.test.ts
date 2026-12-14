@@ -19,7 +19,9 @@ it("フォローの API が返したプロフィールで、プロフィール�
   const byBob = article("b1", "bob");
   const global = articlesQuery({ limit: 10, offset: 0 });
   const feed = feedQuery({ limit: 10, offset: 0 });
+  const bob = { username: "bob", bio: null, following: false };
   queryClient.setQueryData(profileQuery("alice").queryKey, { profile: alice });
+  queryClient.setQueryData(profileQuery("bob").queryKey, { profile: bob });
   queryClient.setQueryData(articleQuery("a1").queryKey, { article: byAlice1 });
   queryClient.setQueryData(articleQuery("b1").queryKey, { article: byBob });
   queryClient.setQueryData(global.queryKey, {
@@ -27,8 +29,8 @@ it("フォローの API が返したプロフィールで、プロフィール�
     articlesCount: 3,
   });
   queryClient.setQueryData(feed.queryKey, {
-    articles: [listItem(byBob)],
-    articlesCount: 1,
+    articles: [listItem(byAlice1), listItem(byBob)],
+    articlesCount: 2,
   });
   const followed = { ...alice, following: true };
 
@@ -36,6 +38,9 @@ it("フォローの API が返したプロフィールで、プロフィール�
 
   expect(queryClient.getQueryData(profileQuery("alice").queryKey)).toEqual({
     profile: followed,
+  });
+  expect(queryClient.getQueryData(profileQuery("bob").queryKey)).toEqual({
+    profile: bob,
   });
   expect(queryClient.getQueryData(articleQuery("a1").queryKey)).toEqual({
     article: { ...byAlice1, author: followed },
@@ -52,7 +57,7 @@ it("フォローの API が返したプロフィールで、プロフィール�
     articlesCount: 3,
   });
   expect(queryClient.getQueryData(feed.queryKey)).toEqual({
-    articles: [listItem(byBob)],
-    articlesCount: 1,
+    articles: [listItem({ ...byAlice1, author: followed }), listItem(byBob)],
+    articlesCount: 2,
   });
 });
