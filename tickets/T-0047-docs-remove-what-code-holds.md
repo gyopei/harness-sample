@@ -2,7 +2,7 @@
 id: T-0047
 title: 設計書と README から、コードとテストに移ったことを消す
 type: docs
-status: todo
+status: doing
 refs: []
 ---
 
