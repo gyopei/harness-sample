@@ -109,7 +109,7 @@ AI レビューのあと、作業者がローカルで生成物を見て返す�
 - 設計判断の理由: [docs/adr/](docs/adr/README.md)
 - コードにコメントを書くとき: [コードのコメント](docs/concepts/code-comments.md)
 - API 契約の正本: [packages/api-contract/openapi.yml](packages/api-contract/openapi.yml)
-- 取り込んだテストと資料（まだ移していないもの）: [spec/realworld/](spec/realworld/UPSTREAM.md)
+- RealWorld から取り込んだものの出どころ: [spec/realworld/](spec/realworld/UPSTREAM.md)
 
 ## 禁止
 

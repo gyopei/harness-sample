@@ -4,7 +4,7 @@ Conduit というシステムの目的、品質目標、制約、外部との境
 
 ## 要求の概要
 
-Conduit は、記事を投稿・閲覧・評価できるブログSNSである。機能の出発点は、RealWorld から取り込んだ [Features](../spec/realworld/docs/implementation-creation/features.md) と [OpenAPI](../packages/api-contract/openapi.yml)。
+Conduit は、記事を投稿・閲覧・評価できるブログSNSである。機能の出発点は、RealWorld から取り込んだ [Features](https://github.com/realworld-apps/realworld/blob/4248dbe042138a357578c15a655a38c12abba353/docs/src/content/docs/implementation-creation/features.md) と [OpenAPI](../packages/api-contract/openapi.yml)。
 
 | まとまり | 含む機能 | 匿名ユーザー | ログインユーザー |
 |---|---|---|---|
@@ -29,7 +29,7 @@ Conduit は、記事を投稿・閲覧・評価できるブログSNSである。
 
 選んだ理由:
 
-- **保守性が1位**: 本PJはハーネスエンジニアリングのサンプルである。構造が読みやすく、テストで速く合否が分かることが、PJの目的そのものになる。RealWorld の [Expectations](../spec/realworld/docs/implementation-creation/expectations.md) の「作り込みすぎない」もここに含める。
+- **保守性が1位**: 本PJはハーネスエンジニアリングのサンプルである。構造が読みやすく、テストで速く合否が分かることが、PJの目的そのものになる。RealWorld の [Expectations](https://github.com/realworld-apps/realworld/blob/4248dbe042138a357578c15a655a38c12abba353/docs/src/content/docs/implementation-creation/expectations.md) の「作り込みすぎない」もここに含める。
 - **セキュリティが2位**: 認証方式（[ADR-0014](adr/0014-authentication-with-cognito.md)）や Markdown の描画など、構成を変える判断の理由になっている。
 - **機能適合性が3位**: 機能が仕様どおりであることは前提だが、テストで担保できるので、構成の判断を左右する場面は少ない。
 
@@ -162,7 +162,7 @@ apps/web/                SPA
 apps/api/                API
 packages/api-contract/   API契約（OpenAPI）と、そこから生成した型と Zod のスキーマ
 infra/                   CDK
-spec/realworld/          RealWorld から取り込んだもののうち、まだ移していないもの
+spec/realworld/          RealWorld から取り込んだものの出どころとライセンス
 docs/                    設計書、ADR
 tickets/                 チケット（本来は外部のタスク管理ツール。ADR-0023）
 justfile                 コマンドの入口（just check が完了条件）

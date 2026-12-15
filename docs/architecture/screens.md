@@ -1,6 +1,6 @@
 # 画面設計
 
-画面の見た目（HTML構造とCSSクラス）は、RealWorld から取り込んだ [Templates](../../spec/realworld/docs/specifications/frontend/templates.md) を土台にする。E2Eが依存するセレクタは [SELECTORS.md](../../spec/realworld/e2e/SELECTORS.md) にある。どちらも本PJで変えてよいが、変えるときはE2Eも同時に直す。
+画面の見た目（HTML構造とCSSクラス）は、RealWorld から取り込んだ [Templates](https://github.com/realworld-apps/realworld/blob/4248dbe042138a357578c15a655a38c12abba353/docs/src/content/docs/specifications/frontend/templates.md) を土台にする。本PJで変えてよいが、E2E はこの HTML 構造と CSS クラスで画面の要素を探すので、変えるときは E2E も同時に直す。
 この文書では画面の一覧、遷移、項目、アクション、アクセス条件をまとめる。マークアップは書き写さない。
 
 ## 画面一覧
@@ -57,7 +57,7 @@ flowchart LR
 | ページング | 現在のページを強調する。1ページ10件。URL の `?page=N` と同期する |
 | アバター | 全員に共通の `default-avatar.svg` を表示する（[ADR-0012](../adr/0012-no-external-resources.md)） |
 | エラー画面 | `/error`。認証状態が `unavailable` になったら移る（[起動時の認証状態の決定](../concepts/auth.md#起動時の認証状態の決定)）。api を呼ばない静的な画面で、ヘッダーは出さない。文言と、ページごと読み込み直す「Back to home」（`/` へ）を置く |
-| デバッグ用インターフェース | `window.__conduit_debug__`（getAuthState、getCurrentUser）。E2E が認証状態を確かめるために使う。トークンは扱わない（E2E の側の対応は [D-02](../risks.md#技術的負債)） |
+| デバッグ用インターフェース | `window.__conduit_debug__`（getAuthState、getCurrentUser）。E2E が認証状態を確かめるために使う。トークンは扱わない |
 
 ## 画面ごとの詳細
 
