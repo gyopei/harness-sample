@@ -145,7 +145,7 @@ describe("層の依存の向き", () => {
       name: "動的 import",
       code: `export const f = () => import("../../../http/app.ts");\n`,
     },
-  ])("ドメイン層から HTTP層への$nameで落ちる", async ({ code }) => {
+  ])("ドメイン層から HTTP層への $name で落ちる", async ({ code }) => {
     const messages = await lint(`${fixtureSrc}/${layerFiles.domain}`, code);
 
     expect(messages).toEqual([
@@ -213,28 +213,54 @@ describe("外部のパッケージへの依存", () => {
     },
   );
 
-  it("トランザクションスクリプト層から Hono 以外の外部のパッケージと Node.js の組み込みへの import は通る", async () => {
+  it("トランザクションスクリプト層から Hono と DB のパッケージのほかの外部のパッケージと Node.js の組み込みへの import は通る", async () => {
     const messages = await lint(
       `${fixtureSrc}/${layerFiles["transaction-script"]}`,
-      `import "node:crypto";\nimport "zod";\nimport "drizzle-orm";\n`,
+      `import "node:crypto";\nimport "zod";\n`,
     );
 
     expect(messages).toEqual([]);
   });
 
-  it.each(["drizzle-orm", "drizzle-orm/pg-core"])(
-    "HTTP層から %s への import で落ちる（DB に直接アクセスしない）",
-    async (source) => {
-      for (const from of ["http", "module-http"] as const) {
-        const messages = await lint(
-          `${fixtureSrc}/${layerFiles[from]}`,
-          `import "${source}";\n`,
-        );
+  it.each([
+    "adapter",
+    "http",
+    "module-http",
+    "transaction-script",
+    "shared",
+  ] as const)(
+    "%s から DB のパッケージ（pg、drizzle-orm）への import で落ちる（DB にはリポジトリを通してつなぐ）",
+    async (from) => {
+      for (const code of [
+        `import "pg";\n`,
+        `import "drizzle-orm";\n`,
+        `import "drizzle-orm/pg-core";\n`,
+        `import type { Pool } from "pg";\nexport type X = Pool;\n`,
+      ]) {
+        const messages = await lint(`${fixtureSrc}/${layerFiles[from]}`, code);
 
         expect(ruleIds(messages)).toEqual(["boundaries/dependencies"]);
       }
     },
   );
+
+  it("リポジトリ層から pg への import で落ちる（リポジトリは drizzle を通す）", async () => {
+    const messages = await lint(
+      `${fixtureSrc}/${layerFiles.repository}`,
+      `import "pg";\n`,
+    );
+
+    expect(ruleIds(messages)).toEqual(["boundaries/dependencies"]);
+  });
+
+  it("db から pg と drizzle-orm への import は通る", async () => {
+    const messages = await lint(
+      `${fixtureSrc}/${layerFiles.db}`,
+      `import "pg";\nimport "drizzle-orm";\nimport "drizzle-orm/node-postgres";\n`,
+    );
+
+    expect(messages).toEqual([]);
+  });
 
   it.each([
     "http",
