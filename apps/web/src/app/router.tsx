@@ -26,6 +26,7 @@ import {
   profileListQuery,
   type ProfileTab,
 } from "../pages/profile.tsx";
+import { SettingsPage } from "../pages/settings.tsx";
 import { Header } from "./header.tsx";
 
 interface RouterContext {
@@ -180,7 +181,11 @@ const loginRoute = createRoute({
 const settingsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/settings",
-  component: () => <RequireAuth>{null}</RequireAuth>,
+  component: () => (
+    <RequireAuth>
+      <SettingsPage />
+    </RequireAuth>
+  ),
 });
 
 const editorCreateRoute = createRoute({

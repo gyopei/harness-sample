@@ -76,7 +76,7 @@ flowchart LR
 
 | 状況 | 振る舞い |
 |---|---|
-| `/login` を開いた | すぐに `/api/auth/login` へ画面ごと移る（fetch ではない） |
+| `/login` を開いた | すぐに `/api/auth/login` へ、履歴の `/login` を置き換えて画面ごと移る（fetch ではない）。IdP の画面から戻ると、`/login` を開く前の画面に戻る |
 | `/login?error=login_failed` | `.error-messages` にログインできなかったことを表示し、「Sign in」ボタン（`/api/auth/login` へ）を置く |
 
 成功すると、API がセッションの Cookie を設定してホームへ戻す。SPA は起動時の `GET /api/user` で認証状態を決める（[起動時の認証状態の決定](../concepts/auth.md#起動時の認証状態の決定)）。
@@ -90,7 +90,7 @@ flowchart LR
 
 メールアドレスとパスワードは IdP で管理するので、この画面では変えられない。メールアドレスは表示だけする。
 
-ボタン: 「Update Settings」（成功したらプロフィールへ）、「Or click here to logout.」（`.btn-outline-danger`。`POST /api/auth/logout` を呼び、応答の `logoutUrl` へ画面ごと移る。IdP のログアウトのあと、ホームへ戻る）。
+ボタン: 「Update Settings」（成功したらプロフィールへ）、「Or click here to logout.」（`.btn-outline-danger`。`POST /api/auth/logout` を呼び、応答の `logoutUrl` へ、履歴の設定の画面を置き換えて画面ごと移る。IdP のログアウトのあと、ホームへ戻る。戻るを押しても設定の画面には戻らない）。
 
 ### SC-05 記事の作成 / SC-06 記事の編集
 
