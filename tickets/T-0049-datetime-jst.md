@@ -2,7 +2,7 @@
 id: T-0049
 title: 日時を JST にそろえる
 type: debt
-status: review
+status: done
 refs: []
 ---
 
