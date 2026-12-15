@@ -2,7 +2,7 @@
 id: T-0030
 title: DB のパッケージを使える層を、lint で db とリポジトリに絞る
 type: harness
-status: doing
+status: review
 refs: []
 ---
 
@@ -37,3 +37,11 @@ T-0004 の AI レビュー（2026-12-07）で、トランザクションスク�
 T-0006 の作業で、`apps/api/test/lint/layers.test.ts` の `it.each` のテスト名 `"ドメイン層から HTTP層への$nameで落ちる"` が `undefined` になると分かった。Vitest が `$nameで` を1つのキーとして読むため。同じファイルを触るので、このチケットで `$name` のあとに空白を入れる。作業者の判断で、このチケットにまとめる。
 
 作業者の判断（2026-12-15）: 層ごとの今の import を確かめたうえで、対象を HTTP層だけから、db とリポジトリのほかの層すべてに広げた。禁じ方は名前を並べる形にした。題、「やること」、完了条件をこれに合わせて書き直した。
+
+### AI レビュー
+
+- 判断したこと: `pg` は db だけ、`drizzle-orm` は db とリポジトリ層だけが import できるようにした。名前を並べる形にし、eslint-plugin-boundaries の `module.source` で禁じる。`source` は根元の名前で照合するので、`pg/lib/client` や `drizzle-orm/node-postgres` のような下のパスも止まる。lint のテストで、下のパスと型だけの import を確かめている
+- 判断したこと: トランザクションスクリプト層から `drizzle-orm` を使えることを確かめていたテストは、落ちる期待に変えた。今のトランザクションスクリプトは、`db.transaction` の型をリポジトリから受け取り、`drizzle-orm` を直接 import していない
+- 手を付けなかった観点: 名前を並べる形なので、`pg` のほかのドライバーや接続のパッケージ（`postgres`、`pg-pool` など）を入れると、どの層からも使える。依存が増えたときに、lint の設定に名前を足すか考える（作業者）
+- 手を付けなかった観点: リポジトリ層の許す側の lint のテストは `import "drizzle-orm"` だけを確かめる。下のパスまで誤って禁じると、実際のリポジトリが `drizzle-orm/pg-core` を import しているので `just lint` が落ちる
+- 見ていない範囲: apps/api の中で層の外にあるファイル（seed、設定のファイルなど）から DB のパッケージを使えるかは、チケットの範囲外として見ていない
