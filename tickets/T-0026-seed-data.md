@@ -2,7 +2,7 @@
 id: T-0026
 title: シードデータを作り、E2E がデモ用のデータに頼らないようにする
 type: debt
-status: doing
+status: review
 refs: [D-03]
 ---
 
@@ -30,3 +30,14 @@ local で動かして確かめるためのデータを入れる。E2E の一部�
 ## メモ
 
 前提: T-0025
+
+### AI レビュー
+
+- 判断したこと: シードは、ログイン、記事の作成、コメントの投稿と同じトランザクションスクリプトを通して入れる（apps/api/seed/seed.ts）。記事ごとに、同じ著者の同じ題の記事があれば飛ばす。シードのユーザーで先にログインした DB や、途中までしか入っていない DB にも入れるため
+- 判断したこと: `apps/web/e2e/` には、デモ用のデータへの依存がもとからなかった。画面のチケットで移すときに、テストの中でデータを作る形になっていた。`spec/realworld/e2e/` の `TEST_MODE` の切り替え（`helpers/config.ts`）と、どこからも使われていない `helpers/setup.ts` と `helpers/api.ts` を消し、`articles.spec.ts` は SPA の前提で書き直した
+- 判断したこと: docs/concepts/testing.md の、シードを入れる環境から ci を外した。E2E はシードを使わず、シードのスクリプトは結合テストで確かめているため（作業者）
+- 手を付けなかった観点: `spec/realworld/e2e/` は `just check` で流れないので、書き直した `articles.spec.ts` が動くかは確かめていない。T-0022 で `apps/web/e2e/` に移したテストも、ここに残っている
+- 手を付けなかった観点: シードの記事の作成とコメントは別のトランザクションなので、間で止まると、次に流してもその記事のコメントは付かない。シードの記事の題を画面から変えると、次に流したときに元の題の記事がもう1件入る
+- 手を付けなかった観点: シードのテストは、著者を見ずに題だけで入れ済みかを見る実装と、入れ直した記事にコメントを付け直さない実装を止めていない
+- 手を付けなかった観点: E2E と `just dev` は同じ `conduit` の DB を使う。E2E を流すと E2E の記事がたまり、ホームの1ページ目からシードの記事が押し出される
+- 見ていない範囲: `apps/api/seed/` は api の層の lint の対象外（eslint.config.js の `boundaries/include` は `src` だけ）。レビュー役は `addComment`、`upsertUserBySubject`、`loadMigrationConfig` の中身を読んでいない
