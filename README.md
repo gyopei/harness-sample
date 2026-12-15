@@ -27,7 +27,7 @@
 just install   # 依存と、E2E で使う Chromium を入れる
 just up        # PostgreSQL と模擬の IdP（mock-oauth2-server）を Compose で起動する
 just migrate   # DB にマイグレーションを流す
-just seed      # 動かして確かめるためのデータ（ユーザー3人、記事12件）を入れる。入れ済みなら飛ばす
+just seed      # 動かして確かめるためのデータ（ユーザー3人、記事12件）を入れる。入れ済みの記事は飛ばす
 just dev       # Compose の起動とマイグレーションのあと、web と api の開発サーバーを起動する（web は http://localhost:5173）
 just check     # 完了条件（整形、lint、型、テスト、E2E）
 just down      # 止める

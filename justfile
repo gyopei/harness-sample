@@ -36,7 +36,7 @@ dev: up migrate
 migrate:
     DATABASE_URL={{quote(database_url)}} node apps/api/src/adapters/node-migrate.ts
 
-# DB に、動かして確かめるためのシードデータを入れる（入れ済みなら飛ばす）。先に just migrate を流しておく
+# DB に、動かして確かめるためのシードデータを入れる（入れ済みの記事は飛ばす）。先に just migrate を流しておく
 seed:
     DATABASE_URL={{quote(database_url)}} node apps/api/seed/node-seed.ts
 
