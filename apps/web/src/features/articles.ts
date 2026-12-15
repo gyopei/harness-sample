@@ -25,7 +25,6 @@ import {
   type UpdateArticle,
 } from "../api/client/generated/endpoints.ts";
 export type { Article } from "../api/client/generated/endpoints.ts";
-export { ApiError } from "../api/client/api-fetch.ts";
 
 /** 記事の一覧の1件。記事の詳細と違い、本文を持たない。 */
 export type ArticleListItem = MultipleArticlesResponseResponseArticlesItem;

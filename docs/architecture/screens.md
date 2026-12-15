@@ -52,7 +52,7 @@ flowchart LR
 |---|---|
 | ヘッダー | 未ログイン: Home、Sign in。ログイン時: Home、New Article、Settings、自分のプロフィール（アバター `.user-pic` とユーザー名）。表示中のページのリンクに `active` を付ける |
 | フッター | テンプレートどおり |
-| エラー表示 | `ul.error-messages`。APIの `errors` を「キー メッセージ」の形で1行ずつ表示する |
+| エラー表示 | `ul.error-messages`。422 と 409 は API の `errors` を「キー メッセージ」の形で1行ずつ、ほかのエラーは種類ごとに決まった1行を表示する（[エラー処理](../concepts/errors.md#エラー処理)）。操作に失敗したら、その操作のフォームかボタンの近くに出す。画面のデータを読めなかったら、ヘッダーを残して、画面の代わりに出す |
 | 記事のプレビュー | `.article-preview`。著者、日付、♡ボタン（件数つき）、タイトル、説明、タグ、「Read more...」 |
 | ページング | `.pagination` と `.page-item`。現在のページに `active`。1ページ10件。URL の `?page=N` と同期する |
 | アバター | 全員に共通の `default-avatar.svg` を表示する（[ADR-0012](../adr/0012-no-external-resources.md)） |

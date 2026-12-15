@@ -12,6 +12,7 @@ import {
   useDeleteComment,
 } from "../features/comments.ts";
 import { canDeleteComment } from "./article-comments.ts";
+import { ErrorMessages } from "../features/error-messages.tsx";
 import { FavoriteButton, FollowButton } from "../features/social-buttons.tsx";
 
 const avatar = "/default-avatar.svg";
@@ -94,6 +95,7 @@ function ArticleActions({ slug }: { slug: string }) {
       >
         <i className="ion-trash-a" /> Delete Article
       </button>
+      <ErrorMessages error={deleteArticle.error} />
     </span>
   );
 }
@@ -132,27 +134,30 @@ function CommentForm({ slug }: { slug: string }) {
   };
 
   return (
-    <form className="card comment-form" onSubmit={submit}>
-      <div className="card-block">
-        <textarea
-          className="form-control"
-          placeholder="Write a comment..."
-          rows={3}
-          value={body}
-          onChange={(event) => setBody(event.target.value)}
-        ></textarea>
-      </div>
-      <div className="card-footer">
-        <img src={avatar} className="comment-author-img" alt="" />
-        <button
-          type="submit"
-          className="btn btn-sm btn-primary"
-          disabled={addComment.isPending}
-        >
-          Post Comment
-        </button>
-      </div>
-    </form>
+    <>
+      <ErrorMessages error={addComment.error} />
+      <form className="card comment-form" onSubmit={submit}>
+        <div className="card-block">
+          <textarea
+            className="form-control"
+            placeholder="Write a comment..."
+            rows={3}
+            value={body}
+            onChange={(event) => setBody(event.target.value)}
+          ></textarea>
+        </div>
+        <div className="card-footer">
+          <img src={avatar} className="comment-author-img" alt="" />
+          <button
+            type="submit"
+            className="btn btn-sm btn-primary"
+            disabled={addComment.isPending}
+          >
+            Post Comment
+          </button>
+        </div>
+      </form>
+    </>
   );
 }
 
@@ -170,6 +175,7 @@ function CommentCard({
 
   return (
     <div className="card">
+      <ErrorMessages error={deleteComment.error} />
       <div className="card-block">
         <p className="card-text">{comment.body}</p>
       </div>

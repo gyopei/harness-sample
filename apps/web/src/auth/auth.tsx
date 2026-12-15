@@ -26,9 +26,12 @@ declare global {
   }
 }
 
-/** 認証状態と、ログイン中のユーザーを更新した結果で置き換える関数。 */
+/** 認証状態と、それを置き換える関数。 */
 export interface AuthValue extends Auth {
+  /** ログイン中のユーザーを、更新した結果で置き換える。 */
   setUser(user: CurrentUser): void;
+  /** セッションが切れたときに、未ログインの状態にする。 */
+  clearUser(): void;
 }
 
 const AuthContext = createContext<AuthValue | null>(null);
@@ -80,6 +83,7 @@ export function AuthProvider({
     () => ({
       ...auth,
       setUser: (user) => setAuth({ state: "authenticated", user }),
+      clearUser: () => setAuth({ state: "unauthenticated", user: null }),
     }),
     [auth],
   );

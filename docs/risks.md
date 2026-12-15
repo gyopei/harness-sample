@@ -23,12 +23,11 @@
 
 ## 技術的負債
 
-D-02〜D-04 と D-06 は、取り込んだテストが現在の仕様とずれているもの。テストの持ち主は本PJなので、実装に合わせて直す。D-05 は、設計として将来改善するもの。
+D-02、D-03、D-06 は、取り込んだテストが現在の仕様とずれているもの。テストの持ち主は本PJなので、実装に合わせて直す。D-05 は、設計として将来改善するもの。
 
 | ID | 内容 | 原因 | 対応 |
 |---|---|---|---|
-| D-02 | E2E が `localStorage` の `jwtToken` と `__conduit_debug__.getToken()` を前提にしている（`error-handling`、`helpers/debug.ts`、SELECTORS.md のデバッグ用インターフェース） | [ADR-0014](adr/0014-authentication-with-cognito.md) で認証方式を変えた | 「トークンを直接入れて状態を作る」部分を、ログイン操作か `context.addCookies()` に置き換える |
+| D-02 | E2E が `localStorage` の `jwtToken` と `__conduit_debug__.getToken()` を前提にしている（`helpers/debug.ts`、SELECTORS.md のデバッグ用インターフェース） | [ADR-0014](adr/0014-authentication-with-cognito.md) で認証方式を変えた | 「トークンを直接入れて状態を作る」部分を、ログイン操作か `context.addCookies()` に置き換える |
 | D-03 | E2E の一部（`TEST_MODE=spa`）が RealWorld のデモ用データ（`johndoe` など）を前提にしている。シードとずれると、E2E が不安定に落ちる | 取り込んだまま | 当面は、シードデータ（`apps/api/seed/`）に前提のデータを入れて満たす。テストの中で必要なデータを作る形に書き換える |
-| D-04 | `error-handling` の E2E が差し替える API の応答に、`image` フィールドが残っている | [ADR-0012](adr/0012-no-external-resources.md) でプロフィール画像をなくした | E2E を `apps/web/e2e/` に移すときに、応答から `image` を消す |
 | D-05 | 多要素認証と、漏えいしたパスワードの拒否がない（NIST SP 800-63B-4、OWASP が推奨） | 費用を最小にするため、Cognito の無料のプラン（Essentials）の範囲にした。漏えいしたパスワードの拒否は有料の Plus のプランの機能 | 公開するときに入れる。多要素認証は Essentials の範囲で、認証アプリかパスキーで足せる（SMS は SNS の料金がかかる） |
-| D-06 | E2E が、パスワードでのログインと登録の API（`/users/login`、`/users`）と画面（`/register`、ログインのフォーム）を前提にしている（`articles`、`error-handling`、`navigation`、`helpers/`） | [ADR-0014](adr/0014-authentication-with-cognito.md) で認証を IdP に任せた | 残りの E2E を `apps/web/e2e/` に移すときは、登録とログインの操作を、セットアップでログインした状態（`storageState`）に置き換える |
+| D-06 | E2E が、パスワードでのログインと登録の API（`/users/login`、`/users`）と画面（`/register`、ログインのフォーム）を前提にしている（`articles`、`navigation`、`helpers/`） | [ADR-0014](adr/0014-authentication-with-cognito.md) で認証を IdP に任せた | 残りの E2E を `apps/web/e2e/` に移すときは、登録とログインの操作を、セットアップでログインした状態（`storageState`）に置き換える |
