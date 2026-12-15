@@ -1,6 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useAuth } from "../auth/auth.tsx";
 import { useToggleFavorite } from "./articles.ts";
+import { ErrorMessages } from "./error-messages.tsx";
 import { useToggleFollow, type Profile } from "./profiles.ts";
 
 function useLoggedInAction(action: () => void): () => void {
@@ -29,26 +30,34 @@ export function FavoriteButton({
   });
   const color = article.favorited ? "btn-primary" : "btn-outline-primary";
 
-  return variant === "preview" ? (
-    <button
-      type="button"
-      className={`btn btn-sm pull-xs-right ${color}`}
-      disabled={toggle.isPending}
-      onClick={onClick}
-    >
-      <i className="ion-heart"></i> {article.favoritesCount}
-    </button>
-  ) : (
-    <button
-      type="button"
-      className={`btn btn-sm ${color}`}
-      disabled={toggle.isPending}
-      onClick={onClick}
-    >
-      <i className="ion-heart"></i>{" "}
-      {article.favorited ? "Unfavorite" : "Favorite"} Article{" "}
-      <span className="counter">({article.favoritesCount})</span>
-    </button>
+  const button =
+    variant === "preview" ? (
+      <button
+        type="button"
+        className={`btn btn-sm pull-xs-right ${color}`}
+        disabled={toggle.isPending}
+        onClick={onClick}
+      >
+        <i className="ion-heart"></i> {article.favoritesCount}
+      </button>
+    ) : (
+      <button
+        type="button"
+        className={`btn btn-sm ${color}`}
+        disabled={toggle.isPending}
+        onClick={onClick}
+      >
+        <i className="ion-heart"></i>{" "}
+        {article.favorited ? "Unfavorite" : "Favorite"} Article{" "}
+        <span className="counter">({article.favoritesCount})</span>
+      </button>
+    );
+
+  return (
+    <>
+      {button}
+      <ErrorMessages error={toggle.error} />
+    </>
   );
 }
 
@@ -60,14 +69,17 @@ export function FollowButton({ profile }: { profile: Profile }) {
   });
 
   return (
-    <button
-      type="button"
-      className={`btn btn-sm action-btn ${profile.following ? "btn-secondary" : "btn-outline-secondary"}`}
-      disabled={toggle.isPending}
-      onClick={onClick}
-    >
-      <i className="ion-plus-round"></i>{" "}
-      {profile.following ? "Unfollow" : "Follow"} {profile.username}
-    </button>
+    <>
+      <button
+        type="button"
+        className={`btn btn-sm action-btn ${profile.following ? "btn-secondary" : "btn-outline-secondary"}`}
+        disabled={toggle.isPending}
+        onClick={onClick}
+      >
+        <i className="ion-plus-round"></i>{" "}
+        {profile.following ? "Unfollow" : "Follow"} {profile.username}
+      </button>
+      <ErrorMessages error={toggle.error} />
+    </>
   );
 }

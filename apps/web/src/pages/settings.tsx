@@ -1,6 +1,6 @@
 import { type FormEvent, useState } from "react";
 import { useAuth } from "../auth/auth.tsx";
-import { ApiError } from "../features/articles.ts";
+import { ErrorMessages } from "../features/error-messages.tsx";
 import { useLogout, useUpdateCurrentUser } from "../features/user.ts";
 import { updateUserRequest } from "./settings-form.ts";
 
@@ -11,11 +11,6 @@ export function SettingsPage() {
   const logout = useLogout();
   const [username, setUsername] = useState(user?.username ?? "");
   const [bio, setBio] = useState(user?.bio ?? "");
-
-  const errors =
-    update.error instanceof ApiError && update.error.detail.kind === "invalid"
-      ? update.error.detail.errors
-      : null;
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -28,17 +23,7 @@ export function SettingsPage() {
         <div className="row">
           <div className="col-md-6 offset-md-3 col-xs-12">
             <h1 className="text-xs-center">Your Settings</h1>
-            {errors && (
-              <ul className="error-messages">
-                {Object.entries(errors).flatMap(([key, msgs]) =>
-                  msgs.map((msg) => (
-                    <li key={`${key}-${msg}`}>
-                      {key} {msg}
-                    </li>
-                  )),
-                )}
-              </ul>
-            )}
+            <ErrorMessages error={update.error} />
             <form onSubmit={submit}>
               <fieldset>
                 <fieldset className="form-group">
@@ -89,6 +74,7 @@ export function SettingsPage() {
             >
               Or click here to logout.
             </button>
+            <ErrorMessages error={logout.error} />
           </div>
         </div>
       </div>

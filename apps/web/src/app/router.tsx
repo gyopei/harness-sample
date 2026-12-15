@@ -26,8 +26,10 @@ import {
   profileListQuery,
   type ProfileTab,
 } from "../pages/profile.tsx";
+import { RouteError } from "../pages/route-error.tsx";
 import { SettingsPage } from "../pages/settings.tsx";
 import { Header } from "./header.tsx";
+import { useSignOutOnUnauthorized } from "./sign-out-on-unauthorized.ts";
 
 interface RouterContext {
   queryClient: QueryClient;
@@ -36,6 +38,7 @@ interface RouterContext {
 const rootRoute = createRootRouteWithContext<RouterContext>()({
   component: function Root() {
     const { state } = useAuth();
+    useSignOutOnUnauthorized();
     const pathname = useRouterState({ select: (s) => s.location.pathname });
     if (pathname === errorPath) return <Outlet />;
     if (state === "loading") return null;
@@ -230,6 +233,7 @@ export function createRouter(queryClient: QueryClient) {
     ]),
     context: { queryClient },
     defaultPreload: "intent",
+    defaultErrorComponent: RouteError,
   });
 }
 

@@ -31,7 +31,7 @@ flowchart TB
 | app | ルーティング（[画面設計](screens.md)の URL）とルートの loader、全体の設定 | | |
 | auth | 認証状態（`loading` / `authenticated` / `unauthenticated` / `unavailable`）の管理（[起動時の認証状態の決定](../concepts/auth.md#起動時の認証状態の決定)） | pages に依存する | lint |
 | pages | 画面単位の組み立て。URL のクエリ（`page`、`feed`）と表示状態を同期する | API を直接呼ぶ | lint（api/client を import できない） |
-| features | API の呼び出しとキャッシュの更新（お気に入りやフォローの反映）。それを使い、複数の画面で使う部品（お気に入りとフォローのボタン、記事の一覧）（[ADR-0034](../adr/0034-web-features-own-ui.md)） | pages に依存する | lint |
+| features | API の呼び出しとキャッシュの更新（お気に入りやフォローの反映）。それを使い、複数の画面で使う部品（お気に入りとフォローのボタン、記事の一覧、API のエラーの表示）（[ADR-0034](../adr/0034-web-features-own-ui.md)） | pages に依存する | lint |
 | components | 再利用する表示部品 | API を呼ぶ | lint（api/client を import できない） |
 | api/client | 同一オリジンへの通信。API のエラー（422 と 409 の `errors`、401、403、404、5xx、通信エラー、不正な応答）を1つの型にそろえる（[エラー処理と入力検証](../concepts/errors.md)） | | |
 
@@ -60,4 +60,3 @@ api/client のほかのブロックは、ブラウザの通信の機能を直接
 
 - pages: 画面（SC-01〜SC-08）ごとに1つ。
 - features: user の、TanStack Query の読み込みの定義（`queryOptions`）と更新の処理。
-- components: ErrorList。

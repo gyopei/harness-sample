@@ -3,7 +3,6 @@ import { ApiError } from "../../src/api/client/api-fetch.ts";
 import {
   errorMessages,
   isUnauthorized,
-  shouldRetryQuery,
 } from "../../src/features/api-errors.ts";
 
 describe("errorMessages", () => {
@@ -47,25 +46,5 @@ describe("isUnauthorized", () => {
     expect(isUnauthorized(new ApiError({ kind: "unauthorized" }))).toBe(true);
     expect(isUnauthorized(new ApiError({ kind: "forbidden" }))).toBe(false);
     expect(isUnauthorized(new Error("401"))).toBe(false);
-  });
-});
-
-describe("shouldRetryQuery", () => {
-  it.each([
-    { kind: "invalid", status: 422, errors: {} } as const,
-    { kind: "unauthorized" } as const,
-    { kind: "forbidden" } as const,
-    { kind: "not-found" } as const,
-  ])("%o は読み直しても変わらないので、読み直さない", (detail) => {
-    expect(shouldRetryQuery(0, new ApiError(detail))).toBe(false);
-  });
-
-  it("5xx と通信エラーは、3回まで読み直す", () => {
-    const server = new ApiError({ kind: "server", status: 503 });
-    const network = new ApiError({ kind: "network" });
-
-    expect(shouldRetryQuery(0, server)).toBe(true);
-    expect(shouldRetryQuery(2, network)).toBe(true);
-    expect(shouldRetryQuery(3, server)).toBe(false);
   });
 });

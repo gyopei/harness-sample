@@ -43,13 +43,18 @@ test("存在しない記事とプロフィールを開くと、ヘッダーを�
 
 test("画面のデータの読み込みが 5xx なら、ヘッダーを残したまま、サーバーのエラーを出す", async ({
   page,
+  browser,
+  baseURL,
 }) => {
+  const author = await signInAsNewUser(browser, baseURL!);
+  const { slug } = await createArticle(author.request, baseURL!);
+  await author.close();
   await page.route(
-    "**/api/articles/broken-article-e2e",
+    `**/api/articles/${slug}`,
     respondTo("GET", 500, { errors: { server: ["is unavailable"] } }),
   );
 
-  await page.goto("/article/broken-article-e2e");
+  await page.goto(`/article/${slug}`);
 
   await expect(errorMessages(page)).toContainText("Something went wrong");
   await expect(header(page)).toBeVisible();

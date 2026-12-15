@@ -3,12 +3,12 @@ import { Navigate } from "@tanstack/react-router";
 import { type FormEvent, type KeyboardEvent, useState } from "react";
 import { useAuth } from "../auth/auth.tsx";
 import {
-  ApiError,
   articleQuery,
   type Article,
   useCreateArticle,
   useUpdateArticle,
 } from "../features/articles.ts";
+import { ErrorMessages } from "../features/error-messages.tsx";
 
 /** SC-05: 記事の作成。 */
 export function CreateEditorPage() {
@@ -64,11 +64,6 @@ function EditorForm({
   const [tags, setTags] = useState<string[]>(article?.tagList ?? []);
   const [tagInput, setTagInput] = useState("");
 
-  const errors =
-    error instanceof ApiError && error.detail.kind === "invalid"
-      ? error.detail.errors
-      : null;
-
   const addTag = () => {
     const tag = tagInput.trim();
     if (tag && !tags.includes(tag)) setTags([...tags, tag]);
@@ -87,17 +82,7 @@ function EditorForm({
       <div className="container page">
         <div className="row">
           <div className="col-md-10 offset-md-1 col-xs-12">
-            {errors && (
-              <ul className="error-messages">
-                {Object.entries(errors).flatMap(([key, msgs]) =>
-                  msgs.map((msg) => (
-                    <li key={`${key}-${msg}`}>
-                      {key} {msg}
-                    </li>
-                  )),
-                )}
-              </ul>
-            )}
+            <ErrorMessages error={error} />
             <form onSubmit={submit}>
               <fieldset>
                 <fieldset className="form-group">
