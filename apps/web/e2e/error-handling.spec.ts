@@ -129,6 +129,21 @@ test.describe("ログイン済み", () => {
     await expect(page).toHaveURL(idpSignInUrl);
   });
 
+  test("画面のデータの読み込みで 401 が返っても、ログインの画面を通って IdP のログインの画面へ移る", async ({
+    page,
+  }) => {
+    await page.route(
+      (url) => url.pathname === "/api/articles/feed",
+      respondTo("GET", 401, { errors: { session: ["is invalid"] } }),
+    );
+
+    await page.goto("/");
+    await waitForAuthState(page, "authenticated");
+    await page.click('a:has-text("Your Feed")');
+
+    await expect(page).toHaveURL(idpSignInUrl);
+  });
+
   test("記事の更新が 403 なら、フォームに権限がないことを出し、入力を残す", async ({
     page,
     baseURL,
