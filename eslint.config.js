@@ -124,10 +124,18 @@ export default tseslint.config(
               },
             },
             {
-              from: { element: { type: "http" } },
-              disallow: {
-                to: { module: { source: ["drizzle-orm"] } },
+              from: {
+                element: {
+                  types: ["adapter", "http", "transaction-script", "shared"],
+                },
               },
+              disallow: {
+                to: { module: { source: ["pg", "drizzle-orm"] } },
+              },
+            },
+            {
+              from: { element: { type: "repository" } },
+              disallow: { to: { module: { source: ["pg"] } } },
             },
             {
               from: {
