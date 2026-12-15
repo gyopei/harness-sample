@@ -155,7 +155,7 @@ flowchart LR
 | db | データの永続化と整合性（一意制約、外部キー） | [データモデル](architecture/data-model.md) |
 | api-contract | API契約（OpenAPI）と、そこから生成したリクエスト・レスポンスの型と Zod のスキーマ | |
 
-リポジトリ上の配置（予定。理由は [ADR-0003](adr/0003-monorepo.md)）:
+リポジトリ上の配置（`infra/` はまだない。理由は [ADR-0003](adr/0003-monorepo.md)）:
 
 ```
 apps/web/                SPA

@@ -41,4 +41,4 @@ just down      # 止める
 
 ## 状態
 
-2026-12-08 時点: 基本設計（ドラフト）。ハーネス（`just check`: 整形、lint（api の層の依存の向き、web のブロックの依存の向きと `dangerouslySetInnerHTML` の禁止を含む）、型、OpenAPI を読み込めるかのテスト、DB を使うテスト）と、api の骨組み（DB のスキーマとマイグレーション、`GET /healthz`）、web の骨組み（画面の中身はない）、web と api と DB を通した E2E がある。`just check` の前に `just up` で Compose を起動しておく。アプリの機能の実装はまだない。ADRの状態は [ADR の索引](docs/adr/README.md) を参照。
+2026-12-15 時点: api は OpenAPI のすべての操作を、web は画面設計のすべての画面を実装している。`just check`（整形、lint、型、単体テスト、APIテスト、E2E）を、ローカルと CI（GitHub Actions）で流している。AWS（stg）の構成（`infra/`）は、まだない。ADR の状態は [ADR の索引](docs/adr/README.md) を参照。

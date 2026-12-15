@@ -90,10 +90,6 @@ stateDiagram-v2
 
 実装の前に決めておくこと。実装したら、正本はコードとテストに移るので、この節からは消す。
 
-### セッション
-
-- ローカル開発は `http://localhost` で動かす。主要なブラウザは localhost を安全なコンテキストとして扱うので、`Secure` と `__Host-` の Cookie を使える。
-
 ### CSRF 対策
 
 - AWS では、自分のオリジンを CloudFront Function が付ける `X-Forwarded-Host` で決める（独自ドメインを使わないため。[ADR-0007](../adr/0007-aws-hosting.md)）。

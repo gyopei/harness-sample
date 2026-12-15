@@ -117,10 +117,6 @@ flowchart LR
 
 実装の前に決めておくこと。実装したら、正本はコードとテストに移るので、この節からは消す。
 
-### local / ci
-
-- mock-oauth2-server のログイン画面で入力したユーザー名が、そのまま `sub` になる。事前にユーザーを登録しなくてよい。
-
 ### stg
 
 - Aurora は PostgreSQL 17.4 以上（0 ACU に対応する版）。開いたままの接続があると一時停止しないので、DB 側で `idle_session_timeout` を設定する。

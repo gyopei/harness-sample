@@ -25,5 +25,5 @@ Lambda の関数 URL はインターネットから直接呼べるので、Cloud
 ## 影響
 
 - 関数 URL の公開のしかたを [デプロイ](../architecture/deployment.md#stgaws) に、直接の呼び出しを拒否する仕組みを [CSRF 対策](../concepts/auth.md#csrf-対策) に書いた。
-- api/client が本文のハッシュを付けることを [web の構造](../architecture/web.md#ブロックの中身) に書いた。
+- api/client が本文のハッシュを付けることを [web の構造](../architecture/web.md) に書いた。
 - ローカルと CI は CloudFront を通らないので、ハッシュと署名の組み合わせは stg でしか確かめられない。stg のスモークテストに更新の操作を含める（[デプロイと切り戻し](../architecture/deployment.md#デプロイと切り戻し)）。

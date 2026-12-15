@@ -38,4 +38,4 @@ Zod のスキーマを Orval で生成することにすると、Orval は fetch
 - 生成のコマンド（[justfile](../../justfile) の `gen`）と、生成の設定（[packages/api-contract/scripts/generate.ts](../../packages/api-contract/scripts/generate.ts)）。
 - 生成物のずれの検査（[packages/api-contract/test/generated.test.ts](../../packages/api-contract/test/generated.test.ts)）。
 - 依存のインストールのスクリプトの扱い（[pnpm-workspace.yaml](../../pnpm-workspace.yaml)。Orval 経由で入る esbuild）。
-- 技術の選定の表と品質目標の方針（[概要](../overview.md#技術の選定)）、web の api/client の作り方（[web の構造](../architecture/web.md#実装までの決定事項)）。
+- 技術の選定の表と品質目標の方針（[概要](../overview.md#技術の選定)）、web の api/client の作り方（[web の構造](../architecture/web.md)）。
