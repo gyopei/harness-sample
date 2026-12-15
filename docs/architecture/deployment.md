@@ -120,7 +120,6 @@ flowchart LR
 ### local / ci
 
 - mock-oauth2-server のログイン画面で入力したユーザー名が、そのまま `sub` になる。事前にユーザーを登録しなくてよい。
-- シードデータは api のスクリプト（`apps/api/seed/`）で投入する。
 
 ### stg
 

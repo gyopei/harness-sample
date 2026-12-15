@@ -36,6 +36,10 @@ dev: up migrate
 migrate:
     DATABASE_URL={{quote(database_url)}} node apps/api/src/adapters/node-migrate.ts
 
+# DB に、動かして確かめるためのシードデータを入れる（入れ済みの記事は飛ばす）。先に just migrate を流しておく
+seed:
+    DATABASE_URL={{quote(database_url)}} node apps/api/seed/node-seed.ts
+
 # スキーマ（apps/api/src/db/schema.ts）から SQL のマイグレーションを生成する（apps/api/drizzle に足す）。生成した SQL は読んでからコミットする
 gen-migration *args:
     cd apps/api && pnpm exec drizzle-kit generate {{args}}

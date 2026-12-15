@@ -6,7 +6,6 @@ import {
   deleteArticle,
   generateUniqueArticle,
 } from './helpers/articles';
-import { BROWSER_API } from './helpers/config';
 
 test.describe('Articles', () => {
   test.beforeEach(async ({ page }) => {
@@ -95,7 +94,6 @@ test.describe('Articles', () => {
    * practice: clients should handle status code classes, not specific codes.
    */
   test('should delete an article when server returns 200 instead of 204', async ({ page }) => {
-    test.skip(!BROWSER_API, 'SPA-only: tests client-side HTTP status code handling via page.route()');
     const article = generateUniqueArticle();
 
     await createArticle(page, article);
@@ -198,27 +196,23 @@ test.describe('Articles', () => {
       await page.waitForTimeout(100);
     }
 
-    // Intercept the PUT request to verify tagList is sent as [] (SPA-only: fullstack doesn't use fetch)
+    // Intercept the PUT request to verify tagList is sent as []
     let capturedTagList: unknown = undefined;
-    if (BROWSER_API) {
-      await page.route('**/api/articles/*', async route => {
-        if (route.request().method() === 'PUT') {
-          const body = route.request().postDataJSON();
-          capturedTagList = body?.article?.tagList;
-          await route.continue();
-        } else {
-          await route.continue();
-        }
-      });
-    }
+    await page.route('**/api/articles/*', async route => {
+      if (route.request().method() === 'PUT') {
+        const body = route.request().postDataJSON();
+        capturedTagList = body?.article?.tagList;
+        await route.continue();
+      } else {
+        await route.continue();
+      }
+    });
 
     // Publish
     await Promise.all([page.waitForURL(/\/article\/.+/), page.click('button:has-text("Publish Article")')]);
 
-    // Verify the frontend sent tagList: [] (not undefined/omitted) — SPA only
-    if (BROWSER_API) {
-      expect(capturedTagList).toEqual([]);
-    }
+    // Verify the frontend sent tagList: [] (not undefined/omitted)
+    expect(capturedTagList).toEqual([]);
 
     // Verify no tags on the article page
     await expect(page.locator('.tag-list .tag-default')).toHaveCount(0);
