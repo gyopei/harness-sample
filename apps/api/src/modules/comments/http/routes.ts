@@ -4,6 +4,7 @@ import {
   DeleteArticleCommentParams,
 } from "@conduit/api-contract/zod";
 import type { AppEnv } from "../../../http/env.ts";
+import { withJstDates } from "../../../http/datetime.ts";
 import { parseInput, readJsonBody } from "../../../http/input.ts";
 import { requireUserId } from "../../../http/require-user.ts";
 import { addComment } from "../transaction-scripts/add-comment.ts";
@@ -22,7 +23,7 @@ export function commentRoutes(deps: {
       c.req.param("slug")!,
       c.get("userId"),
     );
-    return c.json({ comments });
+    return c.json(withJstDates({ comments }));
   });
 
   routes.post("/", async (c) => {
@@ -37,7 +38,7 @@ export function commentRoutes(deps: {
       c.req.param("slug")!,
       input.body,
     );
-    return c.json({ comment }, 201);
+    return c.json(withJstDates({ comment }), 201);
   });
 
   routes.delete("/:id", async (c) => {

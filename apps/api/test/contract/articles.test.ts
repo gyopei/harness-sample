@@ -103,14 +103,23 @@ async function articleRows() {
   );
 }
 
-/** 作成と更新の時刻を過去にずらす。同じミリ秒の中で更新しても updatedAt の変化を確かめられるようにするため。 */
+const jstTimestamp = expect.stringMatching(
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}\+09:00$/,
+);
+
+/**
+ * 作成と更新の時刻を過去にずらし、API が返すはずの JST の日時を返す。
+ * 同じミリ秒の中で更新しても updatedAt の変化を確かめられるようにするため。
+ */
 async function backdate(slug: string) {
-  const past = new Date("2026-01-01T00:00:00.000Z");
   await database.db
     .update(articles)
-    .set({ createdAt: past, updatedAt: past })
+    .set({
+      createdAt: new Date("2026-01-01T00:00:00.000Z"),
+      updatedAt: new Date("2026-01-01T00:00:00.000Z"),
+    })
     .where(eq(articles.slug, slug));
-  return past.toISOString();
+  return "2026-01-01T09:00:00.000+09:00";
 }
 
 describe("POST /api/articles", () => {
@@ -131,12 +140,8 @@ describe("POST /api/articles", () => {
         description: "Test description",
         body: "Test body content",
         tagList: ["dragons", "training"],
-        createdAt: expect.stringMatching(
-          /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/,
-        ),
-        updatedAt: expect.stringMatching(
-          /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/,
-        ),
+        createdAt: jstTimestamp,
+        updatedAt: jstTimestamp,
         favorited: false,
         favoritesCount: 0,
         author: { username: "alice", bio: null, following: false },

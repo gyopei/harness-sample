@@ -7,6 +7,7 @@ import {
 } from "@conduit/api-contract/zod";
 import { ValidationError } from "../../../shared/errors.ts";
 import type { AppEnv } from "../../../http/env.ts";
+import { withJstDates } from "../../../http/datetime.ts";
 import { parseInput, readJsonBody } from "../../../http/input.ts";
 import { requireUserId } from "../../../http/require-user.ts";
 import { createArticle } from "../transaction-scripts/create-article.ts";
@@ -28,13 +29,15 @@ export function articleRoutes(deps: {
 
   routes.get("/", async (c) => {
     const query = parseInput(GetArticlesQueryParams, c.req.query());
-    return c.json(await listArticles(deps.db, c.get("userId"), query));
+    return c.json(
+      withJstDates(await listArticles(deps.db, c.get("userId"), query)),
+    );
   });
 
   routes.get("/feed", async (c) => {
     const userId = requireUserId(c);
     const page = parseInput(GetArticlesFeedQueryParams, c.req.query());
-    return c.json(await listFeed(deps.db, userId, page));
+    return c.json(withJstDates(await listFeed(deps.db, userId, page)));
   });
 
   routes.post("/", async (c) => {
@@ -44,7 +47,7 @@ export function articleRoutes(deps: {
       await readJsonBody(c),
     );
     const article = await createArticle(deps.db, userId, input);
-    return c.json({ article }, 201);
+    return c.json(withJstDates({ article }), 201);
   });
 
   routes.get("/:slug", async (c) => {
@@ -53,7 +56,7 @@ export function articleRoutes(deps: {
       c.req.param("slug"),
       c.get("userId"),
     );
-    return c.json({ article });
+    return c.json(withJstDates({ article }));
   });
 
   routes.put("/:slug", async (c) => {
@@ -71,7 +74,7 @@ export function articleRoutes(deps: {
       c.req.param("slug"),
       changes,
     );
-    return c.json({ article });
+    return c.json(withJstDates({ article }));
   });
 
   routes.delete("/:slug", async (c) => {
@@ -83,7 +86,7 @@ export function articleRoutes(deps: {
   routes.post("/:slug/favorite", async (c) => {
     const userId = requireUserId(c);
     const article = await favoriteArticle(deps.db, userId, c.req.param("slug"));
-    return c.json({ article });
+    return c.json(withJstDates({ article }));
   });
 
   routes.delete("/:slug/favorite", async (c) => {
@@ -93,7 +96,7 @@ export function articleRoutes(deps: {
       userId,
       c.req.param("slug"),
     );
-    return c.json({ article });
+    return c.json(withJstDates({ article }));
   });
 
   return routes;

@@ -52,7 +52,9 @@ async function signedIn(
 
 const anonymous = () => createClient({ app, origin: appOrigin });
 
-const timestamp = expect.stringMatching(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/);
+const timestamp = expect.stringMatching(
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}\+09:00$/,
+);
 
 /** request のユーザーで記事を作り、slug を返す。 */
 async function createArticle(request: ApiRequest, title = "Comment Article") {

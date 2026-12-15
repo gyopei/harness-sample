@@ -125,6 +125,25 @@ describe("GET /api/articles", () => {
     ]);
   });
 
+  it("記事の日時は、ミリ秒付きで +09:00 を付けた JST で返す", async () => {
+    const { request } = await signedIn("alice");
+    const article = await createArticle(request);
+    await database.db
+      .update(articles)
+      .set({
+        createdAt: new Date("2026-12-31T15:30:00.000Z"),
+        updatedAt: new Date("2026-12-31T15:30:00.123Z"),
+      })
+      .where(eq(articles.slug, article.slug));
+
+    const { body } = await list(anonymous(), "/api/articles");
+
+    expect(body.articles[0]).toMatchObject({
+      createdAt: "2027-01-01T00:30:00.000+09:00",
+      updatedAt: "2027-01-01T00:30:00.123+09:00",
+    });
+  });
+
   it("並び順は作成の時刻で決め、更新の時刻と ID には依らない", async () => {
     const { request } = await signedIn("alice");
     const older = await createArticle(request, { title: "Older" });
