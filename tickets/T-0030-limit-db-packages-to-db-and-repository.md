@@ -2,7 +2,7 @@
 id: T-0030
 title: DB のパッケージを使える層を、lint で db とリポジトリに絞る
 type: harness
-status: review
+status: done
 refs: []
 ---
 
