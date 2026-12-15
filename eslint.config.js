@@ -65,8 +65,6 @@ const apiDomainFiles = [
 export default tseslint.config(
   {
     ignores: [
-      // RealWorld から取り込んだもののうち、まだ移していないもの。今は参考の資料として残している
-      "spec/",
       // OpenAPI から生成したもの。道具の出力のまま置く
       "packages/api-contract/src/generated/",
       "apps/web/src/api/client/generated/",

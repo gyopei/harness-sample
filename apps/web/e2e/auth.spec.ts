@@ -128,11 +128,16 @@ test.describe("未ログイン", () => {
     });
   }
 
-  test("ホームのヘッダーは Home と Sign in で、Home に active が付く", async ({
+  test("ホームのヘッダーは Home と Sign in で、Home に active が付く。ロゴはホームへのリンク", async ({
     page,
   }) => {
     await page.goto("/");
     await waitForAuthState(page, "unauthenticated");
+
+    await expect(page.locator("nav.navbar a.navbar-brand")).toHaveAttribute(
+      "href",
+      "/",
+    );
 
     const links = page.locator("nav.navbar a.nav-link");
     await expect(links).toHaveText(["Home", "Sign in"]);

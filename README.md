@@ -13,7 +13,7 @@
 |---|---|---|
 | `docs/` | 設計書と ADR | [設計書の README](docs/README.md)。最初に読むのは [概要](docs/overview.md) |
 | `packages/api-contract/` | API契約の正本（OpenAPI） | [openapi.yml](packages/api-contract/openapi.yml) |
-| `spec/realworld/` | RealWorld から取り込んだもののうち、まだ移していないもの（テスト、画面の素材、参考資料） | [取り込み元の記録](spec/realworld/UPSTREAM.md) |
+| `spec/realworld/` | RealWorld から取り込んだものの出どころとライセンス | [取り込み元の記録](spec/realworld/UPSTREAM.md) |
 | `CONTRIBUTING.md` | 作業の約束（コミット、PR） | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | `AGENTS.md` | AI エージェントの入口（地図） | [AGENTS.md](AGENTS.md) |
 | `tickets/` | チケット。本来は外部のタスク管理ツールで管理するもので、サンプルとして見せるために置いている | [チケットの README](tickets/README.md) |
