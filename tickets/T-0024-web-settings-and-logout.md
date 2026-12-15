@@ -35,7 +35,7 @@ SC-04 の画面。[SC-04 設定](../docs/architecture/screens.md#sc-04-設定)�
 
 ### AI レビュー
 
-- 判断したこと: ログアウトは `logoutUrl` へ履歴を置き換えて移る（`location.replace`）。戻るを押したときに設定の画面からログインへ送られないようにするため。E2E で確かめ、SC-04 にも書いた。SC-02 のログインにも同じ抜けがあるが、範囲外なので手を付けていない
+- 判断したこと: ログアウトは `logoutUrl` へ履歴を置き換えて移る（`location.replace`）。戻るを押したときに設定の画面からログインへ送られないようにするため。E2E で確かめ、SC-04 にも書いた。SC-04 に書いたことで、同じ移り方をしている SC-02 のログインとそろわなくなったので、SC-02 にも書いた
 - 判断したこと: bio が空か空白だけなら null を送る。API は空の bio を `can't be blank` で断るため。前後の空白と改行は削らずに送る（OpenAPI の共通の約束）
 - 判断したこと: `docs/risks.md` の D-04 と D-06 は、残るずれがあるので行を残し、このチケットで消した E2E の分だけ削った。D-02 からも、消した `settings` を外した
 - 判断したこと: D-06 に `error-handling` を足した。`spec/realworld/e2e/error-handling.spec.ts` も `/users/login` と `/register` を前提にしているが、直す前の行から漏れていた
