@@ -2,7 +2,7 @@
 id: T-0025
 title: 画面のエラー表示をそろえる
 type: feature
-status: review
+status: done
 refs: []
 ---
 
