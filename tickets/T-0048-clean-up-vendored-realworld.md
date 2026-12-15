@@ -2,7 +2,7 @@
 id: T-0048
 title: spec/realworld/ に残った、取り込んだテストと資料を片づける
 type: debt
-status: proposed
+status: todo
 refs: [D-02, D-06]
 ---
 
