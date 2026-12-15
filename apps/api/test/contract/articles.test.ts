@@ -103,7 +103,6 @@ async function articleRows() {
   );
 }
 
-/** API が返す日時の形。ミリ秒付きで、JST の時差 +09:00 を付ける。 */
 const jstTimestamp = expect.stringMatching(
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}\+09:00$/,
 );
