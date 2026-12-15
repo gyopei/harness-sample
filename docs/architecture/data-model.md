@@ -66,14 +66,9 @@ erDiagram
 
 ## 一覧クエリの方針
 
-一覧の表示に必要な情報（著者、タグ、お気に入りの件数、閲覧者から見た状態）を、記事ごとにクエリを投げずにまとめて取る（[ADR-0005](../adr/0005-orm-and-migration.md)）。フィードも、絞り込みの条件が違うだけで同じ流れになる。
+一覧の表示に必要な情報（著者、タグ、お気に入りの件数、閲覧者から見た状態）を、記事ごとにクエリを投げずにまとめて取る（[ADR-0005](../adr/0005-orm-and-migration.md)）。フィードも、絞り込みの条件が違うだけで同じ流れになる。記事の件数によらずクエリの数が変わらないことは、結合テストで確かめる。
 
-- 条件（tag、author、favorited、フィード）で記事のIDを絞り、`created_at DESC, id DESC` で並べ、`LIMIT/OFFSET` をかける。
-- 絞った記事について、tagList、favoritesCount、favorited、author.following をまとめて取得する（相関サブクエリか LATERAL JOIN。記事ごとにクエリを投げない）。
-- 件数（articlesCount）は別のクエリで数える。
-- `favoritesCount` を articles の列に持つ（非正規化）ことは、一覧が遅いと分かってから検討する。
-
-設計書で書く `DESC` は、PostgreSQL の意味（NULL を先頭に並べる。`NULLS FIRST`）とする。Drizzle の `.desc()` は `NULLS LAST` の索引を作り、`ORDER BY ... DESC` と並びが合わずに並べ替えを省けないので、降順の索引には `NULLS FIRST` を明記する。
+`favoritesCount` を articles の列に持つ（非正規化）ことは、一覧が遅いと分かってから検討する。
 
 ## マイグレーション
 
@@ -84,27 +79,3 @@ erDiagram
   - 運用開始まで: そのまま入れてよい。切り戻しでスキーマと api が合わなくなったら、stg の DB を作り直してシードを入れ直す。
   - 運用開始のあと: expand / contract の2回のリリースに分ける。DB を新しいスキーマにしたまま、api を前のバージョンに戻せるようにするため（[デプロイと切り戻し](deployment.md#デプロイと切り戻し)）。
 - マイグレーションは api とは別の Lambda のエントリーで、デプロイの流れの中で実行する（[デプロイと切り戻し](deployment.md#デプロイと切り戻し)）。
-
-## 実装までの決定事項
-
-実装の前に決めておくこと。実装したら、正本はコードとテストに移るので、この節からは消す。
-
-### APIのフィールドとの対応
-
-OpenAPI のスキーマの全フィールドが、どこから来るかを示す。
-
-| スキーマ | フィールド | 出どころ |
-|---|---|---|
-| User | email, username, bio | users の同名の列 |
-| Profile | username, bio | users |
-| Profile | following | 算出: 閲覧者がいて、follows に（閲覧者, 対象）の行があれば true |
-| Article | slug, title, description, body | articles。一覧APIでは body を返さない |
-| Article | tagList | 算出: article_tags と tags を position の順に結合 |
-| Article | createdAt, updatedAt | articles.created_at / updated_at（ISO 8601） |
-| Article | favorited | 算出: 閲覧者がいて、favorites に（閲覧者, 記事）の行があれば true |
-| Article | favoritesCount | 算出: favorites の記事ごとの件数 |
-| Article | author | Profile と同じ（記事の著者） |
-| Comment | id, body, createdAt, updatedAt | comments |
-| Comment | author | Profile と同じ（コメントの投稿者） |
-| Multiple Articles | articlesCount | 算出: ページングをかける前の、条件に合う件数 |
-| （Cookie） | `__Host-session` | sessions.id_hash（IDのハッシュ）。JSON の応答には含めない |

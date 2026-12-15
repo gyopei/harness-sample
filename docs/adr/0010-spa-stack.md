@@ -37,7 +37,7 @@ SPA は React と TypeScript で作る（[制約](../overview.md#技術的制約
 
 - SPA は静的ファイルとして CloudFront と S3 で配信する（[デプロイ](../architecture/deployment.md#stgaws)）。
 - 最初の表示はクライアントでの描画になるので、SEO はスコープ外にする（[web の構造](../architecture/web.md#技術の使い方)）。
-- ブロックの中身と技術の使い方を [web の構造](../architecture/web.md#実装までの決定事項) に書いた。
+- ブロックの中身と技術の使い方を [web の構造](../architecture/web.md) に書いた。
 - 記事の本文の描画と `dangerouslySetInnerHTML` の禁止を [XSS 対策](../concepts/xss.md) に書いた。
 - 送る前に検証しないことを [エラー処理と入力検証](../concepts/errors.md#入力検証) に書いた。
 - web の単体テストの対象と、E2E が結合テストの役割を持つことを [テストと品質ゲート](../concepts/testing.md) に書いた。

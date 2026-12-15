@@ -23,4 +23,4 @@ API の操作は20ほどで、web から API を呼ぶ処理に複雑なもの�
 ## 影響
 
 - api-contract のパッケージが持つもの（[全体構成](../overview.md#全体構成)）。
-- web の api/client の作り方（[web の構造](../architecture/web.md#実装までの決定事項)）。
+- web の api/client の作り方（[web の構造](../architecture/web.md)）。

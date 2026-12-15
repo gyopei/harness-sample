@@ -38,7 +38,3 @@ just down      # 止める
 - シードのユーザーとしてログインするには、模擬の IdP のログイン画面のユーザー名に `seed-alice`、`seed-bob`、`seed-carol` のどれかを入れる。E2E はシードに頼らず、使うデータをテストの中で作る。
 - E2E（`just e2e`）は、web をビルドし、Compose の `full` プロファイルで api と、ビルドした web を配信するコンテナを起動し直してから流す。web のコンテナは `localhost:4173` で待ち受ける。
 - スキーマを変えたら、`just gen-migration` で SQL のマイグレーションを作り、読んでからコミットする（[マイグレーション](docs/architecture/data-model.md#マイグレーション)）。
-
-## 状態
-
-2026-12-08 時点: 基本設計（ドラフト）。ハーネス（`just check`: 整形、lint（api の層の依存の向き、web のブロックの依存の向きと `dangerouslySetInnerHTML` の禁止を含む）、型、OpenAPI を読み込めるかのテスト、DB を使うテスト）と、api の骨組み（DB のスキーマとマイグレーション、`GET /healthz`）、web の骨組み（画面の中身はない）、web と api と DB を通した E2E がある。`just check` の前に `just up` で Compose を起動しておく。アプリの機能の実装はまだない。ADRの状態は [ADR の索引](docs/adr/README.md) を参照。

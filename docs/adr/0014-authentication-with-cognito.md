@@ -39,4 +39,4 @@ Amazon Cognito のユーザープール（Essentials のプラン）は、月 10
 - RealWorld の仕様から大きく離れる。ログインと新規登録の API がなくなり、設定画面からメールアドレスとパスワードの欄がなくなる。取り込んだテストの書き直しは [技術的負債](../risks.md#技術的負債)で管理する。
 - API から Cognito への通信（トークンの交換、鍵の取得）が要る。VPC の中の Lambda から外に出る道は [ADR-0015](0015-lambda-ipv6-egress.md) で決める。
 - 模擬の OIDC サーバーと Cognito で、トークンの中身が違うと、本番でだけ失敗する（[R-08](../risks.md#リスク)）。
-- `__Host-` の Cookie は安全なコンテキスト（HTTPS）が前提になる。ローカル開発での扱いは [認証と認可](../concepts/auth.md#セッション) にある。
+- `__Host-` の Cookie は安全なコンテキスト（HTTPS）が前提になる。ローカル開発での扱いは [認証と認可](../concepts/auth.md) にある。

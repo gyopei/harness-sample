@@ -50,13 +50,13 @@ flowchart LR
 
 | 部品 | 内容 |
 |---|---|
-| ヘッダー | 未ログイン: Home、Sign in。ログイン時: Home、New Article、Settings、自分のプロフィール（アバター `.user-pic` とユーザー名）。表示中のページのリンクに `active` を付ける |
+| ヘッダー | 未ログイン: Home、Sign in。ログイン時: Home、New Article、Settings、自分のプロフィール（アバターとユーザー名）。表示中のページのリンクを強調する |
 | フッター | テンプレートどおり |
-| エラー表示 | `ul.error-messages`。422 と 409 は API の `errors` を「キー メッセージ」の形で1行ずつ、ほかのエラーは種類ごとに決まった1行を表示する（[エラー処理](../concepts/errors.md#エラー処理)）。操作に失敗したら、その操作のフォームかボタンの近くに出す。画面のデータを読めなかったら、ヘッダーを残して、画面の代わりに出す |
-| 記事のプレビュー | `.article-preview`。著者、日付、♡ボタン（件数つき）、タイトル、説明、タグ、「Read more...」 |
-| ページング | `.pagination` と `.page-item`。現在のページに `active`。1ページ10件。URL の `?page=N` と同期する |
+| エラー表示 | 422 と 409 は API の `errors` を「キー メッセージ」の形で1行ずつ、ほかのエラーは種類ごとに決まった1行を表示する（[エラー処理](../concepts/errors.md#エラー処理)）。操作に失敗したら、その操作のフォームかボタンの近くに出す。画面のデータを読めなかったら、ヘッダーを残して、画面の代わりに出す |
+| 記事のプレビュー | 著者、日付、♡ボタン（件数つき）、タイトル、説明、タグ、「Read more...」 |
+| ページング | 現在のページを強調する。1ページ10件。URL の `?page=N` と同期する |
 | アバター | 全員に共通の `default-avatar.svg` を表示する（[ADR-0012](../adr/0012-no-external-resources.md)） |
-| エラー画面 | `/error`（`.error-page`）。認証状態が `unavailable` になったら移る（[起動時の認証状態の決定](../concepts/auth.md#起動時の認証状態の決定)）。api を呼ばない静的な画面で、ヘッダーは出さない。文言と、ページごと読み込み直す「Back to home」（`/` へ）を置く |
+| エラー画面 | `/error`。認証状態が `unavailable` になったら移る（[起動時の認証状態の決定](../concepts/auth.md#起動時の認証状態の決定)）。api を呼ばない静的な画面で、ヘッダーは出さない。文言と、ページごと読み込み直す「Back to home」（`/` へ）を置く |
 | デバッグ用インターフェース | `window.__conduit_debug__`（getAuthState、getCurrentUser）。E2E が認証状態を確かめるために使う。トークンは扱わない（E2E の側の対応は [D-02](../risks.md#技術的負債)） |
 
 ## 画面ごとの詳細
@@ -67,7 +67,7 @@ flowchart LR
 |---|---|
 | タブ | Your Feed（ログイン時のみ。`/?feed=following`）、Global Feed（`/`）、タグ名（タグを選んだとき。`/tag/:tag`） |
 | サイドバー | Popular Tags（`GET /api/tags` の結果を最大20件表示）。クリックすると `/tag/:tag` へ |
-| 空のとき | Your Feed が空なら `.empty-feed-message` に「Your feed is empty」と Global Feed へのリンク（`a[href="/"]`） |
+| 空のとき | Your Feed が空なら、空であることと Global Feed へのリンク |
 | アクション | ♡ボタンでお気に入りを切り替える（未ログインなら `/login` へ）。タブを切り替えたらページを1に戻す |
 
 ### SC-02 ログイン
@@ -77,20 +77,20 @@ flowchart LR
 | 状況 | 振る舞い |
 |---|---|
 | `/login` を開いた | すぐに `/api/auth/login` へ、履歴の `/login` を置き換えて画面ごと移る（fetch ではない）。IdP の画面から戻ると、`/login` を開く前の画面に戻る |
-| `/login?error=login_failed` | `.error-messages` にログインできなかったことを表示し、「Sign in」ボタン（`/api/auth/login` へ）を置く |
+| `/login?error=login_failed` | ログインできなかったことを表示し、「Sign in」ボタン（`/api/auth/login` へ）を置く |
 
 成功すると、API がセッションの Cookie を設定してホームへ戻す。SPA は起動時の `GET /api/user` で認証状態を決める（[起動時の認証状態の決定](../concepts/auth.md#起動時の認証状態の決定)）。
 
 ### SC-04 設定
 
-| 入力欄（`name`） | 初期値 | 備考 |
+| 入力欄 | 初期値 | 備考 |
 |---|---|---|
 | `username` | 現在の値 | |
 | `bio` | 現在の値（null は空文字） | textarea |
 
 メールアドレスとパスワードは IdP で管理するので、この画面では変えられない。メールアドレスは表示だけする。
 
-ボタン: 「Update Settings」（成功したらプロフィールへ）、「Or click here to logout.」（`.btn-outline-danger`。`POST /api/auth/logout` を呼び、応答の `logoutUrl` へ、履歴の設定の画面を置き換えて画面ごと移る。IdP のログアウトのあと、ホームへ戻る。戻るを押しても設定の画面には戻らない）。
+ボタン: 「Update Settings」（成功したらプロフィールへ）、「Or click here to logout.」（`POST /api/auth/logout` を呼び、応答の `logoutUrl` へ、履歴の設定の画面を置き換えて画面ごと移る。IdP のログアウトのあと、ホームへ戻る。戻るを押しても設定の画面には戻らない）。
 
 ### SC-05 記事の作成 / SC-06 記事の編集
 
@@ -99,7 +99,7 @@ flowchart LR
 | `title` | ○ | |
 | `description` | ○ | |
 | `body` | ○ | textarea。Markdown |
-| タグ（`placeholder="Enter tags"`） | | Enter で追加し、×で外す。編集時に全部外すこともできる |
+| タグ | | Enter で追加し、×で外す。編集時に全部外すこともできる |
 
 ボタン: 「Publish Article」。編集画面は、著者以外が開いたら記事の詳細へ戻す（APIも403で拒否する）。
 
@@ -108,14 +108,14 @@ flowchart LR
 | 領域 | 内容 |
 |---|---|
 | バナー | タイトル、著者、日付。著者本人なら「Edit Article」「Delete Article」、他人なら「Follow / Unfollow {username}」と「Favorite / Unfavorite」（件数つき） |
-| 本文 | `.article-content`。Markdown を描画する。生の HTML は要素として描画せず、文字のまま出す（[XSS 対策](../concepts/xss.md)）。タグ一覧 |
-| コメント | ログイン時は投稿フォーム（`placeholder="Write a comment..."`、「Post Comment」。投稿後は空に戻す）。未ログイン時は「Sign in」へのリンク。コメントは新しい順。自分のコメントにだけ削除アイコン（`.mod-options .ion-trash-a`） |
+| 本文 | Markdown を描画する。生の HTML は要素として描画せず、文字のまま出す（[XSS 対策](../concepts/xss.md)）。タグ一覧 |
+| コメント | ログイン時は投稿フォーム（「Post Comment」。投稿後は空に戻す）。未ログイン時は「Sign in」へのリンク。コメントは新しい順。自分のコメントにだけ削除アイコン |
 
 ### SC-08 プロフィール
 
 | 領域 | 内容 |
 |---|---|
-| ユーザー情報 | `.user-info`。アバター（`.user-img`）、ユーザー名、bio（null なら何も表示しない）。本人なら「Edit Profile Settings」（`/settings` へのリンク）、他人なら「Follow / Unfollow {username}」 |
+| ユーザー情報 | アバター、ユーザー名、bio（null なら何も表示しない）。本人なら「Edit Profile Settings」（`/settings` へのリンク）、他人なら「Follow / Unfollow {username}」 |
 | タブ | My Articles（`/profile/:username`、`author=`）、Favorited Articles（`/profile/:username/favorites`、`favorited=`） |
 | 一覧 | 記事のプレビューとページング |
 | 存在しないユーザー | エラーを表示する（白い画面にしない） |
