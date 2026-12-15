@@ -38,7 +38,3 @@ just down      # 止める
 - シードのユーザーとしてログインするには、模擬の IdP のログイン画面のユーザー名に `seed-alice`、`seed-bob`、`seed-carol` のどれかを入れる。E2E はシードに頼らず、使うデータをテストの中で作る。
 - E2E（`just e2e`）は、web をビルドし、Compose の `full` プロファイルで api と、ビルドした web を配信するコンテナを起動し直してから流す。web のコンテナは `localhost:4173` で待ち受ける。
 - スキーマを変えたら、`just gen-migration` で SQL のマイグレーションを作り、読んでからコミットする（[マイグレーション](docs/architecture/data-model.md#マイグレーション)）。
-
-## 状態
-
-2026-12-15 時点: api は OpenAPI のすべての操作を、web は画面設計のすべての画面を実装している。`just check`（整形、lint、型、単体テスト、APIテスト、E2E）を、ローカルと CI（GitHub Actions）で流している。AWS（stg）の構成（`infra/`）は、まだない。ADR の状態は [ADR の索引](docs/adr/README.md) を参照。
