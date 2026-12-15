@@ -2,7 +2,7 @@
 id: T-0026
 title: シードデータを作り、E2E がデモ用のデータに頼らないようにする
 type: debt
-status: todo
+status: doing
 refs: [D-03]
 ---
 
