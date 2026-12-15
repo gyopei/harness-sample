@@ -233,8 +233,10 @@ describe("外部のパッケージへの依存", () => {
     async (from) => {
       for (const code of [
         `import "pg";\n`,
+        `import "pg/lib/client";\n`,
         `import "drizzle-orm";\n`,
         `import "drizzle-orm/pg-core";\n`,
+        `import "drizzle-orm/node-postgres";\n`,
         `import type { Pool } from "pg";\nexport type X = Pool;\n`,
       ]) {
         const messages = await lint(`${fixtureSrc}/${layerFiles[from]}`, code);
@@ -245,12 +247,18 @@ describe("外部のパッケージへの依存", () => {
   );
 
   it("リポジトリ層から pg への import で落ちる（リポジトリは drizzle を通す）", async () => {
-    const messages = await lint(
-      `${fixtureSrc}/${layerFiles.repository}`,
+    for (const code of [
       `import "pg";\n`,
-    );
+      `import "pg/lib/client";\n`,
+      `import type { Pool } from "pg";\nexport type X = Pool;\n`,
+    ]) {
+      const messages = await lint(
+        `${fixtureSrc}/${layerFiles.repository}`,
+        code,
+      );
 
-    expect(ruleIds(messages)).toEqual(["boundaries/dependencies"]);
+      expect(ruleIds(messages)).toEqual(["boundaries/dependencies"]);
+    }
   });
 
   it("db から pg と drizzle-orm への import は通る", async () => {
