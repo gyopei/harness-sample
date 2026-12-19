@@ -70,5 +70,24 @@ e2e *args: migrate
     docker compose --profile full up -d --wait --force-recreate api web
     pnpm --filter @conduit/web exec playwright test {{args}}
 
+# 道具の版が mise.toml の宣言と同じかを確かめる（Node、just、E2E の api のコンテナの Node）
+versions:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    node_version=$(mise current node)
+    just_version=$(mise current just)
+    if [ "$(node --version)" != "v$node_version" ]; then
+      echo "Node の版が mise.toml の宣言（$node_version）と違う: $(node --version)。mise install で入れ、mise の PATH の Node を使う" >&2
+      exit 1
+    fi
+    if [ "$({{just_executable()}} --version)" != "just $just_version" ]; then
+      echo "just の版が mise.toml の宣言（$just_version）と違う: $({{just_executable()}} --version)。mise install で入れ、mise の PATH の just を使う" >&2
+      exit 1
+    fi
+    if ! grep -qF "image: node:$node_version-alpine" compose.yaml; then
+      echo "compose.yaml の api のイメージの Node の版を、mise.toml の宣言（$node_version）に合わせる" >&2
+      exit 1
+    fi
+
 # 完了条件。これが通れば終わり（DB を使うテストがあるので、先に just up で起動しておく）
-check: lint test e2e
+check: versions lint test e2e
