@@ -2,7 +2,7 @@
 id: T-0062
 title: 品質ゲートの方向性と、毎回のゲートに入れる基準を、テストと品質ゲートに書く
 type: docs
-status: proposed
+status: todo
 refs: [QS-01, QS-03]
 ---
 

@@ -2,7 +2,7 @@
 id: T-0055
 title: 常設のネットワーク（VPC、Egress-only IGW）と Aurora Serverless v2 を作る
 type: harness
-status: proposed
+status: todo
 refs: []
 ---
 

@@ -2,7 +2,7 @@
 id: T-0051
 title: infra の骨組みを作り、synth と cdk-nag を just check に入れる
 type: harness
-status: proposed
+status: todo
 refs: []
 ---
 

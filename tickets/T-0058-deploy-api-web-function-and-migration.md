@@ -2,7 +2,7 @@
 id: T-0058
 title: api の Web Function とマイグレーションの Lambda を一時の部分としてデプロイする
 type: harness
-status: proposed
+status: todo
 refs: []
 ---
 

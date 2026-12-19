@@ -2,7 +2,7 @@
 id: T-0067
 title: コードの脆弱性の静的検査を入れるかを決める
 type: harness
-status: proposed
+status: todo
 refs: [QS-03, QS-04, QS-07]
 ---
 

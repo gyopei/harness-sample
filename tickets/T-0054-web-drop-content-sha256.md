@@ -2,7 +2,7 @@
 id: T-0054
 title: web から x-amz-content-sha256 を送るのをやめる
 type: feature
-status: proposed
+status: todo
 refs: []
 ---
 

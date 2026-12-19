@@ -2,7 +2,7 @@
 id: T-0059
 title: 配信（S3、CloudFront、OAC、CloudFront Function、応答ヘッダー）を作り、Cognito のコールバックを結ぶ
 type: harness
-status: proposed
+status: todo
 refs: [QS-03, QS-07]
 ---
 

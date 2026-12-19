@@ -2,7 +2,7 @@
 id: T-0064
 title: GitHub Actions のワークフローの安全を検査する
 type: harness
-status: proposed
+status: todo
 refs: []
 ---
 

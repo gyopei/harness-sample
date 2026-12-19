@@ -2,7 +2,7 @@
 id: T-0065
 title: 依存のサプライチェーンを守る
 type: harness
-status: proposed
+status: todo
 refs: []
 ---
 

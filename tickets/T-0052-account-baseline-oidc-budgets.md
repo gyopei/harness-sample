@@ -2,7 +2,7 @@
 id: T-0052
 title: アカウントの常設の部分（bootstrap の実行ポリシー、GitHub の OIDC とデプロイ用のロール、Budgets）を作る
 type: harness
-status: proposed
+status: todo
 refs: []
 ---
 

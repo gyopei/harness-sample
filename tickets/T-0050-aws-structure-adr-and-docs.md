@@ -2,7 +2,7 @@
 id: T-0050
 title: AWS の構成（Web Functions、常設と一時の分け方、立てて確かめて消す CD、GitHub Actions に寄せること）を ADR と設計書に書く
 type: docs
-status: proposed
+status: todo
 refs: [QS-05, QS-06]
 ---
 

@@ -2,7 +2,7 @@
 id: T-0053
 title: api を Web Functions で動かせるようにする（待ち受け、DB の IAM 認証、シークレットの読み込み、マイグレーションのエントリー）
 type: api
-status: proposed
+status: todo
 refs: []
 ---
 

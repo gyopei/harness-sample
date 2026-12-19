@@ -2,7 +2,7 @@
 id: T-0057
 title: 一時の Cognito（ユーザープール、管理されたログイン、アプリクライアント、シークレット、ログインの確認用のユーザー）を作る
 type: harness
-status: proposed
+status: todo
 refs: []
 ---
 

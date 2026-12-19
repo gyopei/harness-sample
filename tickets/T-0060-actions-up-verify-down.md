@@ -2,7 +2,7 @@
 id: T-0060
 title: GitHub Actions で一時の部分を立てて消す（マージで立てて確かめて消す、手動で立てる、期限切れを自動で消す、ログを伏せる）
 type: harness
-status: proposed
+status: todo
 refs: [QS-05, QS-06]
 ---
 

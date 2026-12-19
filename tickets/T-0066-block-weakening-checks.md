@@ -2,7 +2,7 @@
 id: T-0066
 title: 検査を弱める変更を止める
 type: harness
-status: proposed
+status: todo
 refs: []
 ---
 

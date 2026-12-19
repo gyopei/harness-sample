@@ -2,7 +2,7 @@
 id: T-0068
 title: ローカルと CI の道具の版を、リポジトリの1か所の宣言でそろえる
 type: harness
-status: proposed
+status: todo
 refs: [QS-01]
 ---
 

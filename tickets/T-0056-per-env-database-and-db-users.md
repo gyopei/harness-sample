@@ -2,7 +2,7 @@
 id: T-0056
 title: 環境ごとのデータベースと、マイグレーション用とアプリ用の DB ユーザーを作って消す
 type: harness
-status: proposed
+status: todo
 refs: []
 ---
 

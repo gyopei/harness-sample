@@ -2,7 +2,7 @@
 id: T-0061
 title: スモークテストと Cognito でのログインの確認を、立てて確かめて消す流れに入れる
 type: harness
-status: proposed
+status: todo
 refs: [QS-05, QS-06]
 ---
 
