@@ -166,8 +166,9 @@ spec/realworld/          RealWorld から取り込んだものの出どころと
 docs/                    設計書、ADR
 tickets/                 チケット（本来は外部のタスク管理ツール。ADR-0023）
 justfile                 コマンドの入口（just check が完了条件）
+mise.toml                道具の版の宣言（Node.js、just、npm の依存でない道具）
 AGENTS.md                AI エージェントの入口（地図）
 compose.yaml             ローカル環境
 ```
 
-pnpm workspaces のモノレポにする。Turborepo などは必要になるまで入れない。コマンドはすべて `justfile` から実行し、完了条件は `just check` とする（[ADR-0022](adr/0022-just-as-single-entrypoint.md)）。
+pnpm workspaces のモノレポにする。Turborepo などは必要になるまで入れない。コマンドはすべて `justfile` から実行し、完了条件は `just check` とする（[ADR-0022](adr/0022-just-as-single-entrypoint.md)）。Node.js、just、npm の依存でない道具の版は `mise.toml` に宣言し、ローカルと CI が同じ版を入れる（[ADR-0036](adr/0036-pin-tool-versions-with-mise.md)）。

@@ -74,8 +74,8 @@ e2e *args: migrate
 versions:
     #!/usr/bin/env bash
     set -euo pipefail
-    node_version=$(mise current node)
-    just_version=$(mise current just)
+    node_version=$(mise config get -f mise.toml tools.node)
+    just_version=$(mise config get -f mise.toml tools.just)
     if [ "$(node --version)" != "v$node_version" ]; then
       echo "Node の版が mise.toml の宣言（$node_version）と違う: $(node --version)。mise install で入れ、mise の PATH の Node を使う" >&2
       exit 1

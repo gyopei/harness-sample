@@ -67,6 +67,7 @@
 | [0033](0033-transaction-boundary-in-transaction-scripts.md) | トランザクションはトランザクションスクリプトで張り、リポジトリにはその tx を渡す | Accepted | 保守性、機能適合性 |
 | [0034](0034-web-features-own-ui.md) | web の features に、API と認証状態を使い、複数の画面で使う部品を置く | Accepted | 保守性 |
 | [0035](0035-web-wait-for-auth-before-render.md) | web は、認証状態が決まるまでヘッダーも画面も出さない | Accepted | 保守性、機能適合性 |
+| [0036](0036-pin-tool-versions-with-mise.md) | 道具の版を mise.toml の1か所で宣言し、ローカルと CI でそろえる | Accepted | 保守性 |
 
 ## 新しいADRの作り方
 
