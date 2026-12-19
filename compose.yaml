@@ -34,7 +34,7 @@ services:
 
   api:
     profiles: [full]
-    image: node:26.14.0-alpine
+    image: node:26.15.1-alpine
     working_dir: /app
     command: ["node", "apps/api/src/adapters/node.ts"]
     environment:

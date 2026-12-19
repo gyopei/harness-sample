@@ -22,6 +22,7 @@ RealWorld（Conduit）を題材にした、ハーネスエンジニアリング�
 
 - 必ず `just` から実行する。一覧は `just --list`。
 - prettier、eslint、tsc、vitest を直接叩かない。足りないコマンドは justfile に足す。
+- npm の依存でない道具（単体のバイナリなど）は `mise.toml` に足し、`mise lock` で `mise.lock` を更新する。
 
 ## チケット
 
