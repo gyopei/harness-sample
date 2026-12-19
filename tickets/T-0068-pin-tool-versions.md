@@ -2,7 +2,7 @@
 id: T-0068
 title: ローカルと CI の道具の版を、リポジトリの1か所の宣言でそろえる
 type: harness
-status: doing
+status: done
 refs: [QS-01]
 ---
 
@@ -40,9 +40,9 @@ T-0063〜T-0067 の道具の候補（gitleaks、zizmor、actionlint、Semgrep）
 
 ## 完了条件
 
-- [ ] （検査）宣言と違う版の Node.js で `just check` を流すと落ち、そろえると通る
-- [ ] （検査）CI が、ローカルと同じ宣言から Node.js と just の版を決めている
-- [ ] （レビュー）README の手順で、まっさらな環境に宣言どおりの版が入る
+- [x] （検査）宣言と違う版の Node.js で `just check` を流すと落ち、そろえると通る
+- [x] （検査）CI が、ローカルと同じ宣言から Node.js と just の版を決めている
+- [x] （レビュー）README の手順で、まっさらな環境に宣言どおりの版が入る
 
 ## メモ
 
