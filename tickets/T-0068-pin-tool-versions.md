@@ -54,9 +54,9 @@ T-0063〜T-0067 の道具の候補（gitleaks、zizmor、actionlint、Semgrep）
 
 - 判断: 版の宣言に mise を選んだ。Compose のイメージはダイジェストで固定せず、版は手で上げる。理由は [ADR-0036](../docs/adr/0036-pin-tool-versions-with-mise.md)
 - 判断: 版の検査（justfile の `versions`）は、宣言を `mise config get -f mise.toml` で読む。`mise current` は `MISE_NODE_VERSION` や `mise.local.toml` の上書きを返し、上書きした版で検査を通っていた（9446bcb）
-- 手を付けなかった: mise 自身の版は固定していない。CI は最新の mise を入れる。mise の版で入れる道具は変わらないが、ロックの形式が変わると CI だけ落ちうる
+- 手を付けなかった: mise 自身の版は固定していない。CI は、公開から24時間たった最新の mise を入れる（mise-action の既定）。mise の版で入れる道具は変わらないが、ロックの形式が変わると CI だけ落ちうる
 - 手を付けなかった: compose.yaml の検査は、ファイルのどこかに `image: node:<宣言の版>-alpine` があれば通る。node のイメージを使うのは api だけなので、今は起きない
 - 手を付けなかった: CI で `setup-node` の pnpm のストアのキャッシュがなくなった。時間が延びたら足す
 - 範囲外: 版を上げる bot（Renovate か Dependabot）を入れるか。T-0065 と範囲が近い。起票はしていない
 - 食い違い: [テストと品質ゲート](../docs/concepts/testing.md) の冒頭の表は `just check` の検査を並べているが、版の検査（justfile の `versions`）がない
-- 見ていない範囲: linux-x64 のほかのプラットフォームでの `mise install`。CI の上でロックのチェックサムが検証されること（手元では、壊したチェックサムで `mise install` が落ちることを確かめた）
+- 見ていない範囲: linux-x64 のほかのプラットフォームでの `mise install`。CI でロックのチェックサムが合わないときに落ちること（CI は `mise install --locked` で入れている。手元では、壊したチェックサムで `mise install` が落ちることを確かめた）
