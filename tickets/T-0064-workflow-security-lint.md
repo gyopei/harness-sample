@@ -17,18 +17,25 @@ T-0060 で、ワークフローが AWS のデプロイ用のロールを引き�
 - ワークフローを検査する道具を選び、`just check` に入れる。候補: zizmor（注入、権限、action の固定、危険なトリガー）、actionlint（書き方の誤り）
 - 今の `.github/workflows/check.yml` の指摘を直すか、理由を書いて除く
 - オンラインの照会が要る検査（GitHub に問い合わせるもの）は外す。外のデータに照らすので、`just check` の基準（T-0062）を満たさない
+- すべての action を、タグではなくコミットの SHA で指し、版をコメントに残す。`actions/*` も含める
+- actionlint は、PATH に shellcheck があれば `run:` の中も調べる。ローカルと CI で結果をそろえるため、shellcheck も `mise.toml` で版を固定する
+- 検査する対象と、オンラインの照会を外したために見ない範囲を、[テストと品質ゲート](../docs/concepts/testing.md) に書く
 
 ## やらないこと
 
 - デプロイのワークフロー（T-0060）
+- 固定した SHA を新しい版に上げる仕組み（Dependabot の version updates など）。別のチケットにする
 
 ## 完了条件
 
 - [ ] （検査）ワークフローの `run:` に `${{ github.event.pull_request.title }}` を埋め込むと `just check` が落ち、`env:` を通す形に直すと通る
 - [ ] （検査）ワークフローから `permissions` を外すと `just check` が落ち、戻すと通る
+- [ ] （検査）action をタグで指すと `just check` が落ち、SHA に戻すと通る
 
 ## メモ
 
 前提: T-0062
 
 T-0060 の前に入れる。
+
+SHA での固定と shellcheck の固定は、着手前に足した（作業者、2026-12-20）。出どころ: [GitHub の Security hardening for GitHub Actions](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#using-third-party-actions)、[OpenSSF Scorecard の Pinned-Dependencies](https://github.com/ossf/scorecard/blob/main/docs/checks.md#pinned-dependencies)。zizmor の既定は、`actions/*` のタグでの指定を許す
