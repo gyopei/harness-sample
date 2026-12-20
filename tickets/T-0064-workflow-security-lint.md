@@ -2,7 +2,7 @@
 id: T-0064
 title: GitHub Actions のワークフローの安全を検査する
 type: harness
-status: doing
+status: done
 refs: []
 ---
 
@@ -28,9 +28,9 @@ T-0060 で、ワークフローが AWS のデプロイ用のロールを引き�
 
 ## 完了条件
 
-- [ ] （検査）ワークフローの `run:` に `${{ github.event.pull_request.title }}` を埋め込むと `just check` が落ち、`env:` を通す形に直すと通る
-- [ ] （検査）ワークフローから `permissions` を外すと `just check` が落ち、戻すと通る
-- [ ] （検査）action をタグで指すと `just check` が落ち、SHA に戻すと通る
+- [x] （検査）ワークフローの `run:` に `${{ github.event.pull_request.title }}` を埋め込むと `just check` が落ち、`env:` を通す形に直すと通る
+- [x] （検査）ワークフローから `permissions` を外すと `just check` が落ち、戻すと通る
+- [x] （検査）action をタグで指すと `just check` が落ち、SHA に戻すと通る
 
 ## メモ
 
@@ -38,4 +38,13 @@ T-0060 で、ワークフローが AWS のデプロイ用のロールを引き�
 
 T-0060 の前に入れる。
 
-SHA での固定と shellcheck の固定は、着手前に足した（作業者、2026-12-20）。出どころ: [GitHub の Security hardening for GitHub Actions](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#using-third-party-actions)、[OpenSSF Scorecard の Pinned-Dependencies](https://github.com/ossf/scorecard/blob/main/docs/checks.md#pinned-dependencies)。zizmor の既定は、`actions/*` のタグでの指定を許す
+SHA での固定と shellcheck の固定は、着手前に足した（作業者、2026-12-20）。出どころ: [GitHub の Security hardening for GitHub Actions](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#using-third-party-actions)、[OpenSSF Scorecard の Pinned-Dependencies](https://github.com/ossf/scorecard/blob/main/docs/checks.md#pinned-dependencies)
+
+### AI レビュー
+
+- 判断したこと: actionlint と zizmor を併用する。actionlint は `permissions` の書き忘れとタグで指した action を見つけない。zizmor は `--offline` で流し、設定ファイルは置かない（1.33.1 の既定で、すべての action を SHA で指させる）。候補の比較は [ADR-0038](../docs/adr/0038-workflow-security-with-zizmor-and-actionlint.md)
+- 判断したこと: `check.yml` の SHA は、`git ls-remote` で引いた、それまでのメジャーのタグと同じコミットにした。動く版は変わらない
+- 実装中に足した観点: checkout に `persist-credentials: false` を足した（zizmor の artipacked）。`just versions` を、`mise.toml` の `[tools]` のすべての版を比べる形にまとめた
+- 気づいたが手を付けなかった観点: 検査の設定（zizmor の設定ファイル、`--min-severity`、`--persona`、justfile の `lint` の行）を弱める変更は、機械では止めない。差分を人が見る。T-0063 と同じ扱い
+- 気づいたが手を付けなかった観点: 固定した SHA を新しい版に上げる仕組みはない。チケットはまだ起こしていない
+- 見ていない範囲: 固定した SHA がその action のリポジトリのコミットか、既知の脆弱性のある版か（オンラインの監査を外したため）。auditor の persona だけで出る指摘（名前のないワークフロー、`concurrency` の書き忘れ）。`mise.lock` のチェックサムが上流と合うか

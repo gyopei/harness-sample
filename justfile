@@ -53,13 +53,15 @@ fmt:
     pnpm exec prettier --write . --log-level warn
     pnpm exec eslint --fix .
 
-# 静的検査（書き換えない）: 整形、lint、Markdown のリンク、型、秘密の漏えい
+# 静的検査（書き換えない）: 整形、lint、Markdown のリンク、型、秘密の漏えい、GitHub Actions のワークフロー
 lint:
     pnpm exec prettier --check . --log-level warn
     pnpm exec eslint .
     pnpm exec remark . --quiet --frail --no-stdout
     pnpm -r --if-present typecheck
     betterleaks fs . --config .betterleaks.toml --ignore-file .betterleaksignore --no-allow-signatures --validate=false --analyze=false --redact --no-banner
+    actionlint
+    zizmor --offline --quiet .
 
 # テスト（引数で絞り込み可: just test openapi）
 test *args:
@@ -71,25 +73,22 @@ e2e *args: migrate
     docker compose --profile full up -d --wait --force-recreate api web
     pnpm --filter @conduit/web exec playwright test {{args}}
 
-# 道具の版が mise.toml の宣言と同じかを確かめる（Node、just、Betterleaks、E2E の api のコンテナの Node）
+# 道具の版が mise.toml の宣言と同じかを確かめる（mise.toml の [tools] のすべてと、E2E の api のコンテナの Node）
 versions:
     #!/usr/bin/env bash
     set -euo pipefail
+    while IFS=' =' read -r tool version; do
+      [ -n "$tool" ] || continue
+      version=${version//\"/}
+      cmd=$tool
+      if [ "$tool" = just ]; then cmd={{just_executable()}}; fi
+      actual=$("$cmd" --version 2>&1)
+      if ! grep -oE '[0-9]+(\.[0-9]+)+' <<<"$actual" | grep -xF "$version" >/dev/null; then
+        echo "$tool の版が mise.toml の宣言（$version）と違う: $(head -1 <<<"$actual")。mise install で入れ、mise の PATH の $tool を使う" >&2
+        exit 1
+      fi
+    done < <(mise config get -f mise.toml tools)
     node_version=$(mise config get -f mise.toml tools.node)
-    just_version=$(mise config get -f mise.toml tools.just)
-    betterleaks_version=$(mise config get -f mise.toml tools.betterleaks)
-    if [ "$(node --version)" != "v$node_version" ]; then
-      echo "Node の版が mise.toml の宣言（$node_version）と違う: $(node --version)。mise install で入れ、mise の PATH の Node を使う" >&2
-      exit 1
-    fi
-    if [ "$({{just_executable()}} --version)" != "just $just_version" ]; then
-      echo "just の版が mise.toml の宣言（$just_version）と違う: $({{just_executable()}} --version)。mise install で入れ、mise の PATH の just を使う" >&2
-      exit 1
-    fi
-    if [ "$(betterleaks -V)" != "$betterleaks_version" ]; then
-      echo "Betterleaks の版が mise.toml の宣言（$betterleaks_version）と違う: $(betterleaks -V)。mise install で入れ、mise の PATH の Betterleaks を使う" >&2
-      exit 1
-    fi
     if ! grep -qF "image: node:$node_version-alpine" compose.yaml; then
       echo "compose.yaml の api のイメージの Node の版を、mise.toml の宣言（$node_version）に合わせる" >&2
       exit 1

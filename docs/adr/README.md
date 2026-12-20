@@ -69,6 +69,7 @@
 | [0035](0035-web-wait-for-auth-before-render.md) | web は、認証状態が決まるまでヘッダーも画面も出さない | Accepted | 保守性、機能適合性 |
 | [0036](0036-pin-tool-versions-with-mise.md) | 道具の版を mise.toml の1か所で宣言し、ローカルと CI でそろえる | Accepted | 保守性 |
 | [0037](0037-secret-detection-with-betterleaks.md) | 秘密の検出は Betterleaks で作業ツリーを調べ、`just check` で止める | Accepted | セキュリティ |
+| [0038](0038-workflow-security-with-zizmor-and-actionlint.md) | GitHub Actions のワークフローは zizmor と actionlint で検査し、`just check` で止める | Accepted | セキュリティ |
 
 ## 新しいADRの作り方
 
