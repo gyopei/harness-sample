@@ -3,3 +3,6 @@
 node = "26.15.1"
 just = "1.59.0"
 betterleaks = "2.0.3"
+zizmor = "1.33.1"
+actionlint = "1.7.12"
+shellcheck = "0.12.0"

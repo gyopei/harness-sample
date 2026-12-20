@@ -38,4 +38,4 @@ T-0060 で、ワークフローが AWS のデプロイ用のロールを引き�
 
 T-0060 の前に入れる。
 
-SHA での固定と shellcheck の固定は、着手前に足した（作業者、2026-12-20）。出どころ: [GitHub の Security hardening for GitHub Actions](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#using-third-party-actions)、[OpenSSF Scorecard の Pinned-Dependencies](https://github.com/ossf/scorecard/blob/main/docs/checks.md#pinned-dependencies)。zizmor の既定は、`actions/*` のタグでの指定を許す
+SHA での固定と shellcheck の固定は、着手前に足した（作業者、2026-12-20）。出どころ: [GitHub の Security hardening for GitHub Actions](https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions#using-third-party-actions)、[OpenSSF Scorecard の Pinned-Dependencies](https://github.com/ossf/scorecard/blob/main/docs/checks.md#pinned-dependencies)
