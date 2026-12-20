@@ -21,21 +21,21 @@
 
 ## ローカルでの動かし方
 
-必要なもの: [mise](https://mise.jdx.dev/)、pnpm、Docker（Compose を含む）。Node.js と [just](https://github.com/casey/just) は、`mise.toml` に書いた版を mise が入れる。シェルで mise を有効にしておく（[mise activate](https://mise.jdx.dev/cli/activate.html)）。
+必要なもの: [mise](https://mise.jdx.dev/)、pnpm、Docker（Compose を含む）。Node.js、[just](https://github.com/casey/just)、[Betterleaks](https://github.com/betterleaks/betterleaks) は、`mise.toml` に書いた版を mise が入れる。シェルで mise を有効にしておく（[mise activate](https://mise.jdx.dev/cli/activate.html)）。
 
 ```sh
 mise trust     # このリポジトリの mise.toml を信頼する（初回だけ）
-mise install   # mise.toml の版の Node.js と just を入れる
+mise install   # mise.toml の版の Node.js、just、Betterleaks を入れる
 just install   # 依存と、E2E で使う Chromium を入れる
 just up        # PostgreSQL と模擬の IdP（mock-oauth2-server）を Compose で起動する
 just migrate   # DB にマイグレーションを流す
 just seed      # 動かして確かめるためのデータ（ユーザー3人、記事12件）を入れる。入れ済みの記事は飛ばす
 just dev       # Compose の起動とマイグレーションのあと、web と api の開発サーバーを起動する（web は http://localhost:5173）
-just check     # 完了条件（整形、lint、型、テスト、E2E）
+just check     # 完了条件（整形、lint、型、秘密の漏えい、テスト、E2E）
 just down      # 止める
 ```
 
-- `just check` は、最初に Node.js、just、E2E の api のコンテナの Node.js の版が `mise.toml` と同じかを確かめ、違えば落ちる。
+- `just check` は、最初に Node.js、just、Betterleaks、E2E の api のコンテナの Node.js の版が `mise.toml` と同じかを確かめ、違えば落ちる。
 - 道具の版を上げるときは、`mise upgrade --bump` で `mise.toml` と `mise.lock` を上げ、compose.yaml の api のイメージのタグを合わせる（[ADR-0036](docs/adr/0036-pin-tool-versions-with-mise.md)）。
 - Compose を起動せずに `just check` を流すと、DB を使うテストが `just up` を促すメッセージで落ちる。
 - PostgreSQL は `localhost:5432`、mock-oauth2-server は `localhost:8080` で待ち受ける。テスト、`just migrate`、`just dev` の接続先は `DATABASE_URL` で変えられる。api の待ち受けのポートは `PORT` で変えられる。web の開発サーバーは `/api` へのリクエストを api に転送する。

@@ -1,0 +1,16 @@
+# Betterleaks の設定。自動では読まれず、just lint が --config で名指しする
+# 既定のルールと除外（node_modules、lockfile など）を受け継ぎ、外すパスを足す
+#   .git/: 中身は git の履歴で、fs ではオブジェクトのファイルとして読んでしまう
+#   .work/: 作業者のローカルの記録で、git の管理外。just check のログに、ローカルの DB の接続先が残る
+prefilter = '''
+matchesAny(attributes["path"], [`^(?:\./)?\.git/`, `^(?:\./)?\.work/`])
+'''
+
+# 捨てる検出。値ごとの一覧（.betterleaksignore）に書かずに、形でまとめて捨てる
+#   @example.com で終わる値: テストのメールアドレス。ドメインは例のために予約されていて（RFC 2606）、秘密にならない
+filter = '''
+finding.secret endsWith "@example.com"
+'''
+
+[extend]
+useDefault = true

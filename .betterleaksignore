@@ -1,0 +1,9 @@
+# Betterleaks が誤って検出する値の SHA-256。自動では読まれず、just lint が --ignore-file で名指しする
+# 値ごとに除くので、どのファイルに出ても除かれる。足すときは、値と理由を上の行に書く
+# 作り方: printf '%s' '<値>' | betterleaks fingerprint
+
+# conduit: ローカルの Compose の PostgreSQL のユーザー名とパスワード（compose.yaml、justfile、api のテスト）
+41a01f9945b8b394953d4d44a1522eb9c7654c7fc86a572b71fc63408e854440
+# secret、hunter2: api のテストの、つながらない DB の接続先と、受け付けない接続先のパスワード
+2bb80d537b1da3e38bd30361aa855686bde0eacd7162fef6a25fe97bf527a25b
+f52fbd32b2b3b86ff88ef6c490628285f482af15ddcb29541f94bcf526a3f6c7
