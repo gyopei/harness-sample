@@ -6,5 +6,11 @@ prefilter = '''
 matchesAny(attributes["path"], [`^(?:\./)?\.git/`, `^(?:\./)?\.work/`])
 '''
 
+# 捨てる検出。値ごとの一覧（.betterleaksignore）に書かずに、形でまとめて捨てる
+#   @example.com で終わる値: テストのメールアドレス。ドメインは例のために予約されていて（RFC 2606）、秘密にならない
+filter = '''
+finding.secret endsWith "@example.com"
+'''
+
 [extend]
 useDefault = true
