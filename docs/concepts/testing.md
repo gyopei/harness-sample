@@ -14,7 +14,7 @@
 
 - 検査はすべて `just check` から走らせる。CI も同じコマンドを使う。検査を足すときは `just check` に入れる（[ADR-0022](../adr/0022-just-as-single-entrypoint.md)）。
 - 秘密の検出で誤検知を除くときは、`.betterleaksignore` に値の SHA-256 を足し、その上の行に値と理由を書く。行末のコメント（`betterleaks:allow`）では除けない。パスごと外すのは `.betterleaks.toml` の `prefilter`、形でまとめて捨てるのは同じファイルの `filter` で、理由を同じファイルに書く。テストのメールアドレスは `@example.com` にすれば、除き方を足さずに済む（[ADR-0037](../adr/0037-secret-detection-with-betterleaks.md)）。
-- zizmor は `--offline` で流し、GitHub に問い合わせる検査を外す。外のデータに照らすと、同じ変更でも日によって結果が変わるため。固定した SHA がその action のリポジトリのコミットか、既知の脆弱性のある版かは、機械では見ない。
+- zizmor は `--offline` で流し、GitHub に問い合わせる検査を外す。外のデータに照らすと、同じ変更でも日によって結果が変わるため。固定した SHA がその action のリポジトリのコミットか、既知の脆弱性のある版かは、機械では見ない（[ADR-0038](../adr/0038-workflow-security-with-zizmor-and-actionlint.md)）。
 - 1つの振る舞いは、確かめられるいちばん下の層で網羅する。層は下から、単体テスト、APIテスト、E2E の順。考え方はテストピラミッドによる（[TestPyramid](https://martinfowler.com/bliki/TestPyramid.html)、[The Practical Test Pyramid](https://martinfowler.com/articles/practical-test-pyramid.html)）。
 - E2E は、フロントとバックをつないだときか、本物のブラウザでしか分からないことに絞る。流れごとの正常系の主な手順、URL とブラウザの履歴、Cookie とプロキシ、IdP への移動、状態ごとの画面の見え方がこれに当たる。入力の種類や分岐ごとの網羅は、E2E でしない。
 - E2E で見つけた不具合は、直す前に下の層のテストで再現する。下の層で確かめたことを、E2E で繰り返さない。
