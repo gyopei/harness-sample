@@ -34,4 +34,6 @@ api の依存に悪意のある処理が入ると、DB のデータを外へ持�
 
 前提: T-0062
 
-出どころ: [pnpm の供給網の攻撃への備え](https://pnpm.io/supply-chain-security)、[pnpm 11 のリリースノート](https://pnpm.io/blog/releases/11.0)（`minimumReleaseAge` の既定が 1440 分になった）
+出どころ: [pnpm の供給網の攻撃への備え](https://pnpm.io/supply-chain-security)、[pnpm 11 のリリースノート](https://pnpm.io/blog/releases/11.0)（`minimumReleaseAge` の既定が 1440 分になった）、[pnpm の依存の解決の設定](https://pnpm.io/settings/dependency-resolution)（既定は `minimumReleaseAge` が 1440、`blockExoticSubdeps` が true、`trustPolicy` が off。`strictDepBuilds` は [ビルドの設定](https://pnpm.io/settings/build) で true）
+
+`minimumReleaseAge` を明示すると、`minimumReleaseAgeStrict` の既定が false から true に変わる（既定の 1440 は、後方互換のために strict でない）。明示するときは、この振る舞いの違いを確かめる
