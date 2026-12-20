@@ -53,12 +53,13 @@ fmt:
     pnpm exec prettier --write . --log-level warn
     pnpm exec eslint --fix .
 
-# 静的検査（書き換えない）: 整形、lint、Markdown のリンク、型
+# 静的検査（書き換えない）: 整形、lint、Markdown のリンク、型、秘密の漏えい
 lint:
     pnpm exec prettier --check . --log-level warn
     pnpm exec eslint .
     pnpm exec remark . --quiet --frail --no-stdout
     pnpm -r --if-present typecheck
+    gitleaks dir . --no-banner --redact
 
 # テスト（引数で絞り込み可: just test openapi）
 test *args:
@@ -70,18 +71,23 @@ e2e *args: migrate
     docker compose --profile full up -d --wait --force-recreate api web
     pnpm --filter @conduit/web exec playwright test {{args}}
 
-# 道具の版が mise.toml の宣言と同じかを確かめる（Node、just、E2E の api のコンテナの Node）
+# 道具の版が mise.toml の宣言と同じかを確かめる（Node、just、gitleaks、E2E の api のコンテナの Node）
 versions:
     #!/usr/bin/env bash
     set -euo pipefail
     node_version=$(mise config get -f mise.toml tools.node)
     just_version=$(mise config get -f mise.toml tools.just)
+    gitleaks_version=$(mise config get -f mise.toml tools.gitleaks)
     if [ "$(node --version)" != "v$node_version" ]; then
       echo "Node の版が mise.toml の宣言（$node_version）と違う: $(node --version)。mise install で入れ、mise の PATH の Node を使う" >&2
       exit 1
     fi
     if [ "$({{just_executable()}} --version)" != "just $just_version" ]; then
       echo "just の版が mise.toml の宣言（$just_version）と違う: $({{just_executable()}} --version)。mise install で入れ、mise の PATH の just を使う" >&2
+      exit 1
+    fi
+    if [ "$(gitleaks version)" != "$gitleaks_version" ]; then
+      echo "gitleaks の版が mise.toml の宣言（$gitleaks_version）と違う: $(gitleaks version)。mise install で入れ、mise の PATH の gitleaks を使う" >&2
       exit 1
     fi
     if ! grep -qF "image: node:$node_version-alpine" compose.yaml; then

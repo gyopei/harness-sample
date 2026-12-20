@@ -2,3 +2,4 @@
 [tools]
 node = "26.15.1"
 just = "1.59.0"
+gitleaks = "8.30.1"

@@ -2,7 +2,7 @@
 
 | 種類 | ツール | 対象 | CIでの扱い |
 |---|---|---|---|
-| 静的検査 | ESLint（eslint-plugin-boundaries）、tsc、remark-validate-links | 依存の向き、`dangerouslySetInnerHTML` の禁止、型、Markdown のリンク切れ（リンク先のファイルと見出し。外部の URL は見ない） | 必須 |
+| 静的検査 | ESLint（eslint-plugin-boundaries）、tsc、remark-validate-links、gitleaks | 依存の向き、`dangerouslySetInnerHTML` の禁止、型、Markdown のリンク切れ（リンク先のファイルと見出し。外部の URL は見ない）、秘密に見える値（作業ツリーのファイル。git の履歴は見ない） | 必須 |
 | 単体テスト | Vitest | DB やブラウザを使わない純粋なロジック。api はドメイン関数が中心。web は、画面を描画せずに確かめられるロジックと、操作せずに描画だけで確かめられる部品 | 必須 |
 | API契約テスト | Vitest ＋ `app.request()` ＋ 実際の PostgreSQL | OpenAPI の契約（ステータス、応答の形、エラーの文言、認可、Cookie、CSRF）。すべての応答を OpenAPI のスキーマと照合する。OpenAPI のすべての操作に置く（`apps/api/test/contract/`） | 必須・全件合格 |
 | API結合テスト | 同上 | SQL の振る舞い（集約、制約、カスケード、冪等性）（`apps/api/test/integration/`） | 必須 |
