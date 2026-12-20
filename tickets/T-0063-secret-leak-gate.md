@@ -2,7 +2,7 @@
 id: T-0063
 title: 秘密の漏えいを毎回のゲートで止める
 type: harness
-status: doing
+status: done
 refs: []
 ---
 
