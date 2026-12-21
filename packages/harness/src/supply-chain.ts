@@ -1,8 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { parse } from "yaml";
 
-const workspaceUrl = new URL("../../../pnpm-workspace.yaml", import.meta.url);
-
 /**
  * pnpm-workspace.yaml の依存の守りの設定のうち、弱めているものを返す。守り自体は pnpm がインストールのときにかける。
  * 値は型まで比べる。真偽値の設定に文字列（"false" など）を書いても通さない。理由は ADR-0039。
@@ -45,7 +43,10 @@ export function findWeakenedSettings(workspaceYaml: string): string[] {
 }
 
 if (import.meta.main) {
-  const problems = findWeakenedSettings(await readFile(workspaceUrl, "utf8"));
+  // 引数がなければリポジトリの pnpm-workspace.yaml を読む。引数はテストが別のファイルを渡すために使う
+  const path =
+    process.argv[2] ?? new URL("../../../pnpm-workspace.yaml", import.meta.url);
+  const problems = findWeakenedSettings(await readFile(path, "utf8"));
   for (const problem of problems) {
     console.error(`pnpm-workspace.yaml: ${problem}`);
   }

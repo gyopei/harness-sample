@@ -1,4 +1,9 @@
-import { readFile } from "node:fs/promises";
+import { execFile } from "node:child_process";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
 import { findWeakenedSettings } from "../src/supply-chain.ts";
 
@@ -30,6 +35,8 @@ describe("findWeakenedSettings", () => {
     ["trustLockfile", null],
     ["blockExoticSubdeps", "blockExoticSubdeps: false"],
     ["blockExoticSubdeps", 'blockExoticSubdeps: "true"'],
+    ["blockExoticSubdeps", null],
+    ["strictDepBuilds", 'strictDepBuilds: "false"'],
     ["strictDepBuilds", "strictDepBuilds: False"],
     ["strictDepBuilds", null],
   ])("%s を %s にすると返す", (key, line) => {
@@ -69,5 +76,39 @@ describe("findWeakenedSettings", () => {
     expect(() =>
       findWeakenedSettings(`${workspaceYaml}\ntrustLockfile: true\n`),
     ).toThrow();
+  });
+
+  it("minimumReleaseAge はちょうど 1440 なら返さない", () => {
+    expect(
+      findWeakenedSettings(
+        replaceLine("minimumReleaseAge", "minimumReleaseAge: 1440"),
+      ),
+    ).toEqual([]);
+  });
+});
+
+describe("supply-chain.ts を直接流したとき", () => {
+  const script = fileURLToPath(
+    new URL("../src/supply-chain.ts", import.meta.url),
+  );
+
+  async function run(yaml: string) {
+    const path = join(
+      await mkdtemp(join(tmpdir(), "supply-chain-")),
+      "pnpm-workspace.yaml",
+    );
+    await writeFile(path, yaml);
+    return promisify(execFile)(process.execPath, [script, path]).then(
+      () => 0,
+      (error: { code: number }) => error.code,
+    );
+  }
+
+  it("弱めていなければ 0 で終わる", async () => {
+    expect(await run(workspaceYaml)).toBe(0);
+  });
+
+  it("弱めていれば 1 で終わる", async () => {
+    expect(await run(replaceLine("trustPolicy", "trustPolicy: off"))).toBe(1);
   });
 });
