@@ -2,7 +2,7 @@
 
 | 種類 | ツール | 対象 | CIでの扱い |
 |---|---|---|---|
-| 静的検査 | ESLint（eslint-plugin-boundaries）、tsc、remark-validate-links、Betterleaks、actionlint（shellcheck）、zizmor | 依存の向き、`dangerouslySetInnerHTML` の禁止、型、Markdown のリンク切れ（リンク先のファイルと見出し。外部の URL は見ない）、秘密に見える値（作業ツリーのファイル。git の履歴と `.work/` は見ない）、GitHub Actions のワークフロー（書き方の誤り、`run:` の中のシェル、`run:` への値の埋め込み、`permissions` の書き忘れ、SHA で固定していない action など） | 必須 |
+| 静的検査 | ESLint（eslint-plugin-boundaries）、tsc、remark-validate-links、Betterleaks、actionlint（shellcheck）、zizmor | 依存の向き、`dangerouslySetInnerHTML` の禁止、型、Markdown のリンク切れ（リンク先のファイルと見出し。外部の URL は見ない）、秘密に見える値（作業ツリーのファイル。git の履歴と `.work/` は見ない）、GitHub Actions のワークフロー（書き方の誤り、`run:` の中のシェル、`run:` への値の埋め込み、`permissions` の書き忘れ、SHA で固定していない action など）、依存の守りの設定（`pnpm-workspace.yaml` の値が弱められていないか） | 必須 |
 | 単体テスト | Vitest | DB やブラウザを使わない純粋なロジック。api はドメイン関数が中心。web は、画面を描画せずに確かめられるロジックと、操作せずに描画だけで確かめられる部品 | 必須 |
 | API契約テスト | Vitest ＋ `app.request()` ＋ 実際の PostgreSQL | OpenAPI の契約（ステータス、応答の形、エラーの文言、認可、Cookie、CSRF）。すべての応答を OpenAPI のスキーマと照合する。OpenAPI のすべての操作に置く（`apps/api/test/contract/`） | 必須・全件合格 |
 | API結合テスト | 同上 | SQL の振る舞い（集約、制約、カスケード、冪等性）（`apps/api/test/integration/`） | 必須 |
@@ -15,6 +15,7 @@
 - 検査はすべて `just check` から走らせる。CI も同じコマンドを使う。検査を足すときは `just check` に入れる（[ADR-0022](../adr/0022-just-as-single-entrypoint.md)）。
 - 秘密の検出で誤検知を除くときは、`.betterleaksignore` に値の SHA-256 を足し、その上の行に値と理由を書く。行末のコメント（`betterleaks:allow`）では除けない。パスごと外すのは `.betterleaks.toml` の `prefilter`、形でまとめて捨てるのは同じファイルの `filter` で、理由を同じファイルに書く。テストのメールアドレスは `@example.com` にすれば、除き方を足さずに済む（[ADR-0037](../adr/0037-secret-detection-with-betterleaks.md)）。
 - zizmor は `--offline` で流し、GitHub に問い合わせる検査を外す。外のデータに照らすと、同じ変更でも日によって結果が変わるため。固定した SHA がその action のリポジトリのコミットか、既知の脆弱性のある版かは、機械では見ない（[ADR-0038](../adr/0038-workflow-security-with-zizmor-and-actionlint.md)）。
+- 依存の守り（公開から1週間たっていない版、出どころの証明が弱くなった版、推移的な依存の git や tarball の URL、決めていないインストールのスクリプトを入れない）は、pnpm がインストールのときにかける。`--frozen-lockfile` でも lockfile のすべての項目にかけ直すので、CI の `just install` で毎回かかる。`just supply-chain` は、`pnpm-workspace.yaml` の設定が弱められていないかを見る。`trustPolicy` で止まった版を除くときは、`trustPolicyExclude` に版まで指定して足し、その上の行に理由を書く。足した依存が意図したパッケージかは機械では見ず、PR の差分を人が見る。既知の脆弱性とライセンスは検査しない（[ADR-0039](../adr/0039-dependency-supply-chain-with-pnpm-settings.md)）。
 - 1つの振る舞いは、確かめられるいちばん下の層で網羅する。層は下から、単体テスト、APIテスト、E2E の順。考え方はテストピラミッドによる（[TestPyramid](https://martinfowler.com/bliki/TestPyramid.html)、[The Practical Test Pyramid](https://martinfowler.com/articles/practical-test-pyramid.html)）。
 - E2E は、フロントとバックをつないだときか、本物のブラウザでしか分からないことに絞る。流れごとの正常系の主な手順、URL とブラウザの履歴、Cookie とプロキシ、IdP への移動、状態ごとの画面の見え方がこれに当たる。入力の種類や分岐ごとの網羅は、E2E でしない。
 - E2E で見つけた不具合は、直す前に下の層のテストで再現する。下の層で確かめたことを、E2E で繰り返さない。

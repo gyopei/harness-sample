@@ -70,6 +70,7 @@
 | [0036](0036-pin-tool-versions-with-mise.md) | 道具の版を mise.toml の1か所で宣言し、ローカルと CI でそろえる | Accepted | 保守性 |
 | [0037](0037-secret-detection-with-betterleaks.md) | 秘密の検出は Betterleaks で作業ツリーを調べ、`just check` で止める | Accepted | セキュリティ |
 | [0038](0038-workflow-security-with-zizmor-and-actionlint.md) | GitHub Actions のワークフローは zizmor と actionlint で検査し、`just check` で止める | Accepted | セキュリティ |
+| [0039](0039-dependency-supply-chain-with-pnpm-settings.md) | 依存のサプライチェーンは pnpm の設定で守り、弱められていないかを `just check` で確かめる | Accepted | セキュリティ |
 
 ## 新しいADRの作り方
 

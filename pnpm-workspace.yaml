@@ -2,6 +2,24 @@ packages:
   - apps/*
   - packages/*
 
+# 依存の守り。既定と同じ値も書き、pnpm の版を上げて既定が変わっても守りが変わらないようにする。
+# 弱めると just supply-chain が落ちる。理由は docs/adr/0039-dependency-supply-chain-with-pnpm-settings.md
+
+# 公開から1週間たっていない版を入れない。乗っ取りで出た版は、多くが数時間から数日で取り下げられる
+minimumReleaseAge: 10080
+# 出どころの証明（provenance、trusted publisher）が前の版より弱い版を入れない。乗っ取ったアカウントから出した版を止める
+trustPolicy: no-downgrade
+# trustPolicy から外す版。版まで指定し、1件ごとに理由を書く
+trustPolicyExclude:
+  # remark-cli 経由。4.0.1 まであった provenance が 4.0.2 と 4.0.3 にない。同じメンテナーが 2024-12 に出した版で、5.0.0 からは trusted publisher で出ている
+  - chokidar@4.0.3
+# 推移的な依存に git や tarball の URL から入るものを許さない
+blockExoticSubdeps: true
+# インストールのたびに、lockfile のすべての項目に上の守りをかけ直す。lockfile はエージェントも書き換えるため
+trustLockfile: false
+# allowBuilds で決めていない依存のインストールのスクリプトがあれば、インストールを失敗させる
+strictDepBuilds: true
+
 # 依存のインストールのスクリプト。既定では流さず、ここで1つずつ決める
 allowBuilds:
   # Orval 経由。バイナリは optionalDependencies のプラットフォーム別のパッケージから入るので、postinstall は要らない
