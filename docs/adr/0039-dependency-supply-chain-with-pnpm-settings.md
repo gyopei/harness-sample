@@ -35,7 +35,8 @@ pnpm の既定は版によって変わる。pnpm 11 で、`minimumReleaseAge` �
 - 守りをかけるのは pnpm で、インストールのときにかかる。`trustLockfile: false` のもとでは、`--frozen-lockfile` でも、lockfile のすべての項目に `minimumReleaseAge`、`trustPolicy`、`blockExoticSubdeps` をかけ直す。入れた時点で、`minimumReleaseAge` を一時的に10年にすると、`pnpm install --frozen-lockfile` が `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION` で落ちることを確かめた。CI は毎回 `just install` を流すので、エージェントが書き換えた lockfile も CI で検査を受ける。
 - `minimumReleaseAge` を1週間にする。乗っ取りで出た版は、多くが数時間から数日で取り下げられる。外の記事が勧める期間は2日から7日で、pnpm の文書は1週間の例を出している。このリポジトリには依存を自動で上げる仕組みがなく、上げるのは手作業でまれなので、待つ期間を長くしても作業はほとんど増えない。`minimumReleaseAge` を明示すると、`minimumReleaseAgeStrict` の既定が true になり、範囲の中に1週間たった版がないときは、新しすぎる版に落とさずインストールが失敗する。
 - `trustPolicy` で止まった版は、`trustPolicyExclude` に版まで指定して足し、1件ごとに理由を書く。入れた時点で止まったのは `chokidar@4.0.3`（remark-cli 経由）の1件だった。4.0.1 まであった provenance が 4.0.2 と 4.0.3 になく、どちらも同じメンテナーが 2024-12 に出した版で、5.0.0 からは trusted publisher で出ている。乗っ取りではないと判断して除いた。
-- `just supply-chain` が `pnpm-workspace.yaml` の値を読み、上の表の値より弱ければ落ちる。`minimumReleaseAge` は 1440 分を下限にする。`minimumReleaseAgeStrict: false` と `dangerouslyAllowAllBuilds: true` も落とす。`just check` から呼ぶ。
+- `just supply-chain` が `pnpm-workspace.yaml` を YAML として読み、上の表の値と型まで比べて、弱ければ落ちる。`minimumReleaseAge` は 1440 分を下限にする。`minimumReleaseAgeStrict` と `dangerouslyAllowAllBuilds` は、書くなら守る側の値（true と false）だけを許す。真偽値の設定に文字列（`"false"` など）を書いても通さない。`just check` から呼ぶ。
+- 比べる処理は、`justfile` の中ではなく TypeScript のスクリプトに書き、テストを付ける。大文字や引用符の書き方ですり抜けないことを、テストで守るため。
 - `just supply-chain` は、エージェントが設定と検査を一緒に書き換えれば通る。それでも入れるのは、黙って緩めるには2か所を変える必要があり、落ちたときのメッセージでエージェントが作業を止めるため。`trustPolicyExclude`、`minimumReleaseAgeExclude`、`trustPolicyIgnoreAfter` に足して緩めることは見ない。`pnpm-workspace.yaml` だけを読むので、ほかのファイル（`.npmrc` など）や環境変数で上書きした値も見ない。
 - 足した依存が意図したパッケージかは、機械では判断しない。slopsquatting のパッケージは実在するのでインストールは通り、判断には外のデータが要る。PR の差分を人が見る。
 
@@ -53,5 +54,5 @@ pnpm の既定は版によって変わる。pnpm 11 で、`minimumReleaseAge` �
 
 ## 影響
 
-- 依存の守りの設定（[pnpm-workspace.yaml](../../pnpm-workspace.yaml)）と、それを確かめる検査（[justfile](../../justfile) の `supply-chain`）。
+- 依存の守りの設定（[pnpm-workspace.yaml](../../pnpm-workspace.yaml)）と、それを確かめる検査（[supply-chain.ts](../../packages/harness/src/supply-chain.ts) とそのテスト、[justfile](../../justfile) の `supply-chain`）。
 - 守っている設定と、見ない範囲（[テストと品質ゲート](../concepts/testing.md)）。

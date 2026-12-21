@@ -96,27 +96,7 @@ versions:
 
 # 依存の守りの設定（pnpm-workspace.yaml）が弱められていないかを確かめる。守り自体は pnpm がインストールのときにかける
 supply-chain:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    # YAML は True や "true" も真偽値として読むので、引用符を外して小文字にそろえてから比べる
-    get() { local v; v=$(sed -nE "s/^$1:[[:space:]]*([^[:space:]#]+).*/\1/p" pnpm-workspace.yaml | tr -d "\"'"); echo "${v,,}"; }
-    failed=0
-    fail() { echo "pnpm-workspace.yaml: $1" >&2; failed=1; }
-    age=$(get minimumReleaseAge)
-    if ! [[ "$age" =~ ^[0-9]+$ ]] || (( age < 1440 )); then
-      fail "minimumReleaseAge を 1440 分（1日）以上で書く（今: ${age:-なし}）"
-    fi
-    # 書かないときの既定が守る側なので、書かないことも許す。許す値を決めて比べ、読めない値も落とす
-    [[ "$(get minimumReleaseAgeStrict)" =~ ^(true)?$ ]] || fail "minimumReleaseAgeStrict を false にしない"
-    [ "$(get strictDepBuilds)" = true ] || fail "strictDepBuilds: true を書く"
-    [ "$(get blockExoticSubdeps)" = true ] || fail "blockExoticSubdeps: true を書く"
-    [ "$(get trustPolicy)" = no-downgrade ] || fail "trustPolicy: no-downgrade を書く"
-    [ "$(get trustLockfile)" = false ] || fail "trustLockfile: false を書く"
-    [[ "$(get dangerouslyAllowAllBuilds)" =~ ^(false)?$ ]] || fail "dangerouslyAllowAllBuilds を true にしない"
-    if (( failed )); then
-      echo "依存の守りを弱めずに済む方法を探す（例: 公開から日の浅い版を避ける）。弱めるしかないなら、作業者に戻す" >&2
-      exit 1
-    fi
+    node packages/harness/src/supply-chain.ts
 
 # 完了条件。これが通れば終わり（DB を使うテストがあるので、先に just up で起動しておく）
 check: versions supply-chain lint test e2e

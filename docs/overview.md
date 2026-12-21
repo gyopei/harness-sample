@@ -161,6 +161,7 @@ flowchart LR
 apps/web/                SPA
 apps/api/                API
 packages/api-contract/   API契約（OpenAPI）と、そこから生成した型と Zod のスキーマ
+packages/harness/        just check の検査のうち、テストを付けて TypeScript で書くもの
 infra/                   CDK
 spec/realworld/          RealWorld から取り込んだものの出どころとライセンス
 docs/                    設計書、ADR
