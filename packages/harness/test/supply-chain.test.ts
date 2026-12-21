@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -93,22 +93,30 @@ describe("supply-chain.ts を直接流したとき", () => {
   );
 
   async function run(yaml: string) {
-    const path = join(
-      await mkdtemp(join(tmpdir(), "supply-chain-")),
-      "pnpm-workspace.yaml",
-    );
-    await writeFile(path, yaml);
-    return promisify(execFile)(process.execPath, [script, path]).then(
-      () => 0,
-      (error: { code: number }) => error.code,
-    );
+    const dir = await mkdtemp(join(tmpdir(), "supply-chain-"));
+    try {
+      const path = join(dir, "pnpm-workspace.yaml");
+      await writeFile(path, yaml);
+      return await promisify(execFile)(process.execPath, [script, path]).then(
+        ({ stderr }) => ({ code: 0, stderr }),
+        (error: { code: number; stderr: string }) => error,
+      );
+    } finally {
+      await rm(dir, { recursive: true });
+    }
   }
 
   it("弱めていなければ 0 で終わる", async () => {
-    expect(await run(workspaceYaml)).toBe(0);
+    expect((await run(workspaceYaml)).code).toBe(0);
   });
 
-  it("弱めていれば 1 で終わる", async () => {
-    expect(await run(replaceLine("trustPolicy", "trustPolicy: off"))).toBe(1);
+  it("弱めていれば、何を直すかと、作業者に戻すことを出して 1 で終わる", async () => {
+    const { code, stderr } = await run(
+      replaceLine("trustPolicy", "trustPolicy: off"),
+    );
+
+    expect(code).toBe(1);
+    expect(stderr).toContain("pnpm-workspace.yaml: trustPolicy");
+    expect(stderr).toContain("作業者に戻す");
   });
 });

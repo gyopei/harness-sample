@@ -43,7 +43,6 @@ export function findWeakenedSettings(workspaceYaml: string): string[] {
 }
 
 if (import.meta.main) {
-  // 引数がなければリポジトリの pnpm-workspace.yaml を読む。引数はテストが別のファイルを渡すために使う
   const path =
     process.argv[2] ?? new URL("../../../pnpm-workspace.yaml", import.meta.url);
   const problems = findWeakenedSettings(await readFile(path, "utf8"));
