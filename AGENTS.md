@@ -17,7 +17,7 @@ RealWorld（Conduit）を題材にした、ハーネスエンジニアリング�
 - するかどうかを聞かれたとき、範囲を足すよう誘われたとき、案を見せられたとき: `candid-judgment`
 - 作業を終えたと言う前: `prove-it-works`
 - 何かを足す、作り直す、書き直すとき: `subtract-before-you-add`
-- レビュー役の報告か、作業者の指摘に対応するとき: `address-review`
+- レビュー役の報告か作業者の指摘に対応するとき、作業者の指摘をファイルに書くとき: `address-review`
 
 ## コマンド
 

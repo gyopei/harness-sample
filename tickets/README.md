@@ -107,7 +107,7 @@ stateDiagram-v2
   todo --> doing
   doing --> blocked
   blocked --> doing
-  doing --> review: 検査の完了条件と just check が通り、AI レビューの指摘を仕分けた
+  doing --> review: 検査の完了条件と just check が通り、AI レビューの指摘を仕分け、作業者が指示した
   review --> doing: レビューで差し戻し
   review --> done: 人がマージする
   proposed --> dropped: 人が取り下げる
@@ -123,7 +123,7 @@ stateDiagram-v2
 | `todo` | 着手できる | 人 |
 | `doing` | 作業中。**常に1つだけ** | エージェント、人 |
 | `blocked` | 進められない。理由をメモに書く | エージェント、人 |
-| `review` | 検査の完了条件と `just check` が通り、AI レビューの指摘を仕分け、人のレビュー待ち | エージェント、人 |
+| `review` | 検査の完了条件と `just check` が通り、AI レビューの指摘を仕分け、人のレビュー待ち | 作業者の指示を受けたエージェント、人 |
 | `done` | 完了。ファイルは消さずに残す | 人 |
 | `dropped` | 取り下げた。理由と、目的を引き継ぐチケットがあればその ID をメモに書く。ファイルは消さずに残す | 人 |
 

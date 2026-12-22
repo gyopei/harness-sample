@@ -1,6 +1,6 @@
 // レビュー役（.claude/agents/reviewer.md）の frontmatter の Stop の hook。
 // エージェントの報告の原文を、作業中のチケットのローカルのディレクトリ（.work/T-NNNN/、git の管理外）に残す。
-// 報告をほかのエージェントに書き写させず、機械で取り出すため（AGENTS.md の「AI レビュー」）。
+// 報告をほかのエージェントに書き写させず、機械で取り出すため（.claude/skills/address-review の「報告の記録」）。
 // 引数: <エージェントの種類> <ファイル名>。時刻とエージェントの ID を見出しにして、原文を囲んで追記する。
 // 失敗しても作業は止めず、警告を出す（黙って捨てない）。
 import { execFileSync } from "node:child_process";
