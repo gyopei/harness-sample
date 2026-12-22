@@ -17,7 +17,7 @@ Comprehensive performance optimization guide for React and Next.js applications,
 
 データは TanStack Router の loader と TanStack Query で読み、送信は `useMutation` で行う（[web の構造](../../../docs/architecture/web.md)）。SWR でデータを読む規則（`client-swr-dedup`）は、TanStack Query に置き換えて読む。
 
-このディレクトリは [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills/tree/5a37a6329fbad3666c3207392a6a7c0110e92efb/skills/react-best-practices) の react-best-practices（コミット 5a37a63、MIT License）を写したもの。この節のほかは手を入れていない。
+このディレクトリは [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills/tree/5a37a6329fbad3666c3207392a6a7c0110e92efb/skills/react-best-practices) の react-best-practices（コミット 5a37a63、MIT License）から `SKILL.md` と `rules/` を写したもの。`rules/` には手を入れていない。`SKILL.md` は、この節を足し、写していないファイルを指す節を消した。
 
 ## When to Apply
 
@@ -151,7 +151,3 @@ Each rule file contains:
 - Incorrect code example with explanation
 - Correct code example with explanation
 - Additional context and references
-
-## Full Compiled Document
-
-For the complete guide with all rules expanded: `AGENTS.md`

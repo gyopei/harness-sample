@@ -2,7 +2,7 @@
 id: T-0072
 title: 使われていない fix-root-causes と、React のスキルの重複したファイルを消す
 type: harness
-status: doing
+status: done
 refs: []
 ---
 
@@ -28,9 +28,14 @@ refs: []
 
 ## 完了条件
 
-- [ ] （レビュー）消したファイルへの参照が、`tickets/` のほかに残っていない
-- [ ] （レビュー）`react-best-practices` に、取り込み元と許諾（MIT License）の表示が残っている
+- [x] （レビュー）消したファイルへの参照が、`tickets/` のほかに残っていない
+- [x] （レビュー）`react-best-practices` に、取り込み元と許諾（MIT License）の表示が残っている
 
 ## メモ
 
 前提: T-0069。取り込み元のまま置き、本文に手を入れないという T-0042 の判断を変える。
+
+### AI レビュー
+
+- 判断: `react-best-practices` を Markdown のリンクの検査に戻した（`.remarkignore`）。外していた理由は、消した `AGENTS.md` のリンク切れだった。「やること」にはないが、作業者が決めた（2026-12-22）
+- 確かめた: 消した `AGENTS.md` にしかない中身は、前書き、要約、目次、末尾の参考リンク集だけだった
