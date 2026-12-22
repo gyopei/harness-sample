@@ -65,7 +65,7 @@ lint:
 
 # テスト（引数で絞り込み可: just test openapi）
 test *args:
-    pnpm exec vitest run {{args}}
+    pnpm exec vitest run --allowOnly=false {{args}}
 
 # E2E（引数で絞り込み可: just e2e health）。web をビルドし、Compose の full プロファイルで api と web のコンテナを起動し直してから流す
 e2e *args: migrate
