@@ -2,6 +2,7 @@
 
 - 状態: Accepted
 - 日付: 2026-12-02
+- 一部を [ADR-0040](0040-format-before-check-instead-of-hook.md) で変更: 「エージェントがファイルを編集したら、hooks で自動で走らせる」。整形は `just check` の前に `just fmt` で流す
 - [ADR-0003](0003-monorepo.md) の「タスクの実行は pnpm のスクリプトで行う」を変える
 
 ## 背景
