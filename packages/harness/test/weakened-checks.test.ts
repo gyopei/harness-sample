@@ -34,6 +34,9 @@ describe("テストを流さない書き方", () => {
     [e2eTest, 'test.describe.skip("a", () => {});'],
     [e2eTest, 'test.describe.only("a", () => {});'],
     ["apps/web/e2e/sample.setup.ts", 'setup.skip("a", () => {});'],
+    ["apps/api/test/unit/sample.test.ts", 'it.skip("a", () => {});'],
+    ["apps/web/test/pages/sample.test.tsx", 'it.skip("a", () => {});'],
+    ["apps/web/src/pages/sample.test.ts", 'it.skip("a", () => {});'],
   ])("%s の %s は落ちる", async (file, code) => {
     expect(await errorRules(file, `${code}\n`)).toEqual([
       "no-restricted-syntax",

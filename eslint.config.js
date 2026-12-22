@@ -91,20 +91,6 @@ export default tseslint.config(
     },
   },
   {
-    files: ["**/*.{test,spec}.{ts,tsx}", "apps/web/e2e/**/*.ts"],
-    rules: {
-      "no-restricted-syntax": [
-        "error",
-        {
-          selector:
-            "MemberExpression[property.name=/^(skip|skipIf|only|todo|fixme)$/]",
-          message:
-            "テストを流さないまま just check を通さない。直せないなら作業者に戻す",
-        },
-      ],
-    },
-  },
-  {
     files: ["apps/api/**/*.ts"],
     plugins: { boundaries },
     settings: {
@@ -295,6 +281,20 @@ export default tseslint.config(
           selector:
             "VariableDeclarator[init.name='Math'] > ObjectPattern > Property[key.name='random']",
           message: "ドメイン層では乱数に触れない。引数で受け取る",
+        },
+      ],
+    },
+  },
+  {
+    files: ["**/*.{test,spec}.{ts,tsx}", "apps/web/e2e/**/*.ts"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "MemberExpression[property.name=/^(skip|skipIf|only|todo|fixme)$/]",
+          message:
+            "テストを流さないまま just check を通さない。直せないなら作業者に戻す",
         },
       ],
     },
