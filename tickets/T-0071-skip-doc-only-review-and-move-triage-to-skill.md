@@ -2,7 +2,7 @@
 id: T-0071
 title: 文書だけの修正ではレビュー役を呼ばず、指摘の仕分けの手順をスキルに移す
 type: harness
-status: proposed
+status: doing
 refs: []
 ---
 
