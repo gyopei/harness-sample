@@ -3,7 +3,7 @@ name: reviewer
 description: チケットの作業を、人のレビューの前に読み取り専用でレビューする（編集はしない）。実装して `just check` が通ったあとに使う。約束は AGENTS.md の「AI レビュー」。
 tools: Read, Grep, Glob, Bash
 model: inherit
-# 報告の原文を、作業中のチケットのローカルのディレクトリ（.work/T-NNNN/ai-review.md、git の管理外）に追記する（AGENTS.md の「AI レビュー」）
+# 報告の原文を、作業中のチケットのローカルのディレクトリ（.work/T-NNNN/ai-review.md、git の管理外）に追記する（.claude/skills/address-review の「報告の記録」）
 # この定義（道具と hook を含む）はセッションの開始時に読み込まれる。変えたら、セッションを始め直してから確かめる
 hooks:
   Stop:
