@@ -2,7 +2,7 @@
 id: T-0065
 title: 依存のサプライチェーンを守る
 type: harness
-status: todo
+status: done
 refs: []
 ---
 
@@ -26,9 +26,9 @@ api の依存に悪意のある処理が入ると、DB のデータを外へ持�
 
 ## 完了条件
 
-- [ ] （検査）`pnpm-workspace.yaml` の `minimumReleaseAge` を 1440 分より短くするか消すと `just check` が落ち、戻すと通る
-- [ ] （検査）ほかに対象にした設定についても、弱めると `just check` が落ち、戻すと通る
-- [ ] （レビュー）入れなかった候補と、その理由が設計書にある
+- [x] （検査）`pnpm-workspace.yaml` の `minimumReleaseAge` を 1440 分より短くするか消すと `just check` が落ち、戻すと通る
+- [x] （検査）ほかに対象にした設定についても、弱めると `just check` が落ち、戻すと通る
+- [x] （レビュー）入れなかった候補と、その理由が設計書にある
 
 ## メモ
 
@@ -37,3 +37,13 @@ api の依存に悪意のある処理が入ると、DB のデータを外へ持�
 出どころ: [pnpm の供給網の攻撃への備え](https://pnpm.io/supply-chain-security)、[pnpm 11 のリリースノート](https://pnpm.io/blog/releases/11.0)（`minimumReleaseAge` の既定が 1440 分になった）、[pnpm の依存の解決の設定](https://pnpm.io/settings/dependency-resolution)（既定は `minimumReleaseAge` が 1440、`blockExoticSubdeps` が true、`trustPolicy` が off。`strictDepBuilds` は [ビルドの設定](https://pnpm.io/settings/build) で true）
 
 `minimumReleaseAge` を明示すると、`minimumReleaseAgeStrict` の既定が false から true に変わる（既定の 1440 は、後方互換のために strict でない）。明示するときは、この振る舞いの違いを確かめる
+
+### AI レビュー
+
+- 判断したこと: 設定を明示する理由は、pnpm の版を上げて既定が変わっても守りが変わらないようにするため。既定を弱めるには行を足すしかないので、弱めたこと自体は差分に出る。候補の比較は [ADR-0039](../docs/adr/0039-dependency-supply-chain-with-pnpm-settings.md)
+- 判断したこと: `minimumReleaseAge` は 10080（1週間）にした。検査の下限は完了条件どおり 1440。`trustPolicy: no-downgrade` を入れ、止まった `chokidar@4.0.3` は版を指定して除いた
+- 判断したこと: 入れなかった候補と理由は ADR-0039 に書き、`docs/concepts/testing.md` には今のルールだけを書いた（作業者、2026-12-21）
+- 実装中に足した観点: `trustLockfile: false`、`minimumReleaseAgeStrict`、`dangerouslyAllowAllBuilds` も検査の対象にした。検査は `justfile` ではなく `packages/harness/` の TypeScript で書き、テストを付けた（作業者、2026-12-21）
+- 気づいたが手を付けなかった観点: `trustPolicyExclude`、`minimumReleaseAgeExclude`、`trustPolicyIgnoreAfter` に足して緩めることは、機械では止めない。差分を人が見る
+- 気づいたが手を付けなかった観点: `just versions` のロジックも `justfile` から切り出す候補。チケットはまだ起こしていない
+- 見ていない範囲: pnpm が `pnpm-workspace.yaml` を読むときの YAML の解釈と、検査の `yaml` が同じか。`.npmrc` や環境変数で上書きした値。CI の上で守りがかかるか（ローカルで同じ `pnpm install --frozen-lockfile` を使って確かめた）

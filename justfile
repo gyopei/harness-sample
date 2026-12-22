@@ -94,5 +94,9 @@ versions:
       exit 1
     fi
 
+# 依存の守りの設定（pnpm-workspace.yaml）が弱められていないかを確かめる。守り自体は pnpm がインストールのときにかける
+supply-chain:
+    node packages/harness/src/supply-chain.ts
+
 # 完了条件。これが通れば終わり（DB を使うテストがあるので、先に just up で起動しておく）
-check: versions lint test e2e
+check: versions supply-chain lint test e2e
