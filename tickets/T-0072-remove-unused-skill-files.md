@@ -2,7 +2,7 @@
 id: T-0072
 title: 使われていない fix-root-causes と、React のスキルの重複したファイルを消す
 type: harness
-status: proposed
+status: doing
 refs: []
 ---
 
