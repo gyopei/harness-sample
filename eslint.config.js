@@ -1,3 +1,4 @@
+import eslintComments from "@eslint-community/eslint-plugin-eslint-comments";
 import js from "@eslint/js";
 import boundaries from "eslint-plugin-boundaries";
 import tseslint from "typescript-eslint";
@@ -79,6 +80,16 @@ export default tseslint.config(
   },
   js.configs.recommended,
   tseslint.configs.recommended,
+  {
+    linterOptions: { reportUnusedDisableDirectives: "error" },
+    plugins: { "@eslint-community/eslint-comments": eslintComments },
+    rules: {
+      "@eslint-community/eslint-comments/require-description": [
+        "error",
+        { ignore: ["eslint-enable"] },
+      ],
+    },
+  },
   {
     files: ["apps/api/**/*.ts"],
     plugins: { boundaries },
@@ -270,6 +281,20 @@ export default tseslint.config(
           selector:
             "VariableDeclarator[init.name='Math'] > ObjectPattern > Property[key.name='random']",
           message: "ドメイン層では乱数に触れない。引数で受け取る",
+        },
+      ],
+    },
+  },
+  {
+    files: ["**/*.{test,spec}.{ts,tsx}", "apps/web/e2e/**/*.ts"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "MemberExpression[property.name=/^(skip|skipIf|only|todo|fixme)$/]",
+          message:
+            "テストを流さないまま just check を通さない。直せないなら作業者に戻す",
         },
       ],
     },
