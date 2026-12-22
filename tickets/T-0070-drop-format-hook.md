@@ -2,7 +2,7 @@
 id: T-0070
 title: 編集のたびの整形の hook をやめ、just check の前に just fmt を流す
 type: harness
-status: proposed
+status: doing
 refs: []
 ---
 
