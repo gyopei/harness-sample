@@ -53,7 +53,7 @@
 | [0019](0019-generated-types-and-hand-written-client.md) | OpenAPI からは型と Zod のスキーマだけを生成し、web の API の呼び出しは手で書く | Superseded by ADR-0025 | 保守性、機能適合性 |
 | [0020](0020-function-url-oac.md) | Lambda の関数 URL は、CloudFront の OAC からだけ呼べるようにする | Accepted | セキュリティ、運用性 |
 | [0021](0021-rollback-by-redeploy.md) | stg の切り戻しは、最後に合格したコミットをデプロイし直して行う | Accepted | 運用性 |
-| [0022](0022-just-as-single-entrypoint.md) | コマンドの入口を just にし、完了条件を `just check` にそろえる | Accepted | 保守性 |
+| [0022](0022-just-as-single-entrypoint.md) | コマンドの入口を just にし、完了条件を `just check` にそろえる | Accepted（一部を ADR-0040 で変更） | 保守性 |
 | [0023](0023-tickets-as-stand-in-for-external-tracker.md) | チケットは外部のタスク管理ツールの代わりとして tickets/ に置き、差し替えられるようにする | Accepted（一部を ADR-0024 で変更し、ADR-0026 で元に戻した） | 保守性 |
 | [0024](0024-local-ai-review-before-human-review.md) | 人のレビューの前に、ローカルで AI レビューを通し、報告の原文をチケットに残す | Accepted（一部を ADR-0026、ADR-0027 で変更） | 保守性、セキュリティ |
 | [0025](0025-orval-for-zod-and-fetch-client.md) | OpenAPI からの生成は Orval にそろえ、Zod のスキーマと web の fetch のクライアントを出す | Accepted | 保守性、機能適合性 |
@@ -71,6 +71,7 @@
 | [0037](0037-secret-detection-with-betterleaks.md) | 秘密の検出は Betterleaks で作業ツリーを調べ、`just check` で止める | Accepted | セキュリティ |
 | [0038](0038-workflow-security-with-zizmor-and-actionlint.md) | GitHub Actions のワークフローは zizmor と actionlint で検査し、`just check` で止める | Accepted | セキュリティ |
 | [0039](0039-dependency-supply-chain-with-pnpm-settings.md) | 依存のサプライチェーンは pnpm の設定で守り、弱められていないかを `just check` で確かめる | Accepted | セキュリティ |
+| [0040](0040-format-before-check-instead-of-hook.md) | 整形は編集のたびの hook をやめ、`just check` の前に `just fmt` で流す | Accepted | 保守性 |
 
 ## 新しいADRの作り方
 
