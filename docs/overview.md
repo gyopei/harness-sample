@@ -122,6 +122,7 @@ flowchart LR
 | 層 | 選定 | ADR |
 |---|---|---|
 | SPA | Vite、TanStack Router、TanStack Query | [ADR-0010](adr/0010-spa-stack.md) |
+| SPA の見た目 | shadcn/ui（Base UI 版）、Tailwind CSS。まだ入れていない（[web の構造](architecture/web.md#実装までの決定事項)） | [ADR-0042](adr/0042-shadcn-ui-and-tailwind.md) |
 | API | 検証のスキーマは OpenAPI から生成した Zod、DI コンテナなし | [ADR-0004](adr/0004-api-framework.md)、[ADR-0018](adr/0018-contract-first-openapi.md) |
 | API の型 | OpenAPI から Orval で、api の検証に使う Zod のスキーマと、web の fetch のクライアントを生成する。web に共通の処理は差し替え口に手で書く | [ADR-0025](adr/0025-orval-for-zod-and-fetch-client.md) |
 | DB アクセス | Drizzle ORM、drizzle-kit | [ADR-0005](adr/0005-orm-and-migration.md) |
