@@ -2,7 +2,7 @@
 id: T-0073
 title: web の UI 部品と構造の決定を ADR と設計書に書く
 type: docs
-status: todo
+status: doing
 refs: [QS-03]
 ---
 
