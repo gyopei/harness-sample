@@ -2,6 +2,7 @@
 
 - 状態: Accepted
 - 日付: 2026-12-02
+- 一部を [ADR-0042](0042-shadcn-ui-and-tailwind.md) で変更: 「見た目は取り込んだ `styles.css` を土台にし、CSS フレームワークは入れない」。shadcn/ui と Tailwind CSS で作る
 
 ## 背景
 

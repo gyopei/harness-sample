@@ -41,7 +41,7 @@
 | [0007](0007-aws-hosting.md) | AWSでは CloudFront＋S3 と Lambda＋Aurora Serverless v2 で構成する | Accepted（一部を ADR-0015、ADR-0020、ADR-0021 で変更） | 運用性、セキュリティ |
 | [0008](0008-iac.md) | IaC に AWS CDK（TypeScript）を使う | Accepted | 運用性、保守性 |
 | [0009](0009-local-environment.md) | ローカルとCIの環境を Docker Compose で揃える | Accepted | 保守性 |
-| [0010](0010-spa-stack.md) | SPAは React＋Vite＋TanStack Router＋TanStack Query で作る | Accepted | 保守性、機能適合性 |
+| [0010](0010-spa-stack.md) | SPAは React＋Vite＋TanStack Router＋TanStack Query で作る | Accepted（一部を ADR-0042 で変更） | 保守性、機能適合性 |
 | [0011](0011-api-test-with-vitest.md) | APIのテストは Vitest で書き、取り込んだHurlテストは移植してから削除する | Accepted | 機能適合性、保守性 |
 | [0012](0012-no-external-resources.md) | ブラウザに外部のリソースを読み込ませない（プロフィール画像は持たない） | Accepted | セキュリティ、保守性 |
 | [0013](0013-harness-and-docs-in-one-repo.md) | 設計書とコードを1つのリポジトリで持ち、ハーネスで正しさを確かめながら開発する | Accepted | 保守性 |
@@ -73,6 +73,7 @@
 | [0039](0039-dependency-supply-chain-with-pnpm-settings.md) | 依存のサプライチェーンは pnpm の設定で守り、弱められていないかを `just check` で確かめる | Accepted | セキュリティ |
 | [0040](0040-format-before-check-instead-of-hook.md) | 整形は編集のたびの hook をやめ、`just check` の前に `just fmt` で流す | Accepted | 保守性 |
 | [0041](0041-skip-review-for-doc-only-fixes.md) | 作業者の指摘への修正が文書だけなら、レビュー役を呼ばない | Accepted | 保守性 |
+| [0042](0042-shadcn-ui-and-tailwind.md) | web の見た目は shadcn/ui と Tailwind CSS で作る | Accepted | 保守性、セキュリティ |
 
 ## 新しいADRの作り方
 

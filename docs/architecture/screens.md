@@ -119,3 +119,12 @@ flowchart LR
 | タブ | My Articles（`/profile/:username`、`author=`）、Favorited Articles（`/profile/:username/favorites`、`favorited=`） |
 | 一覧 | 記事のプレビューとページング |
 | 存在しないユーザー | エラーを表示する（白い画面にしない） |
+
+## 実装までの決定事項
+
+実装の前に決めておくこと。実装したら、正本はコードとテストに移るので、この節からは消す。
+
+- 見た目は shadcn/ui の標準に寄せ、緑のブランド色は残す。RealWorld の Templates は土台にしなくなる。理由は [ADR-0042](../adr/0042-shadcn-ui-and-tailwind.md)。
+- E2E は、CSS クラスや HTML の構造ではなく、役割とラベルで画面の要素を探す。見た目の載せ替えで E2E が落ちないように、載せ替えより先に直す。例外は次の2つ。
+  - 役割とラベルで決められない範囲は、`data-testid` で探す。
+  - XSS の E2E で、差し込まれた要素がないことを確かめるときは、要素と属性そのものを見る。
